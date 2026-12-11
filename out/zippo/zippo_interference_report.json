@@ -1,0 +1,983 @@
+{
+  "passed": 91,
+  "failed": 0,
+  "total": 91,
+  "config_summary": {
+    "style": "FDM-Optimized Crown-Down Z-Split Pebble Sofle Zippo (v3, <=33\u00b0 dome)",
+    "outer_size_mm": {
+      "height_x": 212.68,
+      "width_y": 157.42,
+      "thick_z": 99.6
+    },
+    "split_ratio_pct": {
+      "body": 72.4,
+      "lid": 27.6
+    },
+    "bounds_mm": {
+      "x_outer": [
+        -22.78,
+        189.9
+      ],
+      "x_inner": [
+        -18.78,
+        185.9
+      ],
+      "y_outer": [
+        -25.19,
+        132.23
+      ],
+      "z_outer": [
+        -62.6,
+        37.0
+      ],
+      "z_inner": [
+        -58.8,
+        33.2
+      ],
+      "z_mid": -12.8
+    },
+    "z_stack_per_half_mm": {
+      "shell": 26.2,
+      "oem_keycap": 34.2,
+      "tall_knob_oem_plus_8": 42.2,
+      "inner_half_z": 46.0,
+      "liner_front_face_z_from_mid": 38.0
+    },
+    "hinge_axis_xy": [
+      36.0,
+      -21.8
+    ],
+    "latch_pivot_xy": [
+      21.0,
+      137.0
+    ],
+    "bulkhead_x_range": [
+      153.8,
+      157.8
+    ],
+    "drawer_opening_yz": {
+      "y": [
+        28.5,
+        100.5
+      ],
+      "z_offset": [
+        -34.0,
+        34.0
+      ]
+    }
+  },
+  "parts_overhang_audit": [
+    {
+      "name": "zippo_body_front",
+      "gt45_mm2": 480.5,
+      "gt45_pct": 0.54,
+      "gt55_mm2": 479.6,
+      "gt55_pct": 0.54
+    },
+    {
+      "name": "zippo_body_back",
+      "gt45_mm2": 394.1,
+      "gt45_pct": 0.43,
+      "gt55_mm2": 393.9,
+      "gt55_pct": 0.43
+    },
+    {
+      "name": "zippo_lid_front",
+      "gt45_mm2": 331.4,
+      "gt45_pct": 0.86,
+      "gt55_mm2": 331.4,
+      "gt55_pct": 0.86
+    },
+    {
+      "name": "zippo_lid_back",
+      "gt45_mm2": 294.8,
+      "gt45_pct": 0.74,
+      "gt55_mm2": 294.8,
+      "gt55_pct": 0.74
+    },
+    {
+      "name": "zippo_latch_arm",
+      "gt45_mm2": 0.0,
+      "gt45_pct": 0.0,
+      "gt55_mm2": 0.0,
+      "gt55_pct": 0.0
+    },
+    {
+      "name": "zippo_cable_drawer",
+      "gt45_mm2": 66.1,
+      "gt45_pct": 0.22,
+      "gt55_mm2": 63.6,
+      "gt55_pct": 0.21
+    },
+    {
+      "name": "zippo_liner_body_front",
+      "gt45_mm2": 0.0,
+      "gt45_pct": 0.0,
+      "gt55_mm2": 0.0,
+      "gt55_pct": 0.0
+    },
+    {
+      "name": "zippo_liner_body_back",
+      "gt45_mm2": 0.0,
+      "gt45_pct": 0.0,
+      "gt55_mm2": 0.0,
+      "gt55_pct": 0.0
+    },
+    {
+      "name": "zippo_liner_lid_front",
+      "gt45_mm2": 0.0,
+      "gt45_pct": 0.0,
+      "gt55_mm2": 0.0,
+      "gt55_pct": 0.0
+    },
+    {
+      "name": "zippo_liner_lid_back",
+      "gt45_mm2": 0.0,
+      "gt45_pct": 0.0,
+      "gt55_mm2": 0.0,
+      "gt55_pct": 0.0
+    },
+    {
+      "name": "zippo_top_pad",
+      "gt45_mm2": 0.0,
+      "gt45_pct": 0.0,
+      "gt55_mm2": 0.0,
+      "gt55_pct": 0.0
+    },
+    {
+      "name": "zippo_arch_rail",
+      "gt45_mm2": 0.0,
+      "gt45_pct": 0.0,
+      "gt55_mm2": 0.0,
+      "gt55_pct": 0.0
+    },
+    {
+      "name": "zippo_axis_pin_printable",
+      "gt45_mm2": 0.0,
+      "gt45_pct": 0.0,
+      "gt55_mm2": 0.0,
+      "gt55_pct": 0.0
+    }
+  ],
+  "checks": [
+    {
+      "group": "A-ZSplit",
+      "check": "Z-Split Body Join: Front vs Back (Tongue & Groove)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.16,
+      "required_min_mm": 0.1,
+      "note": ""
+    },
+    {
+      "group": "A-ZSplit",
+      "check": "Z-Split Lid Join: Front vs Back (Tongue & Groove)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.16,
+      "required_min_mm": 0.1,
+      "note": ""
+    },
+    {
+      "group": "A-ZSplit",
+      "check": "4x Body M3x16 Tie-Bolts+Nuts vs Body Front+Back",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.1,
+      "required_min_mm": 0.04,
+      "note": ""
+    },
+    {
+      "group": "A-ZSplit",
+      "check": "2x Lid M3x16 Tie-Bolts+Nuts vs Lid Front+Back",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.1,
+      "required_min_mm": 0.04,
+      "note": ""
+    },
+    {
+      "group": "A-Closed",
+      "check": "Closed Pebble Shell: Body vs Lid (Seam, Hinge & Lip)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.2,
+      "required_min_mm": 0.15,
+      "note": ""
+    },
+    {
+      "group": "A-Closed",
+      "check": "Closed Latch: 90\u00b0 Rigid Shear Hook vs Body Catch Lug",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.258,
+      "required_min_mm": 0.2,
+      "note": "(zero-wear + mag lock)"
+    },
+    {
+      "group": "A-Closed",
+      "check": "Closed Latch: Latch Arm vs Lid Pivot Ears",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.4,
+      "required_min_mm": 0.3,
+      "note": ""
+    },
+    {
+      "group": "A-Closed",
+      "check": "Closed Magnetic Cable Drawer vs Body Tunnel & Bulkhead",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.2,
+      "required_min_mm": 0.15,
+      "note": "(bottom +X slide + detent)"
+    },
+    {
+      "group": "A-Closed",
+      "check": "Body Full-Coverage TPU Liners vs Body Cavity",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.08,
+      "required_min_mm": 0.05,
+      "note": ""
+    },
+    {
+      "group": "A-Closed",
+      "check": "Lid TPU Liners & Top Pad vs Lid Cavity",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.08,
+      "required_min_mm": 0.05,
+      "note": ""
+    },
+    {
+      "group": "A-Closed",
+      "check": "Curved Top-Arch Guide Rail vs Body Cavity",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.952,
+      "required_min_mm": 0.05,
+      "note": ""
+    },
+    {
+      "group": "A-Fit",
+      "check": "Stacked Sofle (Shells+OEM) vs Body+Bulkhead+Liners",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.395,
+      "required_min_mm": 0.3,
+      "note": ""
+    },
+    {
+      "group": "A-Fit",
+      "check": "Stacked Sofle (Shells+OEM) vs Closed Lid+Liners",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 1.34,
+      "required_min_mm": 1.0,
+      "note": ""
+    },
+    {
+      "group": "A-Fit",
+      "check": "OEM Keycaps vs Body+Lid 8mm TPU Liners",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 3.72,
+      "required_min_mm": 1.5,
+      "note": ""
+    },
+    {
+      "group": "A-Knobs",
+      "check": "+8mm Tall Coaxial Knobs vs Closed Lid (\u03a628 Pocket)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 3.8,
+      "required_min_mm": 1.5,
+      "note": ""
+    },
+    {
+      "group": "A-Knobs",
+      "check": "+8mm Tall Coaxial Knobs Clear of Lower Body",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 7.443,
+      "required_min_mm": 5.0,
+      "note": "(knobs stay in lid!)"
+    },
+    {
+      "group": "A-Future",
+      "check": "Future +2mm/half OEM Keycaps (R) vs Liners",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 1.72,
+      "required_min_mm": 1.0,
+      "note": "(+4mm total shell)"
+    },
+    {
+      "group": "A-Future",
+      "check": "Future +2mm/half OEM Keycaps (L) vs Liners",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 1.72,
+      "required_min_mm": 1.0,
+      "note": "(+4mm total shell)"
+    },
+    {
+      "group": "A-Future",
+      "check": "Future +2mm/half +8mm Knob (R) vs Lid+Liners",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 1.8,
+      "required_min_mm": 1.5,
+      "note": "(+4mm total shell)"
+    },
+    {
+      "group": "A-Future",
+      "check": "Future +2mm/half +8mm Knob (L) vs Lid+Liners",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 1.8,
+      "required_min_mm": 1.5,
+      "note": "(+4mm total shell)"
+    },
+    {
+      "group": "A-HW",
+      "check": "10x \u03a66x2 Body Magnets (6 Seam+2 Latch+2 Drawer) vs Body",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.05,
+      "required_min_mm": 0.05,
+      "note": ""
+    },
+    {
+      "group": "A-HW",
+      "check": "6x \u03a66x2 Lid Magnets vs Lid Teardrop Pockets",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.05,
+      "required_min_mm": 0.05,
+      "note": ""
+    },
+    {
+      "group": "A-HW",
+      "check": "2x \u03a66x2 Latch Arm Magnets vs Latch Teardrop Pockets",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.05,
+      "required_min_mm": 0.05,
+      "note": ""
+    },
+    {
+      "group": "A-HW",
+      "check": "2x \u03a66x2 Cable Drawer Magnets vs Drawer Teardrop Pockets",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.05,
+      "required_min_mm": 0.05,
+      "note": ""
+    },
+    {
+      "group": "A-HW",
+      "check": "3x D4xL25-M3 Shoulder Bolts+Nuts vs Body+Lid+Latch",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.1,
+      "required_min_mm": 0.04,
+      "note": ""
+    },
+    {
+      "group": "A-HW",
+      "check": "Printable D4->D3 Hinge Pins vs Lid K2/K4 Bores",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.149,
+      "required_min_mm": 0.05,
+      "note": "(free pivot)"
+    },
+    {
+      "group": "A-HW",
+      "check": "Printable D4->D3 Latch Pin vs Latch Arm Bore",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.149,
+      "required_min_mm": 0.05,
+      "note": "(free pivot)"
+    },
+    {
+      "group": "A-Cables",
+      "check": "Coiled Dual-Head USB-C Cable inside Magnetic Drawer",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 3.2,
+      "required_min_mm": 1.0,
+      "note": ""
+    },
+    {
+      "group": "A-Cables",
+      "check": "Coiled Dual-Head USB-C Cable vs Closed Body Walls",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 7.2,
+      "required_min_mm": 1.0,
+      "note": ""
+    },
+    {
+      "group": "B-Latch",
+      "check": "Zero-Wear Latch Open \u03c6=  2.0\u00b0 vs Lid Ears & Arch",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.4,
+      "required_min_mm": 0.3,
+      "note": ""
+    },
+    {
+      "group": "B-Latch",
+      "check": "Zero-Wear Latch Open \u03c6=  2.0\u00b0 vs Body Shear Lug",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.404,
+      "required_min_mm": 0.25,
+      "note": ""
+    },
+    {
+      "group": "B-Latch",
+      "check": "Zero-Wear Latch Open \u03c6=  5.0\u00b0 vs Lid Ears & Arch",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.4,
+      "required_min_mm": 0.3,
+      "note": ""
+    },
+    {
+      "group": "B-Latch",
+      "check": "Zero-Wear Latch Open \u03c6=  5.0\u00b0 vs Body Shear Lug",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.738,
+      "required_min_mm": 0.25,
+      "note": ""
+    },
+    {
+      "group": "B-Latch",
+      "check": "Zero-Wear Latch Open \u03c6= 10.0\u00b0 vs Lid Ears & Arch",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.4,
+      "required_min_mm": 0.3,
+      "note": ""
+    },
+    {
+      "group": "B-Latch",
+      "check": "Zero-Wear Latch Open \u03c6= 10.0\u00b0 vs Body Shear Lug",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 2.986,
+      "required_min_mm": 0.25,
+      "note": ""
+    },
+    {
+      "group": "B-Latch",
+      "check": "Zero-Wear Latch Open \u03c6= 15.0\u00b0 vs Lid Ears & Arch",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.4,
+      "required_min_mm": 0.3,
+      "note": ""
+    },
+    {
+      "group": "B-Latch",
+      "check": "Zero-Wear Latch Open \u03c6= 15.0\u00b0 vs Body Shear Lug",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 5.246,
+      "required_min_mm": 0.25,
+      "note": ""
+    },
+    {
+      "group": "B-Latch",
+      "check": "Zero-Wear Latch Open \u03c6= 30.0\u00b0 vs Lid Ears & Arch",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.4,
+      "required_min_mm": 0.3,
+      "note": ""
+    },
+    {
+      "group": "B-Latch",
+      "check": "Zero-Wear Latch Open \u03c6= 30.0\u00b0 vs Body Shear Lug",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 8.754,
+      "required_min_mm": 0.25,
+      "note": ""
+    },
+    {
+      "group": "B-Latch",
+      "check": "Zero-Wear Latch Open \u03c6= 60.0\u00b0 vs Lid Ears & Arch",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.4,
+      "required_min_mm": 0.3,
+      "note": ""
+    },
+    {
+      "group": "B-Latch",
+      "check": "Zero-Wear Latch Open \u03c6= 60.0\u00b0 vs Body Shear Lug",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 10.83,
+      "required_min_mm": 0.25,
+      "note": ""
+    },
+    {
+      "group": "B-Latch",
+      "check": "Zero-Wear Latch Open \u03c6= 90.0\u00b0 vs Lid Ears & Arch",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.4,
+      "required_min_mm": 0.3,
+      "note": ""
+    },
+    {
+      "group": "B-Latch",
+      "check": "Zero-Wear Latch Open \u03c6= 90.0\u00b0 vs Body Shear Lug",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 10.828,
+      "required_min_mm": 0.25,
+      "note": ""
+    },
+    {
+      "group": "B-Latch",
+      "check": "Zero-Wear Latch Open \u03c6=120.0\u00b0 vs Lid Ears & Arch",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.4,
+      "required_min_mm": 0.3,
+      "note": ""
+    },
+    {
+      "group": "B-Latch",
+      "check": "Zero-Wear Latch Open \u03c6=120.0\u00b0 vs Body Shear Lug",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 10.827,
+      "required_min_mm": 0.25,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid Swing \u03b8=  2.0\u00b0 vs Body (Hinge/Lip/Curve)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.397,
+      "required_min_mm": 0.15,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid Swing \u03b8=  2.0\u00b0 vs Stacked Sofle (+8mm Knobs)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 1.984,
+      "required_min_mm": 1.0,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid+OpenLatch \u03b8=  2.0\u00b0 vs Body",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 15.974,
+      "required_min_mm": 0.5,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid Swing \u03b8=  5.0\u00b0 vs Body (Hinge/Lip/Curve)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.397,
+      "required_min_mm": 0.15,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid Swing \u03b8=  5.0\u00b0 vs Stacked Sofle (+8mm Knobs)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 2.075,
+      "required_min_mm": 1.0,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid+OpenLatch \u03b8=  5.0\u00b0 vs Body",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 23.89,
+      "required_min_mm": 0.5,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid Swing \u03b8= 15.0\u00b0 vs Body (Hinge/Lip/Curve)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.397,
+      "required_min_mm": 0.15,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid Swing \u03b8= 15.0\u00b0 vs Stacked Sofle (+8mm Knobs)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 3.3,
+      "required_min_mm": 1.0,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid+OpenLatch \u03b8= 15.0\u00b0 vs Body",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 50.49,
+      "required_min_mm": 0.5,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid Swing \u03b8= 30.0\u00b0 vs Body (Hinge/Lip/Curve)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.398,
+      "required_min_mm": 0.15,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid Swing \u03b8= 30.0\u00b0 vs Stacked Sofle (+8mm Knobs)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 5.806,
+      "required_min_mm": 1.0,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid+OpenLatch \u03b8= 30.0\u00b0 vs Body",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 88.949,
+      "required_min_mm": 0.5,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid Swing \u03b8= 60.0\u00b0 vs Body (Hinge/Lip/Curve)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.397,
+      "required_min_mm": 0.15,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid Swing \u03b8= 60.0\u00b0 vs Stacked Sofle (+8mm Knobs)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 7.591,
+      "required_min_mm": 1.0,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid+OpenLatch \u03b8= 60.0\u00b0 vs Body",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 142.969,
+      "required_min_mm": 0.5,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid Swing \u03b8= 90.0\u00b0 vs Body (Hinge/Lip/Curve)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.397,
+      "required_min_mm": 0.15,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid Swing \u03b8= 90.0\u00b0 vs Stacked Sofle (+8mm Knobs)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 9.96,
+      "required_min_mm": 1.0,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid+OpenLatch \u03b8= 90.0\u00b0 vs Body",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 147.807,
+      "required_min_mm": 0.5,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid Swing \u03b8=120.0\u00b0 vs Body (Hinge/Lip/Curve)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.397,
+      "required_min_mm": 0.15,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid Swing \u03b8=120.0\u00b0 vs Stacked Sofle (+8mm Knobs)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 9.575,
+      "required_min_mm": 1.0,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid+OpenLatch \u03b8=120.0\u00b0 vs Body",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 147.808,
+      "required_min_mm": 0.5,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid Swing \u03b8=150.0\u00b0 vs Body (Hinge/Lip/Curve)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.398,
+      "required_min_mm": 0.15,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid Swing \u03b8=150.0\u00b0 vs Stacked Sofle (+8mm Knobs)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 9.565,
+      "required_min_mm": 1.0,
+      "note": ""
+    },
+    {
+      "group": "C-LidOpen",
+      "check": "Lid+OpenLatch \u03b8=150.0\u00b0 vs Body",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 147.808,
+      "required_min_mm": 0.5,
+      "note": ""
+    },
+    {
+      "group": "D-Extract",
+      "check": "Extraction \u0394X= -25.0mm: Sofle vs Curvy Body+Liners",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 1.41,
+      "required_min_mm": 0.3,
+      "note": ""
+    },
+    {
+      "group": "D-Extract",
+      "check": "Extraction \u0394X= -25.0mm: +8mm Knobs Free in Air",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 31.629,
+      "required_min_mm": 5.0,
+      "note": ""
+    },
+    {
+      "group": "D-Extract",
+      "check": "Extraction \u0394X= -25.0mm: Full Sofle vs Open Lid 140\u00b0",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 17.543,
+      "required_min_mm": 2.0,
+      "note": ""
+    },
+    {
+      "group": "D-Extract",
+      "check": "Extraction \u0394X= -50.0mm: Sofle vs Curvy Body+Liners",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 2.639,
+      "required_min_mm": 0.3,
+      "note": ""
+    },
+    {
+      "group": "D-Extract",
+      "check": "Extraction \u0394X= -50.0mm: +8mm Knobs Free in Air",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 56.528,
+      "required_min_mm": 5.0,
+      "note": ""
+    },
+    {
+      "group": "D-Extract",
+      "check": "Extraction \u0394X= -50.0mm: Full Sofle vs Open Lid 140\u00b0",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 18.167,
+      "required_min_mm": 2.0,
+      "note": ""
+    },
+    {
+      "group": "D-Extract",
+      "check": "Extraction \u0394X= -75.0mm: Sofle vs Curvy Body+Liners",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 3.72,
+      "required_min_mm": 0.3,
+      "note": ""
+    },
+    {
+      "group": "D-Extract",
+      "check": "Extraction \u0394X= -75.0mm: +8mm Knobs Free in Air",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 81.489,
+      "required_min_mm": 5.0,
+      "note": ""
+    },
+    {
+      "group": "D-Extract",
+      "check": "Extraction \u0394X= -75.0mm: Full Sofle vs Open Lid 140\u00b0",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 19.586,
+      "required_min_mm": 2.0,
+      "note": ""
+    },
+    {
+      "group": "D-Extract",
+      "check": "Extraction \u0394X=-100.0mm: Sofle vs Curvy Body+Liners",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 6.6,
+      "required_min_mm": 0.3,
+      "note": ""
+    },
+    {
+      "group": "D-Extract",
+      "check": "Extraction \u0394X=-100.0mm: +8mm Knobs Free in Air",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 106.468,
+      "required_min_mm": 5.0,
+      "note": ""
+    },
+    {
+      "group": "D-Extract",
+      "check": "Extraction \u0394X=-100.0mm: Full Sofle vs Open Lid 140\u00b0",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 25.275,
+      "required_min_mm": 2.0,
+      "note": ""
+    },
+    {
+      "group": "D-Extract",
+      "check": "Extraction \u0394X=-130.0mm: Sofle vs Curvy Body+Liners",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 20.166,
+      "required_min_mm": 0.3,
+      "note": ""
+    },
+    {
+      "group": "D-Extract",
+      "check": "Extraction \u0394X=-130.0mm: +8mm Knobs Free in Air",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 136.453,
+      "required_min_mm": 5.0,
+      "note": ""
+    },
+    {
+      "group": "D-Extract",
+      "check": "Extraction \u0394X=-130.0mm: Full Sofle vs Open Lid 140\u00b0",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 36.529,
+      "required_min_mm": 2.0,
+      "note": ""
+    },
+    {
+      "group": "D-Extract",
+      "check": "Extraction \u0394X=-165.0mm: Sofle vs Curvy Body+Liners",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 51.844,
+      "required_min_mm": 0.3,
+      "note": ""
+    },
+    {
+      "group": "D-Extract",
+      "check": "Extraction \u0394X=-165.0mm: +8mm Knobs Free in Air",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 171.442,
+      "required_min_mm": 5.0,
+      "note": ""
+    },
+    {
+      "group": "D-Extract",
+      "check": "Extraction \u0394X=-165.0mm: Full Sofle vs Open Lid 140\u00b0",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 59.101,
+      "required_min_mm": 2.0,
+      "note": ""
+    },
+    {
+      "group": "E-Drawer",
+      "check": "Cable Drawer Pull-Out \u0394X=+ 5.0mm vs Closed Body",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.35,
+      "required_min_mm": 0.1,
+      "note": "(+X slide + detent)"
+    },
+    {
+      "group": "E-Drawer",
+      "check": "Cable Drawer Pull-Out \u0394X=+15.0mm vs Closed Body",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.35,
+      "required_min_mm": 0.1,
+      "note": "(+X slide + detent)"
+    },
+    {
+      "group": "E-Drawer",
+      "check": "Cable Drawer Pull-Out \u0394X=+30.0mm vs Closed Body",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.35,
+      "required_min_mm": 0.1,
+      "note": "(+X slide + detent)"
+    },
+    {
+      "group": "E-Drawer",
+      "check": "Cable Drawer Pull-Out \u0394X=+45.0mm vs Closed Body",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 13.109,
+      "required_min_mm": 0.1,
+      "note": "(+X slide + detent)"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+﻿item,mpn,lcsc,package,qty_per_half,qty_pair,mode,refs
+Kailh MX 5-Pin Hotswap Socket,Kailh CPG151101S11-1,C5184526,MX Hotswap SMD,29,58,All,"SW1..SW24, SW26..SW30"
+Reverse-Mount Addressable RGB LED,OPSCO SK6812MINI-E,C5149201,3.2x2.8x1.78mm Cutout,36,72,All (29 key + 7 underglow),SW1..30 LEDs + D31..D37
+Switching Diode,1N4148W,C81598,SOD-123,30,60,All,D1..D30
+TRRS ESD Protection Array,ST USBLC6-2SC6,C7519,SOT-23-6,1,2,Wired QMK (populate _R or _L),U_ESD_R (Right) / U_ESD_L (Left)
+Ultra-Thin 1.85mm LiPo Battery Connector,"CJT A1254WR-S-2P (1.25mm 2P Ultra-Thin Horizontal, mates A1254H-2P / Molex 51146)",C272975,1.25mm 2P Ultra-Thin Horizontal SMD (H=1.85mm),1,2,Wireless ZMK (populate _R or _L),CN1_R (Right) / CN1_L (Left)
+Power Slide Switch (ON/OFF),SHOU HAN MSK12C02-HB (alt C431540),C431541,SMD SPDT Right-Angle,1,2,Wireless ZMK (populate _R or _L),SW_PWR_R (Right) / SW_PWR_L (Left)
+Underside Reset Tactile Switch,XUNPU TS-1088-AR02016,C720477,SMD 2P 3.0x3.9x2.0mm,1,2,All,RSW1
+3.5mm 4-Pole TRRS Jack,MJ-4PP-9 / PJ-320A (THT 4P),C12569,THT 4P Right-Angle,1,2,Wired QMK,J2
+Rotary Encoder w/ Push Switch,ALPS EC11E18244A5,C255515,THT EC11E,1,2,All,SW25
+MCU Bulk Decoupling Capacitor (10uF),Samsung CL21A106KAYNNNE,C15850,0805,1,2,All,C_MCU1
+Decoupling & EC11 Filter Cap (100nF),Yageo CC0603KRX7R9BB104,C14663,0603,9,18,All (9 std + 2 opt EC11 = max 11/half),"C_MCU2, C_RGB1..C_RGB8 (+ opt C_ENCA/B)"
+LED Data Damping Resistor (330Ω),Uni-Royal 0603WAF3300T5E,C23138,0603,1,2,All,R_LED
+Split-Hand / EC11 Resistor (10kΩ),Uni-Royal 0603WAF1002T5E,C25804,0603,3,6,Optional (1x R_HAND_PU or PD + 2x EC11),"R_HAND_PU, R_HAND_PD, R_ENCA, R_ENCB"
+I2C Pull-Up Resistor (4.7kΩ),Uni-Royal 0603WAF4701T5E,C23162,0603,2,4,Optional (DNP for nice!view / std OLED),"R1, R2"
+Pro Micro 12P Low-Profile Female Header,1x12P 2.54mm Low-Profile (H<=5.6mm),Generic (Mill-Max / trimmed 12P),THT 1x12P,2,4,All,U1
+OLED / nice!view Female Header,1x4P (SSD1306) or 1x5P (nice!view) 2.54mm,Generic 2.54mm Female Header,THT 1x4P / 1x5P,1,2,All,J3
+Ultra-Thin LiPo Battery Cable Plug,A1254H-2P / Molex 51146-0200 (1.25mm 2P Ultra-Thin Plug w/ Leads; NOT standard MX1.25 51021!),Taobao: 51146-0200 2P,Cable Assembly,1,2,Wireless ZMK (mates CN1 C272975; verify Red+/Black- before plug-in),CN1 cable

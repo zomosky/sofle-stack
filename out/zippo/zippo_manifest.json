@@ -1,0 +1,489 @@
+{
+  "config_summary": {
+    "style": "FDM-Optimized Crown-Down Z-Split Pebble Sofle Zippo (v3, <=33\u00b0 dome)",
+    "outer_size_mm": {
+      "height_x": 212.68,
+      "width_y": 157.42,
+      "thick_z": 99.6
+    },
+    "split_ratio_pct": {
+      "body": 72.4,
+      "lid": 27.6
+    },
+    "bounds_mm": {
+      "x_outer": [
+        -22.78,
+        189.9
+      ],
+      "x_inner": [
+        -18.78,
+        185.9
+      ],
+      "y_outer": [
+        -25.19,
+        132.23
+      ],
+      "z_outer": [
+        -62.6,
+        37.0
+      ],
+      "z_inner": [
+        -58.8,
+        33.2
+      ],
+      "z_mid": -12.8
+    },
+    "z_stack_per_half_mm": {
+      "shell": 26.2,
+      "oem_keycap": 34.2,
+      "tall_knob_oem_plus_8": 42.2,
+      "inner_half_z": 46.0,
+      "liner_front_face_z_from_mid": 38.0
+    },
+    "hinge_axis_xy": [
+      36.0,
+      -21.8
+    ],
+    "latch_pivot_xy": [
+      21.0,
+      137.0
+    ],
+    "bulkhead_x_range": [
+      153.8,
+      157.8
+    ],
+    "drawer_opening_yz": {
+      "y": [
+        28.5,
+        100.5
+      ],
+      "z_offset": [
+        -34.0,
+        34.0
+      ]
+    }
+  },
+  "pcb_width_mm": 143.3702,
+  "knuckles_z": [
+    {
+      "index": 1,
+      "owner": "body",
+      "z0": -52.8,
+      "z1": -40.8
+    },
+    {
+      "index": 2,
+      "owner": "lid",
+      "z0": -40.4,
+      "z1": -25.2
+    },
+    {
+      "index": 3,
+      "owner": "body",
+      "z0": -24.8,
+      "z1": -0.8
+    },
+    {
+      "index": 4,
+      "owner": "lid",
+      "z0": -0.4,
+      "z1": 14.8
+    },
+    {
+      "index": 5,
+      "owner": "body",
+      "z0": 15.2,
+      "z1": 27.2
+    }
+  ],
+  "magnet_centers_yz": [
+    {
+      "wall": "latch_y",
+      "y": 127.0,
+      "z": -36.8
+    },
+    {
+      "wall": "latch_y",
+      "y": 127.0,
+      "z": 11.2
+    },
+    {
+      "wall": "front_z",
+      "y": 10.0,
+      "z": 32.5
+    },
+    {
+      "wall": "front_z",
+      "y": 106.0,
+      "z": 32.5
+    },
+    {
+      "wall": "back_z",
+      "y": 10.0,
+      "z": -58.1
+    },
+    {
+      "wall": "back_z",
+      "y": 106.0,
+      "z": -58.1
+    }
+  ],
+  "tie_bolts_xy": {
+    "body": [
+      [
+        179.0,
+        21.0
+      ],
+      [
+        179.0,
+        108.0
+      ],
+      [
+        51.0,
+        -5.3
+      ],
+      [
+        50.0,
+        126.8
+      ]
+    ],
+    "lid": [
+      [
+        16.0,
+        -19.5
+      ],
+      [
+        -6.5,
+        117.8
+      ]
+    ]
+  },
+  "parts": [
+    {
+      "name": "zippo_body_front",
+      "qty": 1,
+      "material": "PETG / ASA (Multi-Color)",
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 161.78,
+      "faces": 65854,
+      "print_size_mm": [
+        160.39,
+        163.7,
+        49.72
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 480.5,
+        "gt45_pct": 0.54,
+        "gt55_mm2": 479.6,
+        "gt55_pct": 0.54
+      },
+      "multicolor": {
+        "3mf": "out/zippo/3mf/zippo_body_front_keycaps_multicolor.3mf",
+        "inlays_watertight": true,
+        "bodies": [
+          "zippo_body_front_base",
+          "zippo_body_front_keycap_lines",
+          "zippo_body_front_accent_orange"
+        ]
+      },
+      "note": "Crown-down flat; 1:1 assembled keycaps line-art inlay (0.40mm 2-layer flush!)"
+    },
+    {
+      "name": "zippo_body_back",
+      "qty": 1,
+      "material": "PETG / ASA (Multi-Color)",
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 160.43,
+      "faces": 108454,
+      "print_size_mm": [
+        160.39,
+        163.7,
+        51.72
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 394.1,
+        "gt45_pct": 0.43,
+        "gt55_mm2": 393.9,
+        "gt55_pct": 0.43
+      },
+      "multicolor": {
+        "3mf": "out/zippo/3mf/zippo_body_back_pcb_multicolor.3mf",
+        "inlays_watertight": true,
+        "bodies": [
+          "zippo_body_back_base",
+          "zippo_body_back_pcb_copper",
+          "zippo_body_back_pcb_silk"
+        ]
+      },
+      "note": "Crown-down flat; 1:1 simplified PCB X-ray copper+silkscreen inlay (clears all M3x16 holes!)"
+    },
+    {
+      "name": "zippo_lid_front",
+      "qty": 1,
+      "material": "PETG / ASA (Multi-Color)",
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 69.5,
+      "faces": 29078,
+      "print_size_mm": [
+        65.27,
+        171.8,
+        49.72
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 331.4,
+        "gt45_pct": 0.86,
+        "gt55_mm2": 331.4,
+        "gt55_pct": 0.86
+      },
+      "multicolor": {
+        "3mf": "out/zippo/3mf/zippo_lid_front_keycaps_multicolor.3mf",
+        "inlays_watertight": true,
+        "bodies": [
+          "zippo_lid_front_base",
+          "zippo_lid_front_keycap_lines",
+          "zippo_lid_front_accent_orange"
+        ]
+      },
+      "note": "Crown-down flat; 1:1 OLED + orange EC11 knob + thumb keycaps inlay"
+    },
+    {
+      "name": "zippo_lid_back",
+      "qty": 1,
+      "material": "PETG / ASA (Multi-Color)",
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 69.65,
+      "faces": 43794,
+      "print_size_mm": [
+        65.27,
+        171.8,
+        51.72
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 294.8,
+        "gt45_pct": 0.74,
+        "gt55_mm2": 294.8,
+        "gt55_pct": 0.74
+      },
+      "multicolor": {
+        "3mf": "out/zippo/3mf/zippo_lid_back_pcb_multicolor.3mf",
+        "inlays_watertight": true,
+        "bodies": [
+          "zippo_lid_back_base",
+          "zippo_lid_back_pcb_copper",
+          "zippo_lid_back_pcb_silk"
+        ]
+      },
+      "note": "Crown-down flat; 1:1 MCU 24-pin + EC11 + TRRS PCB X-ray inlay"
+    },
+    {
+      "name": "zippo_latch_arm",
+      "qty": 1,
+      "material": "PETG / ASA",
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 5.54,
+      "faces": 1500,
+      "print_size_mm": [
+        52.9,
+        10.4,
+        18.2
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 0.0,
+        "gt45_pct": 0.0,
+        "gt55_mm2": 0.0,
+        "gt55_pct": 0.0
+      },
+      "multicolor": null,
+      "note": "Side-lying; rigid 90\u00b0 shear lock + 2x \u03a66x2 45\u00b0-teardrop magnets (0% overhang, zero wear!)"
+    },
+    {
+      "name": "zippo_cable_drawer",
+      "qty": 1,
+      "material": "PETG / ASA (Multi-Color)",
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 56.92,
+      "faces": 5382,
+      "print_size_mm": [
+        31.9,
+        71.74,
+        67.3
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 66.1,
+        "gt45_pct": 0.22,
+        "gt55_mm2": 63.6,
+        "gt55_pct": 0.21
+      },
+      "multicolor": {
+        "3mf": "out/zippo/3mf/zippo_cable_drawer_icon_multicolor.3mf",
+        "inlays_watertight": true,
+        "bodies": [
+          "zippo_cable_drawer_base",
+          "zippo_cable_drawer_cable_lines",
+          "zippo_cable_drawer_accent_orange"
+        ]
+      },
+      "note": "Flat on -Z floor; anti-drop detent + cable-retain lip + flush dual-head USB-C cable icon!"
+    },
+    {
+      "name": "zippo_liner_body_front",
+      "qty": 1,
+      "material": "TPU 95A (or 8mm EVA foam)",
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 53.72,
+      "faces": 476,
+      "print_size_mm": [
+        98.0,
+        113.0,
+        8.0
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 0.0,
+        "gt45_pct": 0.0,
+        "gt55_mm2": 0.0,
+        "gt55_pct": 0.0
+      },
+      "multicolor": null,
+      "note": "Flat on bed (0% overhang)"
+    },
+    {
+      "name": "zippo_liner_body_back",
+      "qty": 1,
+      "material": "TPU 95A (or 8mm EVA foam)",
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 53.72,
+      "faces": 476,
+      "print_size_mm": [
+        98.0,
+        113.0,
+        8.0
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 0.0,
+        "gt45_pct": 0.0,
+        "gt55_mm2": 0.0,
+        "gt55_pct": 0.0
+      },
+      "multicolor": null,
+      "note": "Flat on bed (0% overhang)"
+    },
+    {
+      "name": "zippo_liner_lid_front",
+      "qty": 1,
+      "material": "TPU 95A (or 8mm EVA foam)",
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 16.48,
+      "faces": 860,
+      "print_size_mm": [
+        33.07,
+        127.87,
+        8.0
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 0.0,
+        "gt45_pct": 0.0,
+        "gt55_mm2": 0.0,
+        "gt55_pct": 0.0
+      },
+      "multicolor": null,
+      "note": "Flat on bed (0% overhang); \u03a628mm tall-knob cutout"
+    },
+    {
+      "name": "zippo_liner_lid_back",
+      "qty": 1,
+      "material": "TPU 95A (or 8mm EVA foam)",
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 16.48,
+      "faces": 860,
+      "print_size_mm": [
+        33.07,
+        127.87,
+        8.0
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 0.0,
+        "gt45_pct": 0.0,
+        "gt55_mm2": 0.0,
+        "gt55_pct": 0.0
+      },
+      "multicolor": null,
+      "note": "Flat on bed (0% overhang); \u03a628mm tall-knob cutout"
+    },
+    {
+      "name": "zippo_top_pad",
+      "qty": 1,
+      "material": "TPU 95A (or 3.6mm EVA foam)",
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 10.44,
+      "faces": 12,
+      "print_size_mm": [
+        50.0,
+        58.0,
+        3.6
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 0.0,
+        "gt45_pct": 0.0,
+        "gt55_mm2": 0.0,
+        "gt55_pct": 0.0
+      },
+      "multicolor": null,
+      "note": "Flat on bed (0% overhang)"
+    },
+    {
+      "name": "zippo_arch_rail",
+      "qty": 1,
+      "material": "TPU 95A",
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 7.42,
+      "faces": 402,
+      "print_size_mm": [
+        82.0,
+        5.08,
+        35.0
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 0.0,
+        "gt45_pct": 0.0,
+        "gt55_mm2": 0.0,
+        "gt55_pct": 0.0
+      },
+      "multicolor": null,
+      "note": "Flat on bed (0% overhang); curved +Y arch waist guide"
+    },
+    {
+      "name": "zippo_axis_pin_printable",
+      "qty": 3,
+      "material": "PETG / ASA (optional)",
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 0.39,
+      "faces": 1900,
+      "print_size_mm": [
+        33.4,
+        7.0,
+        4.83
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 0.0,
+        "gt45_pct": 0.0,
+        "gt55_mm2": 0.0,
+        "gt55_pct": 0.0
+      },
+      "multicolor": null,
+      "note": "Flat D-face on bed; replaces all 3x D4xL25-M3 shoulder bolts"
+    }
+  ]
+}

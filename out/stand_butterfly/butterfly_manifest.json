@@ -1,0 +1,300 @@
+{
+  "kb_bottom_outer_z": -12.799999999999999,
+  "pcb_width_mm": 143.3702,
+  "cradle_z_range": [
+    -19.799999999999997,
+    -12.799999999999999
+  ],
+  "base_z_range": [
+    -25.599999999999998,
+    -19.799999999999997
+  ],
+  "hinge_axis_xz": [
+    151.0,
+    -16.4
+  ],
+  "kickstand_pivot_xz": [
+    72.0,
+    -17.0
+  ],
+  "tilt_pivot_z": -22.699999999999996,
+  "tilt_bays": {
+    "front_y": [
+      20.5,
+      32.5
+    ],
+    "rear_y": [
+      80.5,
+      92.5
+    ],
+    "inner_x": [
+      54.0,
+      76.0
+    ],
+    "outer_x": [
+      98.0,
+      120.0
+    ],
+    "pivot_inset": 2.8,
+    "deploy_angle_deg": 95.0
+  },
+  "pair_solid_volume_cm3": 159.08,
+  "ratchet_notches": [
+    {
+      "angle_deg": 7.0,
+      "pivot_x": 72.51573241429247,
+      "pivot_z": -7.367849561978143,
+      "notch_x": 32.41392191403216,
+      "notch_z": -19.9,
+      "phi_deg": 17.354460239176465,
+      "leg_world_rot_y_deg": -15.854199457449099
+    },
+    {
+      "angle_deg": 12.0,
+      "pivot_x": 73.6015925275387,
+      "pivot_z": -0.5618649858372947,
+      "notch_x": 36.30217518391235,
+      "notch_z": -19.9,
+      "phi_deg": 27.404786582365023,
+      "leg_world_rot_y_deg": -25.904525800637654
+    },
+    {
+      "angle_deg": 16.0,
+      "pivot_x": 74.8949436073826,
+      "pivot_z": 4.798594091979944,
+      "notch_x": 40.906865552281964,
+      "notch_z": -19.9,
+      "phi_deg": 36.00530666567448,
+      "leg_world_rot_y_deg": -34.505045883947105
+    },
+    {
+      "angle_deg": 19.0,
+      "pivot_x": 76.10869163497968,
+      "pivot_z": 8.752573056755791,
+      "notch_x": 45.380202293209685,
+      "notch_z": -19.9,
+      "phi_deg": 42.99779899756358,
+      "leg_world_rot_y_deg": -41.49753821583621
+    },
+    {
+      "angle_deg": 22.0,
+      "pivot_x": 77.52771153317426,
+      "pivot_z": 12.637610567116976,
+      "notch_x": 50.94738236699127,
+      "notch_z": -19.9,
+      "phi_deg": 50.75423870829306,
+      "leg_world_rot_y_deg": -49.25397792656569
+    },
+    {
+      "angle_deg": 25.0,
+      "pivot_x": 79.14811386706023,
+      "pivot_z": 16.443058005293263,
+      "notch_x": 58.06750346736142,
+      "notch_z": -19.9,
+      "phi_deg": 59.88433603555655,
+      "leg_world_rot_y_deg": -58.38407525382918
+    }
+  ],
+  "parts": [
+    {
+      "name": "butterfly_cradle_right",
+      "qty_pair": 1,
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 36.41,
+      "faces": 13964,
+      "print_size_mm": [
+        141.5,
+        92.7,
+        9.2
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 115.1,
+        "gt45_pct": 0.65,
+        "gt55_mm2": 104.5,
+        "gt55_pct": 0.59
+      },
+      "note": "右手强化悬浮蛛翼上托架（OD6.8 全壁主铰链 + 7 层螺母顶壁 + 错位加强唇）"
+    },
+    {
+      "name": "butterfly_cradle_left",
+      "qty_pair": 1,
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 36.75,
+      "faces": 14064,
+      "print_size_mm": [
+        141.5,
+        92.7,
+        9.2
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 115.1,
+        "gt45_pct": 0.64,
+        "gt55_mm2": 104.5,
+        "gt55_pct": 0.58
+      },
+      "note": "左手强化悬浮蛛翼上托架（错位防滑唇顶面对吸互锁）"
+    },
+    {
+      "name": "butterfly_base_right",
+      "qty_pair": 1,
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 36.61,
+      "faces": 16676,
+      "print_size_mm": [
+        140.4,
+        86.8,
+        12.6
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 404.7,
+        "gt45_pct": 2.03,
+        "gt55_mm2": 384.1,
+        "gt55_pct": 1.93
+      },
+      "note": "右手双轴加厚镂空底座（5.8 mm 高刚度双轨 + 4 处内嵌俯仰脚仓）"
+    },
+    {
+      "name": "butterfly_base_left",
+      "qty_pair": 1,
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 36.61,
+      "faces": 16676,
+      "print_size_mm": [
+        140.4,
+        86.8,
+        12.6
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 404.7,
+        "gt45_pct": 2.03,
+        "gt55_mm2": 384.1,
+        "gt55_pct": 1.93
+      },
+      "note": "左手双轴加厚镂空底座（5.8 mm 高刚度双轨 + 4 处内嵌俯仰脚仓）"
+    },
+    {
+      "name": "butterfly_kickstand",
+      "qty_pair": 2,
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 3.27,
+      "faces": 2052,
+      "print_size_mm": [
+        46.1,
+        39.6,
+        5.2
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 123.4,
+        "gt45_pct": 3.88,
+        "gt55_mm2": 84.6,
+        "gt55_pct": 2.66
+      },
+      "note": "舒适区 42 mm U 撑杆（左右通用，顶面贴床零支撑直打）"
+    },
+    {
+      "name": "butterfly_tilt_foot_tall",
+      "qty_pair": 8,
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 0.53,
+      "faces": 1788,
+      "print_size_mm": [
+        18.06,
+        11.2,
+        5.0
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 25.0,
+        "gt45_pct": 3.83,
+        "gt55_mm2": 13.8,
+        "gt55_pct": 2.11
+      },
+      "note": "短粗二段翻折俯仰脚（±10° U 型框，每半 4 件，平放零支撑）"
+    },
+    {
+      "name": "butterfly_tilt_foot_short",
+      "qty_pair": 8,
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 0.24,
+      "faces": 1016,
+      "print_size_mm": [
+        12.64,
+        5.0,
+        4.8
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 0.0,
+        "gt45_pct": 0.0,
+        "gt55_mm2": 0.0,
+        "gt55_pct": 0.0
+      },
+      "note": "短粗一段翻折俯仰脚（±5° 内嵌脚，每半 4 件，轴孔竖直零支撑）"
+    },
+    {
+      "name": "butterfly_pin_main_hinge",
+      "qty_pair": 4,
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 0.15,
+      "faces": 1960,
+      "print_size_mm": [
+        5.6,
+        19.7,
+        3.97
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 0.0,
+        "gt45_pct": 0.0,
+        "gt55_mm2": 0.0,
+        "gt55_pct": 0.0
+      },
+      "note": "主铰链 D 型打印插销（可替代 4x M3x16 + M3 螺母）"
+    },
+    {
+      "name": "butterfly_pin_kickstand",
+      "qty_pair": 4,
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 0.12,
+      "faces": 1960,
+      "print_size_mm": [
+        5.6,
+        15.7,
+        3.97
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 0.0,
+        "gt45_pct": 0.0,
+        "gt55_mm2": 0.0,
+        "gt55_pct": 0.0
+      },
+      "note": "撑杆 D 型打印插销（可替代 4x M3x12/14 + M3 螺母）"
+    },
+    {
+      "name": "butterfly_pin_tilt_foot",
+      "qty_pair": 8,
+      "watertight": true,
+      "fits_bambu_x2d": true,
+      "volume_cm3": 0.17,
+      "faces": 1390,
+      "print_size_mm": [
+        5.6,
+        20.7,
+        3.97
+      ],
+      "overhang_audit": {
+        "gt45_mm2": 0.0,
+        "gt45_pct": 0.0,
+        "gt55_mm2": 0.0,
+        "gt55_pct": 0.0
+      },
+      "note": "俯仰脚 D 型打印插销（可替代 8x M3x16/18 螺丝）"
+    }
+  ]
+}

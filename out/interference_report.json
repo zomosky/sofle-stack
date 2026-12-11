@@ -1,0 +1,331 @@
+{
+  "passed": 40,
+  "failed": 0,
+  "top_z_max_mm": 13.4,
+  "oled_cover_z_max_mm": 12.4,
+  "oled_subflush_roof_mm": 1.0,
+  "magnet_closed_skin_mm": 0.75,
+  "bottom_outer_z_mm": -12.8,
+  "checks": [
+    {
+      "check": "Top Shell vs PCB (1.6mm)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.199,
+      "required_min_mm": 0.02,
+      "note": ""
+    },
+    {
+      "check": "Bottom Plate vs PCB (1.6mm)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 2.2,
+      "required_min_mm": 0.02,
+      "note": ""
+    },
+    {
+      "check": "Bottom Plate vs Kailh Hotswap+Solder (2.35mm)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 1.099,
+      "required_min_mm": 1.0,
+      "note": "(generous hotswap/pin room)"
+    },
+    {
+      "check": "Top Shell vs Kailh Hotswap+Solder (2.35mm)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 1.906,
+      "required_min_mm": 0.15,
+      "note": ""
+    },
+    {
+      "check": "Bottom Plate vs 406080 Battery (81x60x3.9mm)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.4,
+      "required_min_mm": 0.3,
+      "note": ""
+    },
+    {
+      "check": "Kailh Hotswap+Solder vs 406080 Battery (81x60x3.9mm)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 2.15,
+      "required_min_mm": 1.1,
+      "note": "(LiPo puncture protection)"
+    },
+    {
+      "check": "Top Shell vs 12P Header + nice!nano + USB-C",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.501,
+      "required_min_mm": 0.2,
+      "note": ""
+    },
+    {
+      "check": "Top Shell vs 4P Header + SSD1306 OLED",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.7,
+      "required_min_mm": 0.2,
+      "note": ""
+    },
+    {
+      "check": "Internal 40x16 Acrylic Plate vs SSD1306 OLED",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.7,
+      "required_min_mm": 0.3,
+      "note": "(internal drop-in)"
+    },
+    {
+      "check": "Top Shell vs TRRS (Y=59.35) & Underside RSW1 Reset",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.575,
+      "required_min_mm": 0.15,
+      "note": ""
+    },
+    {
+      "check": "Bottom Plate vs TRRS & PCB-Underside RSW1 Reset",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 2.188,
+      "required_min_mm": 0.2,
+      "note": "(unobstructed bottom Reset slot)"
+    },
+    {
+      "check": "Top Shell vs EC11 Encoder + \u03a619mm Knob",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.636,
+      "required_min_mm": 0.5,
+      "note": ""
+    },
+    {
+      "check": "Top Shell vs 29x MX Switch Housings",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.05,
+      "required_min_mm": 0.02,
+      "note": ""
+    },
+    {
+      "check": "Top Shell vs Cherry Keycaps (Rest)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 1.35,
+      "required_min_mm": 1.0,
+      "note": ""
+    },
+    {
+      "check": "Top Shell vs Cherry Keycaps (4.0mm Pressed)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.2,
+      "required_min_mm": 0.15,
+      "note": "(4mm travel)"
+    },
+    {
+      "check": "Top Shell vs OEM Keycaps (Rest)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 1.35,
+      "required_min_mm": 1.0,
+      "note": ""
+    },
+    {
+      "check": "Top Shell vs OEM Keycaps (4.0mm Pressed)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.5,
+      "required_min_mm": 0.4,
+      "note": "(4mm travel)"
+    },
+    {
+      "check": "EC11 \u03a619mm Knob vs Cherry Keycaps (Pressed)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 2.431,
+      "required_min_mm": 0.8,
+      "note": ""
+    },
+    {
+      "check": "EC11 \u03a619mm Knob vs OEM Keycaps (Pressed)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 2.285,
+      "required_min_mm": 0.8,
+      "note": ""
+    },
+    {
+      "check": "Back-to-Back: Right Feet vs Docked Left Bottom",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.5,
+      "required_min_mm": 0.35,
+      "note": "(4-corner avoidance dimple)"
+    },
+    {
+      "check": "Back-to-Back: Docked Left Feet vs Right Bottom",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.5,
+      "required_min_mm": 0.35,
+      "note": "(4-corner avoidance dimple)"
+    },
+    {
+      "check": "Back-to-Back: Right Feet vs Docked Left Feet",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 4.373,
+      "required_min_mm": 2.5,
+      "note": "(displaced non-colliding)"
+    },
+    {
+      "check": "Back-to-Back: Right Screws vs Docked Left Bottom",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.5,
+      "required_min_mm": 0.25,
+      "note": "(recessed countersink)"
+    },
+    {
+      "check": "Back-to-Back: Docked Hidden Magnets Coaxial Gap",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 1.5,
+      "required_min_mm": 1.2,
+      "note": "(closed 0.75mm skin -> 2x skin gap)"
+    },
+    {
+      "check": "Shell (Top+Bot) vs Mated USB-C Cable + 13x7.5mm Boot",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 1.45,
+      "required_min_mm": 0.8,
+      "note": "(top=1.45mm, bot=5.06mm) thick charging boot"
+    },
+    {
+      "check": "4x M2x12 Brass Standoffs vs PCB/406080/Hotswap/Switches",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.45,
+      "required_min_mm": 0.25,
+      "note": "(pcb=0.45mm, bat=5.58mm, hotswap=1.14mm, sw=0.98mm) TH3/4/6/7"
+    },
+    {
+      "check": "Internal 40x16 Acrylic vs Top Pocket (0 Protrusion)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.1,
+      "required_min_mm": 0.08,
+      "note": "(0.30mm XY + sub-flush roof=1.00mm, 0 protrusion)"
+    },
+    {
+      "check": "Bottom Plate vs Underside MX1.25 2P + ON/OFF Envelope",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 3.001,
+      "required_min_mm": 1.0,
+      "note": "(deep pocket Z=-8.60)"
+    },
+    {
+      "check": "Top Shell vs Underside MX1.25 2P + ON/OFF Envelope",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 4.737,
+      "required_min_mm": 0.3,
+      "note": "(clear of top rim/arch)"
+    },
+    {
+      "check": "Top Foam Plate vs 50x KiCad SMD + 29x Per-Key LEDs",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.45,
+      "required_min_mm": 0.4,
+      "note": "(integrated sandwich-foam SMD relief)"
+    },
+    {
+      "check": "Top Foam Plate vs 29x MX North/South Snap-In Clips",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.1,
+      "required_min_mm": 0.08,
+      "note": "(0.10mm latch Z + 0.40mm XY pocket)"
+    },
+    {
+      "check": "Shell (Top+Bot) vs Mated \u03a68.4mm TRRS Plug (Y=59.35)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.799,
+      "required_min_mm": 0.7,
+      "note": "(top=0.80mm, bot=2.32mm) concentric \u03a610.0 bore"
+    },
+    {
+      "check": "Top Shell vs 3x \u03a64.2mm Screwdriver Shafts + TH7 Closed",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.1,
+      "required_min_mm": 0.08,
+      "note": "(TH3/4/6 open; TH7 top sealed Z=13.40mm)"
+    },
+    {
+      "check": "Top Shell vs 3x M2x6 KM Screws & TH7 Blind Standoff",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.024,
+      "required_min_mm": 0.02,
+      "note": "(km_3x=0.140mm, th7_blind_socket=0.024mm)"
+    },
+    {
+      "check": "Captive Reset Plunger vs Bottom Shell (Rest & +0.6mm)",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.209,
+      "required_min_mm": 0.18,
+      "note": "(rest=0.209mm, press=0.249mm, recess=0.45mm)"
+    },
+    {
+      "check": "Captive Reset Plunger vs RSW1 / PCB / Docked Bottom",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.3,
+      "required_min_mm": 0.25,
+      "note": "(rsw1_rest=0.300mm, press_pcb=2.20mm, docked=1.34mm)"
+    },
+    {
+      "check": "ALPS Power Slider (ON & OFF) vs Top/Bottom Shells & PCB",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.15,
+      "required_min_mm": 0.12,
+      "note": "(top=0.35mm, bot_glide=0.15mm, pcb=0.20mm, hook=2.1mm)"
+    },
+    {
+      "check": "ALPS Power Slider (ON & OFF) vs USB-C / ALPS / MX1.25",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.125,
+      "required_min_mm": 0.1,
+      "note": "(usbc_boot=0.60mm, alps_fork=0.125mm, mx125_under=0.12mm)"
+    },
+    {
+      "check": "TPU Dual-Seal TRRS Dust Plug vs Shells & MJ-4PP-9",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.199,
+      "required_min_mm": 0.15,
+      "note": "(core=0.20mm, tpu_lip=+0.10mm/side, jack=0.41mm, face_X=-0.90mm)"
+    },
+    {
+      "check": "EC11 Self-Locking Knob (Rest & -0.5mm) vs Shell & D-Shaft",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.5,
+      "required_min_mm": 0.45,
+      "note": "(well=0.80mm, body_click=0.50mm, collar=0.07mm, cap=2.51mm, flex_pad=+0.14mm, crush=+0.08mm)"
+    }
+  ]
+}

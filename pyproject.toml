@@ -1,0 +1,14 @@
+[project]
+name = "sofle-stack"
+version = "0.1.0"
+description = "Parametric 3D-printable Sofle RGB v2.1 keyboard enclosure, magnetic dual-axis stand, Zippo carrying case, reversible PCB design, and ZMK firmware"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "build123d>=0.8.0",
+    "trimesh>=4.4.0",
+    "numpy>=1.26.0",
+]
+
+[[tool.uv.index]]
+url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+default = true

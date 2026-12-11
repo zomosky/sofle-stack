@@ -1,0 +1,8 @@
+# Copyright (c) 2026 Sofle RGB v2.1 Improved
+# SPDX-License-Identifier: MIT
+
+description: Sofle Power-Safe RGB Control Behavior
+
+compatible: "zmk,behavior-sofle-rgb"
+
+include: one_param.yaml

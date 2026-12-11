@@ -1,0 +1,8 @@
+# Copyright (c) 2026 Sofle RGB v2.1 Improved
+# SPDX-License-Identifier: MIT
+
+description: Sofle Multi-Mode OLED Switch Behavior
+
+compatible: "zmk,behavior-sofle-oled"
+
+include: one_param.yaml

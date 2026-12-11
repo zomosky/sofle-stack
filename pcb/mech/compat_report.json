@@ -1,0 +1,460 @@
+{
+  "overall": "PASS",
+  "passed": 45,
+  "failed": 0,
+  "warnings": 0,
+  "total": 45,
+  "component_count": 122,
+  "checks": [
+    {
+      "group": "A. Board Outline",
+      "name": "PCB Edge.Cuts bounding box",
+      "hand": "both",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "143.3702 x 111.7500 mm (Δ=0.0000, 0.0000)",
+      "requirement": "143.3702 x 111.7500 mm (±0.05)",
+      "detail": ""
+    },
+    {
+      "group": "A. Board Outline",
+      "name": "PCB thickness",
+      "hand": "both",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "1.60 mm",
+      "requirement": "1.60 mm (±0.05)",
+      "detail": ""
+    },
+    {
+      "group": "A. Board Outline",
+      "name": "Edge.Cuts contour deviation vs v4",
+      "hand": "both",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "max_dev=0.0000 mm (35 pts)",
+      "requirement": "<= 0.05 mm",
+      "detail": ""
+    },
+    {
+      "group": "A. Board Outline",
+      "name": "36x SK6812MINI-E cutouts vs Edge.Cuts & TH3-7",
+      "hand": "both",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "count=36, issues=0",
+      "requirement": "36 cutouts, >=0.80mm from edge, clear of TH3-7",
+      "detail": ""
+    },
+    {
+      "group": "B. Switches & EC11",
+      "name": "All 29 MX switches present & aligned (incl. SW26 1.5U)",
+      "hand": "both",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "found=29/29, max_xy_err=0.0000mm (0.000mm), max_rot_err=0.00°",
+      "requirement": "29/29, XY <= 0.05mm, rot <= 0.15°",
+      "detail": ""
+    },
+    {
+      "group": "B. Switches & EC11",
+      "name": "EC11 Rotary Encoder (SW25) alignment",
+      "hand": "both",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "SW25 at (17.900, 42.250), err=0.0000mm",
+      "requirement": "(17.90, 42.25) ±0.05mm",
+      "detail": ""
+    },
+    {
+      "group": "C. Mounting Holes",
+      "name": "TH3 center & Φ4.1mm drill",
+      "hand": "both",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "(47.875, 89.675) err=0.0000mm, drill=Φ4.10mm",
+      "requirement": "(47.875, 89.675) ±0.05mm, Φ4.10mm",
+      "detail": ""
+    },
+    {
+      "group": "C. Mounting Holes",
+      "name": "TH4 center & Φ4.1mm drill",
+      "hand": "both",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "(124.125, 84.975) err=0.0000mm, drill=Φ4.10mm",
+      "requirement": "(124.125, 84.975) ±0.05mm, Φ4.10mm",
+      "detail": ""
+    },
+    {
+      "group": "C. Mounting Holes",
+      "name": "TH6 center & Φ4.1mm drill",
+      "hand": "both",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "(124.075, 46.725) err=0.0000mm, drill=Φ4.10mm",
+      "requirement": "(124.075, 46.725) ±0.05mm, Φ4.10mm",
+      "detail": ""
+    },
+    {
+      "group": "C. Mounting Holes",
+      "name": "TH7 center & Φ4.1mm drill",
+      "hand": "both",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "(20.900, 27.750) err=0.0000mm, drill=Φ4.10mm",
+      "requirement": "(20.900, 27.750) ±0.05mm, Φ4.10mm",
+      "detail": ""
+    },
+    {
+      "group": "C. Mounting Holes",
+      "name": "TH5 center & Φ4.1mm drill",
+      "hand": "both",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "(47.925, 49.175) err=0.0000mm, drill=Φ4.10mm",
+      "requirement": "(47.925, 49.175) ±0.05mm, Φ4.10mm",
+      "detail": ""
+    },
+    {
+      "group": "C. Mounting Holes",
+      "name": "TH3/4/6/7 (Φ5.4) & TH5 (Φ5.0) body keepout (right)",
+      "hand": "right",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "0 intrusion(s)",
+      "requirement": "0 intrusions",
+      "detail": ""
+    },
+    {
+      "group": "C. Mounting Holes",
+      "name": "TH3/4/6/7 (Φ5.4) & TH5 (Φ5.0) copper pad keepout (right)",
+      "hand": "right",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "0 pad intrusion(s)",
+      "requirement": "0 pad intrusions",
+      "detail": ""
+    },
+    {
+      "group": "C. Mounting Holes",
+      "name": "TH3/4/6/7 (Φ5.4) & TH5 (Φ5.0) body keepout (left)",
+      "hand": "left",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "0 intrusion(s)",
+      "requirement": "0 intrusions",
+      "detail": ""
+    },
+    {
+      "group": "C. Mounting Holes",
+      "name": "TH3/4/6/7 (Φ5.4) & TH5 (Φ5.0) copper pad keepout (left)",
+      "hand": "left",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "0 pad intrusion(s)",
+      "requirement": "0 pad intrusions",
+      "detail": ""
+    },
+    {
+      "group": "D. Ports & Alignment",
+      "name": "ProMicro U1 cavity & USB-C boot clearance (right)",
+      "hand": "right",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "cx=18.65, cav_gap=(+1.10, +0.20)mm, boot_gap=(+1.80, +1.20)mm, Z_top=7.20",
+      "requirement": "cav_gap >= 0.15mm, boot_gap >= 0.80mm, Z_top <= 7.40mm",
+      "detail": ""
+    },
+    {
+      "group": "D. Ports & Alignment",
+      "name": "ProMicro U1 cavity & USB-C boot clearance (left)",
+      "hand": "left",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "cx=17.75, cav_gap=(+0.20, +1.10)mm, boot_gap=(+0.90, +2.10)mm, Z_top=7.20",
+      "requirement": "cav_gap >= 0.15mm, boot_gap >= 0.80mm, Z_top <= 7.40mm",
+      "detail": ""
+    },
+    {
+      "group": "D. Ports & Alignment",
+      "name": "TRRS J2 barrel alignment & Φ8.4 plug clearance (right)",
+      "hand": "right",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "barrel_Y=59.35 (Δ=0.00mm), plug_radial_gap=0.80mm, Z_top=5.00",
+      "requirement": "|Y - 59.35| <= 0.40mm (plug_gap >= 0.40mm), Z <= 6.20mm",
+      "detail": ""
+    },
+    {
+      "group": "D. Ports & Alignment",
+      "name": "TRRS J2 barrel alignment & Φ8.4 plug clearance (left)",
+      "hand": "left",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "barrel_Y=59.35 (Δ=0.00mm), plug_radial_gap=0.80mm, Z_top=5.00",
+      "requirement": "|Y - 59.35| <= 0.40mm (plug_gap >= 0.40mm), Z <= 6.20mm",
+      "detail": ""
+    },
+    {
+      "group": "D. Ports & Alignment",
+      "name": "OLED/nice!view J3 (6P CS) cavity & acrylic Z (right)",
+      "hand": "right",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "Y=72.15, 6P_hdr_X=[10.79,26.03], hdr_gap=(2.24,1.82), nv14_gap=(4.13,1.17), nv_Z=10.60",
+      "requirement": "Y=72.15±0.15, hdr_gap>=1.50, nv14_gap>=1.00, Z<=10.65 (<10.70)",
+      "detail": ""
+    },
+    {
+      "group": "D. Ports & Alignment",
+      "name": "OLED/nice!view J3 (6P CS) cavity & acrylic Z (left)",
+      "hand": "left",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "Y=72.15, 6P_hdr_X=[10.79,26.03], hdr_gap=(2.24,1.82), nv14_gap=(1.59,3.71), nv_Z=10.60",
+      "requirement": "Y=72.15±0.15, hdr_gap>=1.50, nv14_gap>=1.00, Z<=10.65 (<10.70)",
+      "detail": ""
+    },
+    {
+      "group": "D. Ports & Alignment",
+      "name": "RSW1 underside Reset window & edge margin (right)",
+      "hand": "right",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "(7.90, 69.25) err=0.00mm, body=3.0x5.2, bot=2.00mm, edge_gap=+0.23mm, in_slot=True",
+      "requirement": "(7.90, 69.25) ±0.30, bot<=3.40, edge>=0.15, inside 5.2x8.2 slot",
+      "detail": ""
+    },
+    {
+      "group": "D. Ports & Alignment",
+      "name": "RSW1 underside Reset window & edge margin (left)",
+      "hand": "left",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "(7.90, 69.25) err=0.00mm, body=3.0x5.2, bot=2.00mm, edge_gap=+0.23mm, in_slot=True",
+      "requirement": "(7.90, 69.25) ±0.30, bot<=3.40, edge>=0.15, inside 5.2x8.2 slot",
+      "detail": ""
+    },
+    {
+      "group": "D. Ports & Alignment",
+      "name": "CN1 MX1.25 2P alignment & deep pocket (right)",
+      "hand": "right",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "CN1_R at (18.40, 98.50) err=0.00mm, Z_min=-3.45mm, in_pocket=True",
+      "requirement": "(18.40, 98.50) ±0.60mm, installed_bottom, Z>=-7.60mm inside pocket",
+      "detail": ""
+    },
+    {
+      "group": "D. Ports & Alignment",
+      "name": "CN1 MX1.25 2P alignment & deep pocket (left)",
+      "hand": "left",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "CN1_L at (18.40, 98.50) err=0.00mm, Z_min=-3.45mm, in_pocket=True",
+      "requirement": "(18.40, 98.50) ±0.60mm, installed_bottom, Z>=-7.60mm inside pocket",
+      "detail": ""
+    },
+    {
+      "group": "D. Ports & Alignment",
+      "name": "ON/OFF Power Switch alignment & pocket (right)",
+      "hand": "right",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "SW_PWR_R at (18.40, 107.30) err=0.30mm, Z_min=-3.00mm, in_pocket=True",
+      "requirement": "(18.40, 107.00) ±0.60mm, installed_bottom, Z>=-5.40mm inside pocket",
+      "detail": ""
+    },
+    {
+      "group": "D. Ports & Alignment",
+      "name": "ON/OFF Power Switch alignment & pocket (left)",
+      "hand": "left",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "SW_PWR_L at (18.40, 107.30) err=0.30mm, Z_min=-3.00mm, in_pocket=True",
+      "requirement": "(18.40, 107.00) ±0.60mm, installed_bottom, Z>=-5.40mm inside pocket",
+      "detail": ""
+    },
+    {
+      "group": "E. 3D Envelopes & Zones",
+      "name": "All components inside PCB Edge.Cuts (right)",
+      "hand": "right",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "0 outside",
+      "requirement": "0 outside",
+      "detail": ""
+    },
+    {
+      "group": "E. 3D Envelopes & Zones",
+      "name": "Top-side (+Z) integrated sandwich-foam clearance (right)",
+      "hand": "right",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "0 clash(es) (checked 39 top parts)",
+      "requirement": "0 clashes with Z=0.30mm foam",
+      "detail": ""
+    },
+    {
+      "group": "E. 3D Envelopes & Zones",
+      "name": "406080 Battery Bay underside Z >= -3.95mm (right)",
+      "hand": "right",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "0 violation(s)",
+      "requirement": "all <= 2.35mm (>=1.25mm LiPo safety gap)",
+      "detail": ""
+    },
+    {
+      "group": "E. 3D Envelopes & Zones",
+      "name": "Bottom perimeter locating lip clearance (right)",
+      "hand": "right",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "0 clash(es)",
+      "requirement": "0 clashes with Z=-3.80mm edge lip",
+      "detail": ""
+    },
+    {
+      "group": "E. 3D Envelopes & Zones",
+      "name": "Bottom shell floor clearance (right)",
+      "hand": "right",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "0 clash(es)",
+      "requirement": "0 clashes with bottom interior floor",
+      "detail": ""
+    },
+    {
+      "group": "E. 3D Envelopes & Zones",
+      "name": "Underside component-to-component overlap (right)",
+      "hand": "right",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "0 overlap(s) (checked 133 underside items)",
+      "requirement": "0 overlaps",
+      "detail": ""
+    },
+    {
+      "group": "E. 3D Envelopes & Zones",
+      "name": "All 48 U1 pads (Set A+B) clearance to underside SMDs (right)",
+      "hand": "right",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "0 clash(es)",
+      "requirement": ">= 0.20mm to all 48 U1 pads",
+      "detail": ""
+    },
+    {
+      "group": "E. 3D Envelopes & Zones",
+      "name": "All copper pads >= 0.25mm inside Edge.Cuts (right)",
+      "hand": "right",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "0 violation(s) (min=+0.795mm at RSW1.pad1)",
+      "requirement": ">= 0.25mm JLCPCB copper-to-edge",
+      "detail": ""
+    },
+    {
+      "group": "E. 3D Envelopes & Zones",
+      "name": "All components inside PCB Edge.Cuts (left)",
+      "hand": "left",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "0 outside",
+      "requirement": "0 outside",
+      "detail": ""
+    },
+    {
+      "group": "E. 3D Envelopes & Zones",
+      "name": "Top-side (+Z) integrated sandwich-foam clearance (left)",
+      "hand": "left",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "0 clash(es) (checked 39 top parts)",
+      "requirement": "0 clashes with Z=0.30mm foam",
+      "detail": ""
+    },
+    {
+      "group": "E. 3D Envelopes & Zones",
+      "name": "406080 Battery Bay underside Z >= -3.95mm (left)",
+      "hand": "left",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "0 violation(s)",
+      "requirement": "all <= 2.35mm (>=1.25mm LiPo safety gap)",
+      "detail": ""
+    },
+    {
+      "group": "E. 3D Envelopes & Zones",
+      "name": "Bottom perimeter locating lip clearance (left)",
+      "hand": "left",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "0 clash(es)",
+      "requirement": "0 clashes with Z=-3.80mm edge lip",
+      "detail": ""
+    },
+    {
+      "group": "E. 3D Envelopes & Zones",
+      "name": "Bottom shell floor clearance (left)",
+      "hand": "left",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "0 clash(es)",
+      "requirement": "0 clashes with bottom interior floor",
+      "detail": ""
+    },
+    {
+      "group": "E. 3D Envelopes & Zones",
+      "name": "Underside component-to-component overlap (left)",
+      "hand": "left",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "0 overlap(s) (checked 133 underside items)",
+      "requirement": "0 overlaps",
+      "detail": ""
+    },
+    {
+      "group": "E. 3D Envelopes & Zones",
+      "name": "All 48 U1 pads (Set A+B) clearance to underside SMDs (left)",
+      "hand": "left",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "0 clash(es)",
+      "requirement": ">= 0.20mm to all 48 U1 pads",
+      "detail": ""
+    },
+    {
+      "group": "E. 3D Envelopes & Zones",
+      "name": "All copper pads >= 0.25mm inside Edge.Cuts (left)",
+      "hand": "left",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "0 violation(s) (min=+0.795mm at RSW1.pad1)",
+      "requirement": ">= 0.25mm JLCPCB copper-to-edge",
+      "detail": ""
+    },
+    {
+      "group": "F. Magnets & Standoff Seats",
+      "name": "6x hidden magnets M1..M6 Z clearance (right)",
+      "hand": "right",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "0 clash(es)",
+      "requirement": "gap >= 1.00mm above magnet top Z=-10.05mm",
+      "detail": ""
+    },
+    {
+      "group": "F. Magnets & Standoff Seats",
+      "name": "6x hidden magnets M1..M6 Z clearance (left)",
+      "hand": "left",
+      "passed": true,
+      "severity": "PASS",
+      "measured": "0 clash(es)",
+      "requirement": "gap >= 1.00mm above magnet top Z=-10.05mm",
+      "detail": ""
+    }
+  ]
+}

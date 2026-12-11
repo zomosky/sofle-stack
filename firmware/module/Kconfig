@@ -1,0 +1,107 @@
+# Sofle RGB v2.1 Improved custom ZMK module
+
+menuconfig SOFLE_POWER_SAFE_RGB
+    bool "Enable power-safe RGB engine with independent status indicators"
+    default n
+    select LED_STRIP
+    help
+      Provides an independently toggleable RGB underglow/backlight engine with
+      strict total-current limiting (to protect the 50 mA battery slide switch)
+      plus independent Caps Lock, layer, BLE, and low-battery status LEDs.
+
+if SOFLE_POWER_SAFE_RGB
+
+config SOFLE_RGB_BATTERY_MAX_MA
+    int "Maximum RGB ambient current budget on battery ECO mode (mA)"
+    default 20
+    range 5 60
+    help
+      Default battery ECO mode current ceiling for maximum wireless runtime.
+
+config SOFLE_RGB_BATTERY_BRT_CAP
+    int "Maximum effective RGB brightness percent on battery ECO mode"
+    default 55
+    range 15 100
+    help
+      Automatically lowers the effective brightness ceiling (and reduces LED
+      density on full-board effects) when unplugged from USB in default ECO mode.
+
+config SOFLE_RGB_BATTERY_BOOST_MAX_MA
+    int "Maximum RGB ambient current budget on battery Boost unlock (mA)"
+    default 140
+    range 30 220
+    help
+      Protected upper current ceiling when the user unlocks battery RGB limits
+      via SRGB_BOOST. Keeps current safely below the 300 mA ALPS SSSS811101
+      switch rating and prevents runaway battery drain.
+
+config SOFLE_RGB_BATTERY_BOOST_BRT_CAP
+    int "Maximum effective RGB brightness percent on battery Boost unlock"
+    default 75
+    range 30 100
+    help
+      Protected brightness ceiling on battery when SRGB_BOOST is enabled;
+      100% full brightness remains exclusively unlocked on USB power.
+
+config SOFLE_RGB_USB_MAX_MA
+    int "Maximum RGB ambient current budget on USB power (mA)"
+    default 260
+    range 20 350
+    help
+      Normal desktop QMK-class RGB current budget automatically unlocked when
+      powered over USB, staying within the ProMicro 3.3V LDO thermal envelope.
+
+config SOFLE_RGB_CAPS_LED_INDEX
+    int "LED index of the Caps Lock key switch LED"
+    default 9
+    help
+      On Sofle RGB v2.1 Improved, SW18 (row 2 outer pinky) is LED index 9.
+
+config SOFLE_RGB_STATUS_LED_INDEX
+    int "LED index of the inner status underglow LED"
+    default 0
+    help
+      On Sofle RGB v2.1 Improved, D37 is LED index 0.
+
+endif # SOFLE_POWER_SAFE_RGB
+
+menuconfig SOFLE_OLED_HUB
+    bool "Enable multi-mode switchable OLED screen (Pet / WPM Graph / Dashboard)"
+    default n
+    depends on ZMK_DISPLAY
+    help
+      Replaces the default status screen with a vertical 32x128 OLED interface
+      supporting switchable modes: Bongo Cat pet, WPM waveform + key odometer,
+      and enhanced dashboard with encoder/status toasts and burn-in animation.
+
+if SOFLE_OLED_HUB
+
+config SOFLE_OLED_ROTATE_270
+    bool "Rotate vertical OLED orientation by 270 degrees (instead of 90)"
+    default y
+    help
+      Controls vertical text orientation on the 128x32 SSD1306 panel.
+      Toggle this option if your physical OLED panel appears upside down.
+
+config SOFLE_OLED_DEFAULT_MODE
+    int "Initial OLED page on boot (0=Pet, 1=WPM, 2=Dash, 3=Luna, 4=Matrix, 5=Radar, 6=Eyes, 7=Walk)"
+    default 0
+    range 0 7
+
+config SOFLE_OLED_AUTO_CYCLE_DEFAULT
+    bool "Enable automatic cycling across all 8 OLED effects on boot"
+    default y
+    help
+      Automatically rotates through all 8 OLED modes (including synced dual-screen
+      Eyes and Cross-Screen Walk) while awake, acting as both a live showcase and
+      an active anti-burn-in carousel. Can be toggled anytime via OLED_AUTO.
+
+config SOFLE_OLED_AUTO_CYCLE_SEC
+    int "Auto-cycle interval between OLED effects (seconds)"
+    default 30
+    range 5 600
+    help
+      Seconds each OLED effect stays visible before advancing to the next page
+      when auto-cycle is enabled.
+
+endif # SOFLE_OLED_HUB

@@ -1,0 +1,5 @@
+/*
+ * Sofle RGB v2.1 Improved - Right Half (Peripheral) Overlay
+ */
+
+#include "sofle_common.dtsi"

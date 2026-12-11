@@ -1,0 +1,1246 @@
+{
+  "source": "josefadamcik/SofleKeyboard Sofle_RGB/PCB/SofleKeyboard.kicad_pcb",
+  "hand": "right",
+  "pcb_bbox_mm": {
+    "width": 143.3702,
+    "height": 111.75
+  },
+  "edge_cuts_cad": [
+    {
+      "type": "line",
+      "start": [
+        56.0541,
+        12.75
+      ],
+      "end": [
+        11.8,
+        0.0
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        11.8,
+        0.0
+      ],
+      "end": [
+        11.25,
+        0.1
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        11.25,
+        0.1
+      ],
+      "end": [
+        10.8,
+        0.25
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        10.8,
+        0.25
+      ],
+      "end": [
+        10.45,
+        0.55
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        10.45,
+        0.55
+      ],
+      "end": [
+        0.2,
+        18.35
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        0.2,
+        18.35
+      ],
+      "end": [
+        0.05,
+        18.85
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        0.05,
+        18.85
+      ],
+      "end": [
+        0.0,
+        19.45
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        0.0,
+        19.45
+      ],
+      "end": [
+        0.0,
+        19.85
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        0.0,
+        19.85
+      ],
+      "end": [
+        0.1,
+        20.35
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        0.1,
+        20.35
+      ],
+      "end": [
+        5.9,
+        31.1
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        5.9,
+        31.1
+      ],
+      "end": [
+        6.1,
+        31.7
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        6.1,
+        31.7
+      ],
+      "end": [
+        6.1753,
+        32.35
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        6.1753,
+        32.35
+      ],
+      "end": [
+        6.1739,
+        108.2726
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        6.1739,
+        108.2726
+      ],
+      "end": [
+        6.1973,
+        108.5047
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        6.1973,
+        108.5047
+      ],
+      "end": [
+        6.2644,
+        108.721
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        6.2644,
+        108.721
+      ],
+      "end": [
+        6.3706,
+        108.9167
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        6.3706,
+        108.9167
+      ],
+      "end": [
+        6.5113,
+        109.0872
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        6.5113,
+        109.0872
+      ],
+      "end": [
+        6.6818,
+        109.2278
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        6.6818,
+        109.2278
+      ],
+      "end": [
+        6.8774,
+        109.3341
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        6.8774,
+        109.3341
+      ],
+      "end": [
+        7.0937,
+        109.4012
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        7.0937,
+        109.4012
+      ],
+      "end": [
+        7.3259,
+        109.4246
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        7.3259,
+        109.4246
+      ],
+      "end": [
+        66.9,
+        111.75
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        66.9,
+        111.75
+      ],
+      "end": [
+        88.85,
+        111.75
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        88.85,
+        111.75
+      ],
+      "end": [
+        142.3754,
+        103.3049
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        142.3754,
+        103.3049
+      ],
+      "end": [
+        142.5771,
+        103.2532
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        142.5771,
+        103.2532
+      ],
+      "end": [
+        142.7619,
+        103.1685
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        142.7619,
+        103.1685
+      ],
+      "end": [
+        142.9266,
+        103.0544
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        142.9266,
+        103.0544
+      ],
+      "end": [
+        143.0683,
+        102.9144
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        143.0683,
+        102.9144
+      ],
+      "end": [
+        143.1839,
+        102.7522
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        143.1839,
+        102.7522
+      ],
+      "end": [
+        143.2703,
+        102.5713
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        143.2703,
+        102.5713
+      ],
+      "end": [
+        143.3244,
+        102.3754
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        143.3244,
+        102.3754
+      ],
+      "end": [
+        143.3432,
+        102.1681
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        143.3432,
+        102.1681
+      ],
+      "end": [
+        143.3702,
+        27.25
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        143.3702,
+        27.25
+      ],
+      "end": [
+        105.4,
+        12.75
+      ]
+    },
+    {
+      "type": "line",
+      "start": [
+        105.4,
+        12.75
+      ],
+      "end": [
+        56.0541,
+        12.75
+      ]
+    }
+  ],
+  "switches": [
+    {
+      "ref": "SW26",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        14.61,
+        13.35
+      ],
+      "kicad_rot": 120.0,
+      "cad_rot_deg": 120.0,
+      "pad_bbox_cad": {
+        "xmin": 7.3259,
+        "xmax": 21.3309,
+        "ymin": 5.8537,
+        "ymax": 18.616,
+        "cx": 14.3284,
+        "cy": 12.2348,
+        "w": 14.005,
+        "h": 12.7623
+      }
+    },
+    {
+      "ref": "SW27",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        35.5,
+        18.35
+      ],
+      "kicad_rot": 195.0,
+      "cad_rot_deg": 195.0,
+      "pad_bbox_cad": {
+        "xmin": 29.4063,
+        "xmax": 42.9292,
+        "ymin": 11.9292,
+        "ymax": 25.1289,
+        "cx": 36.1677,
+        "cy": 18.5291,
+        "w": 13.5229,
+        "h": 13.1997
+      }
+    },
+    {
+      "ref": "SW19",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        38.4,
+        39.65
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 31.4,
+        "xmax": 45.4,
+        "ymin": 34.53,
+        "ymax": 46.025,
+        "cx": 38.4,
+        "cy": 40.2775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW13",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        38.4,
+        58.65
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 31.4,
+        "xmax": 45.4,
+        "ymin": 53.53,
+        "ymax": 65.025,
+        "cx": 38.4,
+        "cy": 59.2775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW7",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        38.4,
+        77.65
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 31.4,
+        "xmax": 45.4,
+        "ymin": 72.53,
+        "ymax": 84.025,
+        "cx": 38.4,
+        "cy": 78.2775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW1",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        38.4,
+        96.75
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 31.4,
+        "xmax": 45.4,
+        "ymin": 91.63,
+        "ymax": 103.125,
+        "cx": 38.4,
+        "cy": 97.3775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW28",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        57.4,
+        23.05
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 50.4,
+        "xmax": 64.4,
+        "ymin": 17.93,
+        "ymax": 29.425,
+        "cx": 57.4,
+        "cy": 23.6775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW20",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        57.4,
+        42.05
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 50.4,
+        "xmax": 64.4,
+        "ymin": 36.93,
+        "ymax": 48.425,
+        "cx": 57.4,
+        "cy": 42.6775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW14",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        57.4,
+        61.15
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 50.4,
+        "xmax": 64.4,
+        "ymin": 56.03,
+        "ymax": 67.525,
+        "cx": 57.4,
+        "cy": 61.7775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW8",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        57.4,
+        80.15
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 50.4,
+        "xmax": 64.4,
+        "ymin": 75.03,
+        "ymax": 86.525,
+        "cx": 57.4,
+        "cy": 80.7775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW2",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        57.4,
+        99.25
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 50.4,
+        "xmax": 64.4,
+        "ymin": 94.13,
+        "ymax": 105.625,
+        "cx": 57.4,
+        "cy": 99.8775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW29",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        76.5,
+        25.46
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 69.5,
+        "xmax": 83.5,
+        "ymin": 20.34,
+        "ymax": 31.835,
+        "cx": 76.5,
+        "cy": 26.0875,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW21",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        76.5,
+        44.56
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 69.5,
+        "xmax": 83.5,
+        "ymin": 39.44,
+        "ymax": 50.935,
+        "cx": 76.5,
+        "cy": 45.1875,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW15",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        76.5,
+        63.56
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 69.5,
+        "xmax": 83.5,
+        "ymin": 58.44,
+        "ymax": 69.935,
+        "cx": 76.5,
+        "cy": 64.1875,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW9",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        76.5,
+        82.66
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 69.5,
+        "xmax": 83.5,
+        "ymin": 77.54,
+        "ymax": 89.035,
+        "cx": 76.5,
+        "cy": 83.2875,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW3",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        76.5,
+        101.75
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 69.5,
+        "xmax": 83.5,
+        "ymin": 96.63,
+        "ymax": 108.125,
+        "cx": 76.5,
+        "cy": 102.3775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW30",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        95.5,
+        22.95
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 88.5,
+        "xmax": 102.5,
+        "ymin": 17.83,
+        "ymax": 29.325,
+        "cx": 95.5,
+        "cy": 23.5775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW22",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        95.5,
+        42.05
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 88.5,
+        "xmax": 102.5,
+        "ymin": 36.93,
+        "ymax": 48.425,
+        "cx": 95.5,
+        "cy": 42.6775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW16",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        95.5,
+        61.15
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 88.5,
+        "xmax": 102.5,
+        "ymin": 56.03,
+        "ymax": 67.525,
+        "cx": 95.5,
+        "cy": 61.7775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW10",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        95.5,
+        80.25
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 88.5,
+        "xmax": 102.5,
+        "ymin": 75.13,
+        "ymax": 86.625,
+        "cx": 95.5,
+        "cy": 80.8775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW4",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        95.5,
+        99.25
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 88.5,
+        "xmax": 102.5,
+        "ymin": 94.13,
+        "ymax": 105.625,
+        "cx": 95.5,
+        "cy": 99.8775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW23",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        114.6,
+        37.25
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 107.6,
+        "xmax": 121.6,
+        "ymin": 32.13,
+        "ymax": 43.625,
+        "cx": 114.6,
+        "cy": 37.8775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW17",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        114.6,
+        56.25
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 107.6,
+        "xmax": 121.6,
+        "ymin": 51.13,
+        "ymax": 62.625,
+        "cx": 114.6,
+        "cy": 56.8775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW11",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        114.6,
+        75.45
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 107.6,
+        "xmax": 121.6,
+        "ymin": 70.33,
+        "ymax": 81.825,
+        "cx": 114.6,
+        "cy": 76.0775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW5",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        114.6,
+        94.35
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 107.6,
+        "xmax": 121.6,
+        "ymin": 89.23,
+        "ymax": 100.725,
+        "cx": 114.6,
+        "cy": 94.9775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW18",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        133.6,
+        56.25
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 126.6,
+        "xmax": 140.6,
+        "ymin": 51.13,
+        "ymax": 62.625,
+        "cx": 133.6,
+        "cy": 56.8775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW12",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        133.6,
+        75.45
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 126.6,
+        "xmax": 140.6,
+        "ymin": 70.33,
+        "ymax": 81.825,
+        "cx": 133.6,
+        "cy": 76.0775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW24",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        133.65,
+        37.25
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 126.65,
+        "xmax": 140.65,
+        "ymin": 32.13,
+        "ymax": 43.625,
+        "cx": 133.65,
+        "cy": 37.8775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    },
+    {
+      "ref": "SW6",
+      "val": "SW_PUSH-MX_W_LED",
+      "footprint": "Button_Switch_Keyboard:SK6812MINI_and_cherry",
+      "layer": "F.Cu",
+      "cad_xy": [
+        133.7,
+        94.35
+      ],
+      "kicad_rot": 180.0,
+      "cad_rot_deg": 180.0,
+      "pad_bbox_cad": {
+        "xmin": 126.7,
+        "xmax": 140.7,
+        "ymin": 89.23,
+        "ymax": 100.725,
+        "cx": 133.7,
+        "cy": 94.9775,
+        "w": 14.0,
+        "h": 11.495
+      }
+    }
+  ],
+  "encoders": [
+    {
+      "ref": "SW25",
+      "val": "Rotary_Encoder_Switch",
+      "footprint": "SofleKeyboard-footprint:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm-keebio_modified",
+      "layer": "F.Cu",
+      "cad_xy": [
+        17.9,
+        42.25
+      ],
+      "kicad_rot": 0.0,
+      "pad_bbox_cad": {
+        "xmin": 10.4,
+        "xmax": 24.9,
+        "ymin": 36.65,
+        "ymax": 47.85,
+        "cx": 17.65,
+        "cy": 42.25,
+        "w": 14.5,
+        "h": 11.2
+      }
+    }
+  ],
+  "mounting_holes": [
+    {
+      "ref": "TH1",
+      "val": "HOLE",
+      "footprint": "SofleKeyboard-footprint:M2_HOLE_PCB",
+      "layer": "F.Cu",
+      "cad_xy": [
+        9.4,
+        53.25
+      ],
+      "kicad_rot": 0.0,
+      "drill_diameter": 2.2
+    },
+    {
+      "ref": "TH7",
+      "val": "HOLE",
+      "footprint": "SofleKeyboard-footprint:HOLE_M2_TH",
+      "layer": "F.Cu",
+      "cad_xy": [
+        20.9,
+        27.75
+      ],
+      "kicad_rot": 90.0,
+      "drill_diameter": 4.1
+    },
+    {
+      "ref": "TH2",
+      "val": "HOLE",
+      "footprint": "SofleKeyboard-footprint:M2_HOLE_PCB",
+      "layer": "F.Cu",
+      "cad_xy": [
+        24.9,
+        53.25
+      ],
+      "kicad_rot": 0.0,
+      "drill_diameter": 2.2
+    },
+    {
+      "ref": "TH3",
+      "val": "HOLE",
+      "footprint": "SofleKeyboard-footprint:HOLE_M2_TH",
+      "layer": "F.Cu",
+      "cad_xy": [
+        47.875,
+        89.675
+      ],
+      "kicad_rot": 0.0,
+      "drill_diameter": 4.1
+    },
+    {
+      "ref": "TH5",
+      "val": "HOLE",
+      "footprint": "SofleKeyboard-footprint:HOLE_M2_TH",
+      "layer": "F.Cu",
+      "cad_xy": [
+        47.925,
+        49.175
+      ],
+      "kicad_rot": 0.0,
+      "drill_diameter": 4.1
+    },
+    {
+      "ref": "TH6",
+      "val": "HOLE",
+      "footprint": "SofleKeyboard-footprint:HOLE_M2_TH",
+      "layer": "F.Cu",
+      "cad_xy": [
+        124.075,
+        46.725
+      ],
+      "kicad_rot": 0.0,
+      "drill_diameter": 4.1
+    },
+    {
+      "ref": "TH4",
+      "val": "HOLE",
+      "footprint": "SofleKeyboard-footprint:HOLE_M2_TH",
+      "layer": "F.Cu",
+      "cad_xy": [
+        124.125,
+        84.975
+      ],
+      "kicad_rot": 0.0,
+      "drill_diameter": 4.1
+    }
+  ],
+  "controllers": [
+    {
+      "ref": "U1",
+      "val": "ProMicro",
+      "footprint": "SofleKeyboard-footprint:ProMicro",
+      "layer": "F.Cu",
+      "cad_xy": [
+        18.9,
+        90.75
+      ],
+      "kicad_rot": 0.0,
+      "pad_bbox_cad": {
+        "xmin": 10.08,
+        "xmax": 26.6188,
+        "ymin": 76.3843,
+        "ymax": 105.52,
+        "cx": 18.3494,
+        "cy": 90.9521,
+        "w": 16.5388,
+        "h": 29.1357
+      }
+    }
+  ],
+  "oled_headers": [
+    {
+      "ref": "J3",
+      "val": "OLED",
+      "footprint": "SofleKeyboard-footprint:OLED_4Pin",
+      "layer": "F.Cu",
+      "cad_xy": [
+        14.6,
+        72.15
+      ],
+      "kicad_rot": 0.0,
+      "pad_bbox_cad": {
+        "xmin": 14.6,
+        "xmax": 22.22,
+        "ymin": 72.15,
+        "ymax": 72.15,
+        "cx": 18.41,
+        "cy": 72.15,
+        "w": 7.62,
+        "h": 0.0
+      }
+    }
+  ],
+  "trrs": [
+    {
+      "ref": "J2",
+      "val": "4PIN",
+      "footprint": "SofleKeyboard-footprint:MJ-4PP-9",
+      "layer": "F.Cu",
+      "cad_xy": [
+        5.9,
+        61.1
+      ],
+      "kicad_rot": 90.0,
+      "pad_bbox_cad": {
+        "xmin": 7.4,
+        "xmax": 17.7,
+        "ymin": 57.25,
+        "ymax": 63.2,
+        "cx": 12.55,
+        "cy": 60.225,
+        "w": 10.3,
+        "h": 5.95
+      }
+    }
+  ],
+  "resets": [
+    {
+      "ref": "RSW1",
+      "val": "SW_RST",
+      "footprint": "SofleKeyboard-footprint:TACT_SWITCH_TVBP06",
+      "layer": "F.Cu",
+      "cad_xy": [
+        7.9,
+        69.25
+      ],
+      "kicad_rot": 270.0,
+      "pad_bbox_cad": {
+        "xmin": 7.9,
+        "xmax": 7.9,
+        "ymin": 66.0,
+        "ymax": 72.5,
+        "cx": 7.9,
+        "cy": 69.25,
+        "w": 0.0,
+        "h": 6.5
+      }
+    }
+  ],
+  "leds_count": 9,
+  "other_footprints": {
+    "Connector:3x1header": 2,
+    "dane:gecko-logo": 2,
+    "Diode_SMD:crkbd-diode": 30,
+    "SofleKeyboard-footprint:jumper_data": 1,
+    "SofleKeyboard-footprint:Jumper": 8,
+    "SofleKeyboard-footprint:RESISTOR_mini": 2,
+    "SofleKeyboard-footprint:1pin_conn": 2
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "pcb_width_mm": 143.3702,
+  "pcb_height_mm": 111.75,
+  "bottom_outer_z": -12.799999999999999,
+  "bottom_split_z": -4.8,
+  "plate_top_z": 5.0,
+  "key_bezel_top_z": 13.4,
+  "oled_deck_top_z": 13.4,
+  "battery_center_xy": [
+    70.0,
+    52.5
+  ],
+  "parts": [
+    {
+      "name": "sofle_top_right",
+      "watertight": true,
+      "volume_cm3": 107.83,
+      "faces": 32118,
+      "size_mm": [
+        165.68,
+        136.39,
+        18.2
+      ]
+    },
+    {
+      "name": "sofle_top_left",
+      "watertight": true,
+      "volume_cm3": 107.83,
+      "faces": 32148,
+      "size_mm": [
+        165.68,
+        136.39,
+        18.2
+      ]
+    },
+    {
+      "name": "sofle_bottom_right",
+      "watertight": true,
+      "volume_cm3": 104.89,
+      "faces": 24194,
+      "size_mm": [
+        165.68,
+        136.39,
+        9.0
+      ]
+    },
+    {
+      "name": "sofle_bottom_left",
+      "watertight": true,
+      "volume_cm3": 104.89,
+      "faces": 24238,
+      "size_mm": [
+        165.68,
+        136.39,
+        9.0
+      ]
+    },
+    {
+      "name": "sofle_oled_cover_right",
+      "watertight": true,
+      "volume_cm3": 0.95,
+      "faces": 524,
+      "size_mm": [
+        16.0,
+        40.0,
+        1.5
+      ]
+    },
+    {
+      "name": "sofle_oled_cover_left",
+      "watertight": true,
+      "volume_cm3": 0.95,
+      "faces": 524,
+      "size_mm": [
+        16.0,
+        40.0,
+        1.5
+      ]
+    },
+    {
+      "name": "sofle_reset_button",
+      "watertight": true,
+      "volume_cm3": 0.22,
+      "faces": 2768,
+      "size_mm": [
+        8.5,
+        8.5,
+        7.95
+      ]
+    },
+    {
+      "name": "sofle_power_slider",
+      "watertight": true,
+      "volume_cm3": 0.44,
+      "faces": 176,
+      "size_mm": [
+        13.0,
+        7.75,
+        13.7
+      ]
+    },
+    {
+      "name": "sofle_trrs_plug",
+      "watertight": true,
+      "volume_cm3": 0.32,
+      "faces": 4304,
+      "size_mm": [
+        10.2,
+        10.2,
+        5.4
+      ]
+    },
+    {
+      "name": "sofle_ec11_knob",
+      "watertight": true,
+      "volume_cm3": 3.39,
+      "faces": 41162,
+      "size_mm": [
+        19.0,
+        19.0,
+        14.5
+      ]
+    },
+    {
+      "name": "fit_check_controller_corner",
+      "watertight": true,
+      "volume_cm3": 26.09,
+      "faces": 8696,
+      "size_mm": [
+        56.41,
+        93.49,
+        18.2
+      ]
+    }
+  ]
+}

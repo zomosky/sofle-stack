@@ -1,0 +1,6 @@
+name: sofle_improved_features
+build:
+  cmake: .
+  kconfig: Kconfig
+  settings:
+    dts_root: .
