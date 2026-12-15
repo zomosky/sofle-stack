@@ -87,14 +87,14 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #define OLED_CYCLE_SPD_COUNT 6
 
 /* 6-level adjustable OLED auto-cycle interval table (fastest -> slowest) */
-static const uint16_t oled_cycle_secs[OLED_CYCLE_SPD_COUNT] = {10, 20, 30, 60, 120, 300};
+static const uint16_t oled_cycle_secs[OLED_CYCLE_SPD_COUNT] = {60, 300, 900, 1800, 3600, 14400};
 static const char *const oled_cycle_labels[OLED_CYCLE_SPD_COUNT] = {
-    "10S", "20S", "30S", "1MIN", "2MIN", "5MIN",
+    "1MIN", "5MIN", "15M", "30M", "1H", "4H",
 };
 
 static uint8_t oled_default_cycle_spd_idx(void) {
     uint16_t target = CONFIG_SOFLE_OLED_AUTO_CYCLE_SEC;
-    uint8_t best = 2; /* 30S default */
+    uint8_t best = 1; /* 5MIN default */
     uint32_t best_diff = 0xFFFFU;
     for (uint8_t i = 0; i < OLED_CYCLE_SPD_COUNT; i++) {
         uint32_t d = (oled_cycle_secs[i] > target) ? (oled_cycle_secs[i] - target)
@@ -118,6 +118,21 @@ static uint8_t vfb[VIRT_H][VIRT_W]; /* 1 = lit pixel, 0 = dark */
 static lv_obj_t *oled_canvas = NULL;
 static bool screen_ready = false;
 
+#define OLED_HOST_OS_COUNT 4
+#if IS_CENTRAL_HALF
+static const char *const oled_os_labels[OLED_HOST_OS_COUNT] = {"MAC", "WIN", "IOS", "LNX"};
+#endif
+static const char *const oled_page_labels[SOFLE_OLED_PAGE_COUNT] = {
+    "1 PET", "2 WPM", "3 DSH", "4 LUN", "5 MTX", "6 RDR",
+    "7 EYE", "8 WLK", "9 FSH", "10DUL", "11WVE", "12STM",
+};
+
+static inline bool oled_is_linked_page(uint8_t p) {
+    return (p >= SOFLE_OLED_PAGE_EYES && p < SOFLE_OLED_PAGE_COUNT);
+}
+
+static inline uint8_t oled_active_host_slot_locked(void);
+
 struct oled_state {
     uint8_t page;
     bool awake;
@@ -135,6 +150,12 @@ struct oled_state {
     bool bt_bonded;
     uint8_t layer_idx;
     char layer_name[8];
+    /* Per-slot OS label: 0..4 = BT1..BT5, 5 = USB (0=MAC,1=WIN,2=IOS,3=LNX) */
+    uint8_t host_os[6];
+    /* Independent non-linked tracking + automatic join on linked pages */
+    uint8_t right_page;
+    uint8_t last_nonlinked_l;
+    uint8_t last_nonlinked_r;
 #else
     bool split_connected;
 #endif
@@ -155,6 +176,7 @@ struct oled_state {
     /* Toast popup */
     char toast_l1[10];
     char toast_l2[10];
+    int8_t toast_os; /* -1 = plain text toast; 0..3 = draw 7x7 OS pixel logo beside toast_l2 */
     int64_t toast_until_ms;
 
     /* Animation tick counter & adaptive FPS state */
@@ -168,14 +190,18 @@ struct oled_state {
     int64_t last_auto_cycle_ms;
     int64_t last_activity_ms;
 
-    /* Dual-screen linked state (EYES + WALK cross-screen stage) */
-    uint16_t link_tick;     /* 0..2047 phase-locked 8Hz tick across L+R */
-    uint8_t eye_gaze;       /* 0=center, 1=left, 2=right, 3=up, 4=down, 5=cross */
-    uint8_t eye_mood;       /* 0=norm, 1=happy, 2=angry, 3=starry, 4=sleepy, 5=wink */
+    /* Dual-screen linked state (EYES / WALK / FISH / DUEL / WAVE / STORM) */
+    uint16_t link_tick;     /* 0..1023 phase-locked 8Hz tick across L+R */
+    uint8_t eye_gaze;       /* EYES: gaze 0..5 | FISH/DUEL/WAVE: side 1=L, 2=R */
+    uint8_t eye_mood;       /* EYES: mood 0..5 | FISH/DUEL/WAVE/STORM: tier 0..4 */
     int64_t gaze_lock_until;
-    int16_t pet_world_x;    /* -16..79 in 68px virtual L+gap+R stage */
-    bool pet_dir_left;      /* false = walking L->R, true = walking R->L */
-    bool pet_dash;          /* true = fast typing zoomie */
+    int16_t pet_world_x;    /* Shared 68px world X (cat/fish/bolt/pulse/lightning) */
+    bool pet_dir_left;      /* Shared direction/side flag across L+R */
+    bool pet_dash;          /* Shared active-event flag (dash/food/bolt/pulse/lightning) */
+    int16_t food_y;         /* FISH: falling food pellet Y (46..96) */
+    uint8_t duel_hit_ttl;   /* DUEL: impact shield spark countdown */
+    bool duel_hit_right;    /* DUEL: true = hit Right fighter, false = hit Left */
+    uint8_t storm_flash_ttl;/* STORM: lightning bolt frame countdown */
     int64_t last_link_sync_ms;
 };
 
@@ -193,6 +219,10 @@ static struct oled_state ost = {
     .bt_bonded = false,
     .layer_idx = 0,
     .layer_name = "BASE",
+    .host_os = {0, 1, 2, 0, 3, 0}, /* BT1:MAC, BT2:WIN, BT3:IOS, BT4:MAC, BT5:LNX, USB:MAC */
+    .right_page = CONFIG_SOFLE_OLED_DEFAULT_MODE,
+    .last_nonlinked_l = 0,
+    .last_nonlinked_r = 3,
 #else
     .split_connected = false,
 #endif
@@ -208,12 +238,13 @@ static struct oled_state ost = {
     .bongo_tap_until_ms = 0,
     .toast_l1 = "",
     .toast_l2 = "",
+    .toast_os = -1,
     .toast_until_ms = 0,
     .frame = 0,
     .last_wpm_sample_ms = 0,
     .curr_period_ms = OLED_FAST_MS,
     .auto_cycle = IS_ENABLED(CONFIG_SOFLE_OLED_AUTO_CYCLE_DEFAULT),
-    .cycle_spd_idx = 2, /* 30S default (overridden from Kconfig/NVS on init) */
+    .cycle_spd_idx = 1, /* 5MIN default (overridden from Kconfig/NVS on init) */
     .last_auto_cycle_ms = 0,
     .last_activity_ms = 0,
     .link_tick = 0,
@@ -223,6 +254,10 @@ static struct oled_state ost = {
     .pet_world_x = 6,
     .pet_dir_left = false,
     .pet_dash = false,
+    .food_y = 46,
+    .duel_hit_ttl = 0,
+    .duel_hit_right = false,
+    .storm_flash_ttl = 0,
     .last_link_sync_ms = 0,
 };
 
@@ -233,43 +268,120 @@ static inline int64_t oled_cycle_interval_ms_locked(void) {
     return (int64_t)oled_cycle_secs[idx] * 1000LL;
 }
 
+static inline uint8_t oled_active_host_slot_locked(void) {
+#if IS_CENTRAL_HALF
+    return (ost.transport == ZMK_TRANSPORT_USB) ? 5U : (ost.bt_profile % 5U);
+#else
+    return 0U;
+#endif
+}
+
 #if IS_ENABLED(CONFIG_SETTINGS)
-struct oled_saved_prefs {
+struct oled_saved_prefs_v3 {
+    uint8_t ver;
     uint8_t auto_cycle;
     uint8_t cycle_spd_idx;
+    uint8_t host_os[6];
 };
 
-static struct k_work_delayable oled_save_work;
+struct oled_saved_prefs {
+    uint8_t ver;
+    uint8_t auto_cycle;
+    uint8_t cycle_spd_idx;
+    uint8_t host_os[6];
+    uint8_t page;
+    uint8_t right_page;
+    uint8_t last_nonlinked_l;
+    uint8_t last_nonlinked_r;
+};
 
 static void oled_save_work_fn(struct k_work *work) {
     ARG_UNUSED(work);
     struct oled_saved_prefs prefs;
     k_mutex_lock(&oled_lock, K_FOREVER);
+    prefs.ver = 4;
     prefs.auto_cycle = ost.auto_cycle ? 1 : 0;
     prefs.cycle_spd_idx = ost.cycle_spd_idx;
+    prefs.page = ost.page % SOFLE_OLED_PAGE_COUNT;
+#if IS_CENTRAL_HALF
+    memcpy(prefs.host_os, ost.host_os, sizeof(prefs.host_os));
+    prefs.right_page = ost.right_page % SOFLE_OLED_PAGE_COUNT;
+    prefs.last_nonlinked_l = ost.last_nonlinked_l % SOFLE_OLED_PAGE_EYES;
+    prefs.last_nonlinked_r = ost.last_nonlinked_r % SOFLE_OLED_PAGE_EYES;
+#else
+    memset(prefs.host_os, 0, sizeof(prefs.host_os));
+    prefs.right_page = prefs.page;
+    prefs.last_nonlinked_l = 0;
+    prefs.last_nonlinked_r = 3;
+#endif
     k_mutex_unlock(&oled_lock);
     settings_save_one("sofle_oled/prefs", &prefs, sizeof(prefs));
 }
+
+static K_WORK_DELAYABLE_DEFINE(oled_save_work, oled_save_work_fn);
 
 static int oled_settings_set(const char *name, size_t len, settings_read_cb read_cb,
                              void *cb_arg) {
     const char *next;
     if (settings_name_steq(name, "prefs", &next) && !next) {
-        if (len != sizeof(struct oled_saved_prefs)) {
-            return -EINVAL;
-        }
-        struct oled_saved_prefs prefs;
-        int rc = read_cb(cb_arg, &prefs, sizeof(prefs));
-        if (rc >= 0) {
-            k_mutex_lock(&oled_lock, K_FOREVER);
-            ost.auto_cycle = (prefs.auto_cycle != 0);
-            if (prefs.cycle_spd_idx < OLED_CYCLE_SPD_COUNT) {
-                ost.cycle_spd_idx = prefs.cycle_spd_idx;
+        if (len == sizeof(struct oled_saved_prefs)) {
+            struct oled_saved_prefs prefs;
+            int rc = read_cb(cb_arg, &prefs, sizeof(prefs));
+            if (rc >= 0 && prefs.ver == 4) {
+                k_mutex_lock(&oled_lock, K_FOREVER);
+                ost.auto_cycle = (prefs.auto_cycle != 0);
+                if (prefs.cycle_spd_idx < OLED_CYCLE_SPD_COUNT) {
+                    ost.cycle_spd_idx = prefs.cycle_spd_idx;
+                }
+                if (prefs.page < SOFLE_OLED_PAGE_COUNT) {
+                    ost.page = prefs.page;
+                }
+#if IS_CENTRAL_HALF
+                for (int i = 0; i < 6; i++) {
+                    ost.host_os[i] = prefs.host_os[i] % OLED_HOST_OS_COUNT;
+                }
+                if (prefs.right_page < SOFLE_OLED_PAGE_COUNT) {
+                    ost.right_page = prefs.right_page;
+                }
+                if (prefs.last_nonlinked_l < SOFLE_OLED_PAGE_EYES) {
+                    ost.last_nonlinked_l = prefs.last_nonlinked_l;
+                }
+                if (prefs.last_nonlinked_r < SOFLE_OLED_PAGE_EYES) {
+                    ost.last_nonlinked_r = prefs.last_nonlinked_r;
+                }
+                /* Guarantee L+R stay matched if either restored page is dual-screen linked */
+                if (oled_is_linked_page(ost.page)) {
+                    ost.right_page = ost.page;
+                } else if (oled_is_linked_page(ost.right_page)) {
+                    ost.page = ost.right_page;
+                }
+#endif
+                k_mutex_unlock(&oled_lock);
+                return 0;
             }
-            k_mutex_unlock(&oled_lock);
-            return 0;
+            return rc;
         }
-        return rc;
+        if (len == sizeof(struct oled_saved_prefs_v3)) {
+            /* Seamless migration from v3 saved settings */
+            struct oled_saved_prefs_v3 v3;
+            int rc = read_cb(cb_arg, &v3, sizeof(v3));
+            if (rc >= 0 && v3.ver == 3) {
+                k_mutex_lock(&oled_lock, K_FOREVER);
+                ost.auto_cycle = (v3.auto_cycle != 0);
+                if (v3.cycle_spd_idx < OLED_CYCLE_SPD_COUNT) {
+                    ost.cycle_spd_idx = v3.cycle_spd_idx;
+                }
+#if IS_CENTRAL_HALF
+                for (int i = 0; i < 6; i++) {
+                    ost.host_os[i] = v3.host_os[i] % OLED_HOST_OS_COUNT;
+                }
+#endif
+                k_mutex_unlock(&oled_lock);
+                return 0;
+            }
+            return rc;
+        }
+        return -EINVAL;
     }
     return -ENOENT;
 }
@@ -279,8 +391,15 @@ SETTINGS_STATIC_HANDLER_DEFINE(sofle_oled, "sofle_oled", NULL, oled_settings_set
 static void oled_queue_save(void) {
     k_work_reschedule(&oled_save_work, K_MSEC(CONFIG_ZMK_SETTINGS_SAVE_DEBOUNCE));
 }
+
+static void oled_flush_save_if_pending(void) {
+    if (k_work_delayable_is_pending(&oled_save_work)) {
+        k_work_reschedule(&oled_save_work, K_NO_WAIT);
+    }
+}
 #else
 static void oled_queue_save(void) {}
+static void oled_flush_save_if_pending(void) {}
 #endif
 
 /* ============================================================================
@@ -613,21 +732,85 @@ static void draw_batt_row(int y, char prefix, uint8_t pct, bool valid, bool char
 }
 
 /* ============================================================================
+ * 7x7 Pixel OS Logos: 0=MAC (Apple), 1=WIN (4-pane), 2=IOS (iPhone), 3=LNX (Tux)
+ * ============================================================================ */
+static void draw_os_logo(int ox, int oy, uint8_t os_idx) {
+    static const char *const logos[OLED_HOST_OS_COUNT][7] = {
+        {
+            /* MAC: Apple with leaf & right bite */
+            "....##.",
+            "...#...",
+            ".##.##.",
+            "#####..",
+            "#####..",
+            "######.",
+            ".##.##.",
+        },
+        {
+            /* WIN: Crisp 4-pane Windows logo */
+            "###.###",
+            "###.###",
+            "###.###",
+            ".......",
+            "###.###",
+            "###.###",
+            "###.###",
+        },
+        {
+            /* IOS: Compact iPhone silhouette */
+            ".#####.",
+            ".#...#.",
+            ".#...#.",
+            ".#...#.",
+            ".#...#.",
+            ".#.#.#.",
+            ".#####.",
+        },
+        {
+            /* LNX: Tux penguin silhouette */
+            "..###..",
+            ".#.#.#.",
+            ".#####.",
+            ".#...#.",
+            "##...##",
+            ".#...#.",
+            "##...##",
+        },
+    };
+    const char *const *spr = logos[os_idx % OLED_HOST_OS_COUNT];
+    for (int r = 0; r < 7; r++) {
+        for (int c = 0; c < 7; c++) {
+            if (spr[r][c] == '#') {
+                fb_px(ox + c, oy + r, 1);
+            }
+        }
+    }
+}
+
+/* ============================================================================
  * Top Pinned Status Bar (Y = 0..38) - Status + Live Shallow-Sleep Countdown Bar
  * ============================================================================ */
-static void draw_top_bar(int shift_x, int64_t now_ms) {
+static void draw_top_bar(int shift_x, int64_t now_ms, const struct sofle_rgb_status *rs) {
 #if IS_CENTRAL_HALF
     char buf[10];
-    /* Row 1 (Y=1): Output (USB or BT1..5) + connection dot */
+    /* Row 1 (Y=1): Output (USB or BT1..5) alternating with Host OS label + 7x7 OS Pixel Logo */
+    bool show_os = ((now_ms / 2500) % 2) != 0;
+    uint8_t slot = oled_active_host_slot_locked();
+    uint8_t os_idx = ost.host_os[slot] % OLED_HOST_OS_COUNT;
+    const char *os_lbl = oled_os_labels[os_idx];
     if (ost.transport == ZMK_TRANSPORT_USB) {
-        fb_text(1 + shift_x, 1, "USB", 1);
-        fb_rect_fill(24 + shift_x, 2, 5, 5, 1);
+        fb_text(1 + shift_x, 1, show_os ? os_lbl : "USB", 1);
+        draw_os_logo(23 + shift_x, 1, os_idx);
     } else {
-        snprintf(buf, sizeof(buf), "BT%u", ost.bt_profile + 1);
-        fb_text(1 + shift_x, 1, buf, 1);
+        if (ost.bt_connected && show_os) {
+            fb_text(1 + shift_x, 1, os_lbl, 1);
+        } else {
+            snprintf(buf, sizeof(buf), "BT%u", ost.bt_profile + 1);
+            fb_text(1 + shift_x, 1, buf, 1);
+        }
         if (ost.bt_connected) {
-            /* Solid connected diamond */
-            fb_rect_fill(24 + shift_x, 2, 5, 5, 1);
+            /* Crisp 7x7 Host OS pixel logo when connected */
+            draw_os_logo(23 + shift_x, 1, os_idx);
         } else if (ost.bt_bonded) {
             /* Disconnected X */
             fb_px(24 + shift_x, 2, 1);
@@ -657,9 +840,7 @@ static void draw_top_bar(int shift_x, int64_t now_ms) {
         fb_rect_fill(1, 28, 25, 9, 1);
         fb_text(2, 29, ost.layer_name, 0);
         /* Tiny RGB ambient status indicator dot on right */
-        struct sofle_rgb_status rs;
-        sofle_rgb_get_status(&rs);
-        if (rs.ambient_on) {
+        if (rs->ambient_on) {
             fb_rect_fill(28, 30, 3, 5, 1);
         } else {
             fb_rect_outline(28, 30, 3, 5, 1);
@@ -674,19 +855,15 @@ static void draw_top_bar(int shift_x, int64_t now_ms) {
         fb_rect_fill(1, 22, 30, 9, 1);
         fb_text_center(23, "CAPS", 0);
     } else {
-        struct sofle_rgb_status rs;
-        sofle_rgb_get_status(&rs);
-        fb_text_center(23, rs.ambient_on ? "RGB+" : "SOFLE", 1);
+        fb_text_center(23, rs->ambient_on ? "RGB+" : "SOFLE", 1);
     }
 #endif
 
-    /* Divider line doubles as live shallow-sleep (idle) countdown bar (Y = 38):
-     * Full 30px right after typing -> shrinks to 0px at CONFIG_ZMK_IDLE_TIMEOUT (2 min).
-     * Subtle scale dots every 6px (~24s each) keep the frame clean; blinks in final 15s. */
-    for (int tx = 1; tx <= 30; tx += 6) {
-        fb_px(tx, 38, 1);
-    }
-    fb_px(30, 38, 1);
+    /* Precision 5-minute shallow-sleep ruler bar (Y = 38..39, 60 steps = 5s/step):
+     * - 5 crisp 1-minute blocks separated by 1px ruler notches at x = 7, 13, 19, 25
+     * - Dual-row sub-column fill: top row (Y=38) recedes 5s ahead of bottom rail (Y=39) -> 2x precision
+     * - Empty track preserves 1-minute ruler ticks so remaining time is readable at a glance */
+    static const uint8_t tick_x[6] = {1, 7, 13, 19, 25, 30};
 #if CONFIG_ZMK_IDLE_TIMEOUT > 0
     int64_t idle_ms = (ost.last_activity_ms > 0 && now_ms > ost.last_activity_ms)
                           ? (now_ms - ost.last_activity_ms)
@@ -695,15 +872,37 @@ static void draw_top_bar(int shift_x, int64_t now_ms) {
     if (rem_ms < 0) {
         rem_ms = 0;
     }
-    int sleep_w = (int)((rem_ms * 30LL + (int64_t)CONFIG_ZMK_IDLE_TIMEOUT - 1LL) /
+    int steps60 = (int)((rem_ms * 60LL + (int64_t)CONFIG_ZMK_IDLE_TIMEOUT - 1LL) /
                         (int64_t)CONFIG_ZMK_IDLE_TIMEOUT);
-    sleep_w = CLAMP(sleep_w, 0, 30);
+    steps60 = CLAMP(steps60, 0, 60);
+    int full_cols = steps60 / 2;          /* 0..30 columns lit on both rows */
+    bool half_tip = (steps60 & 1) != 0;   /* +1 half-step lit on bottom rail Y=39 */
+    int tip_x = full_cols + (half_tip ? 1 : 0);
     bool warn_blink = (rem_ms > 0 && rem_ms <= 15000 && ((ost.frame / 2) % 2) == 0);
-    if (sleep_w > 0 && !warn_blink) {
-        fb_hline(1, 38, sleep_w, 1);
+
+    if (steps60 > 0 && !warn_blink) {
+        fb_hline(1, 39, tip_x, 1);
+        if (full_cols > 0) {
+            fb_hline(1, 38, full_cols, 1);
+            for (int i = 1; i <= 4; i++) {
+                if (tick_x[i] <= full_cols) {
+                    fb_px(tick_x[i], 38, 0); /* crisp 1-min notch inside filled ruler */
+                }
+            }
+        }
+    }
+    /* Crisp 1-minute scale ticks along the elapsed empty track (never clashing with active tip) */
+    for (int i = 0; i < 6; i++) {
+        if (tick_x[i] > tip_x + 1 || (steps60 == 0 && i == 0)) {
+            fb_px(tick_x[i], 38, 1);
+        }
     }
 #else
     fb_hline(1, 38, 30, 1);
+    fb_hline(1, 39, 30, 1);
+    for (int i = 1; i <= 4; i++) {
+        fb_px(tick_x[i], 38, 0);
+    }
 #endif
 }
 
@@ -712,10 +911,20 @@ static void draw_top_bar(int shift_x, int64_t now_ms) {
  * ============================================================================ */
 static void draw_footer(uint8_t page, int64_t now_ms) {
     fb_hline(1, 118, 30, 1);
-    /* Eight compact page indicators centered across 32px width (x = 1,5,9,13,17,21,25,29) */
-    for (int i = 0; i < SOFLE_OLED_PAGE_COUNT; i++) {
-        int dx = 1 + i * 4;
-        if (i == page) {
+    /* Left 5x4 bank badge: single frame [ ] for Solo 1..6, twin bridge []-[] for Linked 7..12 */
+    bool linked_bank = oled_is_linked_page(page);
+    if (linked_bank) {
+        fb_rect_fill(1, 120, 2, 4, 1);
+        fb_px(3, 122, 1);
+        fb_rect_fill(4, 120, 2, 4, 1);
+    } else {
+        fb_rect_outline(1, 120, 5, 4, 1);
+    }
+    /* Six crisp page indicators inside active bank (x = 8,12,16,20,24,28 -> fits 0..31 cleanly) */
+    uint8_t bank_idx = linked_bank ? (uint8_t)(page - SOFLE_OLED_PAGE_EYES) : page;
+    for (int i = 0; i < 6; i++) {
+        int dx = 8 + i * 4;
+        if (i == bank_idx) {
             fb_rect_fill(dx, 120, 3, 4, 1);
         } else {
             fb_rect_fill(dx, 122, 2, 2, 1);
@@ -826,23 +1035,20 @@ static void draw_page_wpm(void) {
 /* ============================================================================
  * Page 3: Enhanced Telemetry Dashboard + Burn-In-Safe Starfield Animation
  * ============================================================================ */
-static void draw_page_dashboard(int64_t now_ms) {
-    struct sofle_rgb_status rs;
-    sofle_rgb_get_status(&rs);
-
+static void draw_page_dashboard(int64_t now_ms, const struct sofle_rgb_status *rs) {
     static const char *const eff_names[] = {
         "RIP", "CRS", "SPL", "RBM", "PIN", "BCN", "AUR", "SWL", "RDR", "STR", "BRH", "SLD", "UDG",
     };
-    const char *ename = (rs.effect < SOFLE_RGB_EFF_COUNT) ? eff_names[rs.effect] : "RGB";
+    const char *ename = (rs->effect < SOFLE_RGB_EFF_COUNT) ? eff_names[rs->effect] : "RGB";
 
     char buf[10];
-    snprintf(buf, sizeof(buf), "R:%s", rs.ambient_on ? ename : "OFF");
+    snprintf(buf, sizeof(buf), "R:%s", rs->ambient_on ? ename : "OFF");
     fb_text(1, 42, buf, 1);
 
-    snprintf(buf, sizeof(buf), "%2uMA", (unsigned)rs.est_ma);
+    snprintf(buf, sizeof(buf), "%2uMA", (unsigned)rs->est_ma);
     fb_text(1, 51, buf, 1);
 
-    const char *pwr_lbl = rs.usb_powered ? "USB+" : (rs.battery_boost ? "BST!" : "BAT!");
+    const char *pwr_lbl = rs->usb_powered ? "USB+" : (rs->battery_boost ? "BST!" : "BAT!");
     snprintf(buf, sizeof(buf), "%s", pwr_lbl);
     fb_text(1, 60, buf, 1);
 
@@ -1292,53 +1498,89 @@ static bool pos_is_left_half(uint32_t pos) {
     return false;
 }
 
-static uint32_t oled_pack_link_state_locked(bool apply_page) {
-    uint32_t pet_enc = (uint32_t)CLAMP(ost.pet_world_x + 16, 0, 95);
+static uint32_t oled_pack_link_state_locked(bool apply_page, bool show_toast) {
+    uint32_t pos_enc = (uint32_t)CLAMP(ost.pet_world_x + 16, 0, 127);
+    /* Always send authoritative right_page (equal to ost.page on linked modes, independent on non-linked) */
+    uint8_t rp = oled_is_linked_page(ost.page) ? ost.page : ost.right_page;
     uint32_t v = 0;
-    v |= ((uint32_t)(ost.link_tick & 0x7FFU)) << 0;
-    v |= ((uint32_t)(ost.eye_gaze & 0x7U)) << 11;
-    v |= ((uint32_t)(ost.eye_mood & 0x7U)) << 14;
-    v |= (pet_enc & 0x7FU) << 17;
-    v |= (ost.pet_dir_left ? 1U : 0U) << 24;
-    v |= (ost.pet_dash ? 1U : 0U) << 25;
-    v |= ((uint32_t)(ost.page & 0x7U)) << 26;
+    v |= ((uint32_t)(ost.link_tick & 0x3FFU)) << 0;  /* 10-bit universal phase clock (0..1023) */
+    v |= ((uint32_t)(ost.eye_gaze & 0x7U)) << 10;    /* 3-bit gaze / active hand side */
+    v |= ((uint32_t)(ost.eye_mood & 0x7U)) << 13;    /* 3-bit mood / weather / WPM tier */
+    v |= (pos_enc & 0x7FU) << 16;                    /* 7-bit world X (-16..111) */
+    v |= (ost.pet_dir_left ? 1U : 0U) << 23;         /* 1-bit direction / strike side */
+    v |= (ost.pet_dash ? 1U : 0U) << 24;             /* 1-bit dash / food / bolt / pulse / flash */
+    v |= ((uint32_t)(rp & 0xFU)) << 25;              /* 4-bit page index (supports up to 16 pages) */
     v |= (apply_page ? 1U : 0U) << 29;
     v |= (ost.auto_cycle ? 1U : 0U) << 30;
+    v |= (show_toast ? 1U : 0U) << 31;
     return v;
 }
 #endif
 
 #if !IS_CENTRAL_HALF
-static void oled_unpack_link_state_locked(uint32_t v, int64_t now) {
-    ost.link_tick = (uint16_t)(v & 0x7FFU);
-    ost.eye_gaze = (uint8_t)((v >> 11) & 0x7U);
-    ost.eye_mood = (uint8_t)((v >> 14) & 0x7U);
-    int16_t pet_enc = (int16_t)((v >> 17) & 0x7FU);
-    ost.pet_world_x = pet_enc - 16;
-    ost.pet_dir_left = ((v >> 24) & 0x1U) != 0;
-    ost.pet_dash = ((v >> 25) & 0x1U) != 0;
+static bool oled_unpack_link_state_locked(uint32_t v, int64_t now) {
+    bool prev_dash = ost.pet_dash;
+    uint8_t prev_page = ost.page;
+    bool prev_auto = ost.auto_cycle;
+
+    ost.link_tick = (uint16_t)(v & 0x3FFU);
+    ost.eye_gaze = (uint8_t)((v >> 10) & 0x7U);
+    ost.eye_mood = (uint8_t)((v >> 13) & 0x7U);
+    int16_t pos_enc = (int16_t)((v >> 16) & 0x7FU);
+    ost.pet_world_x = pos_enc - 16;
+    ost.pet_dir_left = ((v >> 23) & 0x1U) != 0;
+    ost.pet_dash = ((v >> 24) & 0x1U) != 0;
     ost.auto_cycle = ((v >> 30) & 0x1U) != 0;
     bool apply_page = ((v >> 29) & 0x1U) != 0;
+    bool show_toast = ((v >> 31) & 0x1U) != 0;
+
+    /* Reset local visual sub-counters on rising edge of synced events */
+    if (!prev_dash && ost.pet_dash) {
+        if (ost.page == SOFLE_OLED_PAGE_FISH) {
+            ost.food_y = 46;
+        } else if (ost.page == SOFLE_OLED_PAGE_STRM) {
+            ost.storm_flash_ttl = 3;
+        }
+    }
+
+    bool should_save = (prev_auto != ost.auto_cycle);
     if (apply_page) {
-        uint8_t p = (uint8_t)((v >> 26) & 0x7U);
+        uint8_t p = (uint8_t)((v >> 25) & 0xFU);
         if (p < SOFLE_OLED_PAGE_COUNT) {
             ost.page = p;
+            if (show_toast && p != prev_page) {
+                should_save = true;
+            }
+            if (show_toast) {
+                snprintf(ost.toast_l1, sizeof(ost.toast_l1), "PAGE");
+                snprintf(ost.toast_l2, sizeof(ost.toast_l2), "%s", oled_page_labels[p]);
+                ost.toast_os = -1;
+                ost.toast_until_ms = now + TOAST_DURATION_MS;
+            }
         }
         ost.last_auto_cycle_ms = now;
     }
+    return should_save;
 }
 #endif
 
 #if IS_CENTRAL_HALF && IS_ENABLED(CONFIG_ZMK_SPLIT_BLE) && DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 static bool oled_pending_apply_page;
+static bool oled_pending_show_toast;
 
 static void oled_push_link_work_fn(struct k_work *work) {
     ARG_UNUSED(work);
     k_mutex_lock(&oled_lock, K_FOREVER);
     bool apply_p = oled_pending_apply_page;
+    bool toast_p = oled_pending_show_toast;
     oled_pending_apply_page = false;
-    uint32_t packed = oled_pack_link_state_locked(apply_p);
+    oled_pending_show_toast = false;
+    uint32_t packed = oled_pack_link_state_locked(apply_p, toast_p);
     k_mutex_unlock(&oled_lock);
+
+    if (!sofle_split_is_connected()) {
+        return;
+    }
 
     struct zmk_behavior_binding binding = {
         .behavior_dev = DEVICE_DT_NAME(DT_DRV_INST(0)),
@@ -1353,35 +1595,42 @@ static void oled_push_link_work_fn(struct k_work *work) {
 }
 static K_WORK_DEFINE(oled_push_link_work, oled_push_link_work_fn);
 
-static void oled_queue_link_sync_locked(int64_t now, bool apply_page) {
+static void oled_queue_link_sync_locked(int64_t now, bool apply_page, bool show_toast) {
     if (apply_page) {
         oled_pending_apply_page = true;
     }
+    if (show_toast) {
+        oled_pending_show_toast = true;
+    }
     ost.last_link_sync_ms = now;
-    k_work_submit_to_queue(zmk_workqueue_lowprio_work_q(), &oled_push_link_work);
+    /* Submit to fast system workq (non-blocking msgq enqueue) so EYES/WALK never lag behind RGB SPI */
+    k_work_submit(&oled_push_link_work);
 }
 #else
-static inline void oled_queue_link_sync_locked(int64_t now, bool apply_page) {
+static inline void oled_queue_link_sync_locked(int64_t now, bool apply_page, bool show_toast) {
     ARG_UNUSED(now);
     ARG_UNUSED(apply_page);
+    ARG_UNUSED(show_toast);
 }
 #endif
 
 /* Advance shared dual-screen phase & animation state each render tick */
 static void oled_step_linked_state_locked(int64_t now) {
-    ost.link_tick = (uint16_t)((ost.link_tick + 1U) & 0x7FFU);
+    ost.link_tick = (uint16_t)((ost.link_tick + 1U) & 0x3FFU);
 
-    bool is_linked_page =
-        (ost.page == SOFLE_OLED_PAGE_EYES || ost.page == SOFLE_OLED_PAGE_WALK);
-    if (!is_linked_page) {
+    if (!oled_is_linked_page(ost.page)) {
         return;
     }
 
     bool idle_sleep =
         (ost.last_key_ms == 0 || (now - ost.last_key_ms) > SLEEP_PET_IDLE_MS);
+#if IS_CENTRAL_HALF
+    bool force_sync = false;
+#endif
 
-    /* Advance cross-screen pet position symmetrically on both halves */
-    if (!idle_sleep || ost.page == SOFLE_OLED_PAGE_WALK) {
+    /* Per-mode symmetric physics across Left & Right halves */
+    switch (ost.page) {
+    case SOFLE_OLED_PAGE_WALK: {
         bool walk_sleep =
             (ost.last_key_ms > 0 && (now - ost.last_key_ms) > (SLEEP_PET_IDLE_MS + 4000));
         if (!walk_sleep) {
@@ -1402,6 +1651,110 @@ static void oled_step_linked_state_locked(int64_t now) {
                 }
             }
         }
+        break;
+    }
+    case SOFLE_OLED_PAGE_FISH: {
+        /* Big fish glides across 68px aquarium; speeds up to chase falling food pellet */
+        int step = ost.pet_dash ? 2 : 1;
+        if ((ost.link_tick % 2U) == 0U || ost.pet_dash) {
+            if (ost.pet_dir_left) {
+                ost.pet_world_x -= step;
+                if (ost.pet_world_x <= 2) {
+                    ost.pet_world_x = 2;
+                    ost.pet_dir_left = false;
+                }
+            } else {
+                ost.pet_world_x += step;
+                if (ost.pet_world_x >= 52) {
+                    ost.pet_world_x = 52;
+                    ost.pet_dir_left = true;
+                }
+            }
+        }
+        if (ost.pet_dash) {
+            ost.food_y += 2;
+            int food_wx = (ost.eye_gaze == 2) ? 50 : 16;
+            bool ate = (ost.food_y >= 64 && ost.food_y <= 82 &&
+                        ost.pet_world_x + 14 >= food_wx && ost.pet_world_x <= food_wx + 4);
+            if (ate || ost.food_y >= 95) {
+                ost.pet_dash = false;
+                ost.food_y = 46;
+            }
+        }
+        break;
+    }
+    case SOFLE_OLED_PAGE_DUEL: {
+        if (ost.duel_hit_ttl > 0) {
+            ost.duel_hit_ttl--;
+        }
+        if (ost.pet_dash) {
+            if (ost.pet_dir_left) {
+                ost.pet_world_x -= 5;
+                if (ost.pet_world_x <= 12) {
+                    ost.pet_dash = false;
+                    ost.duel_hit_ttl = 4;
+                    ost.duel_hit_right = false;
+                }
+            } else {
+                ost.pet_world_x += 5;
+                if (ost.pet_world_x >= 52) {
+                    ost.pet_dash = false;
+                    ost.duel_hit_ttl = 4;
+                    ost.duel_hit_right = true;
+                }
+            }
+        }
+#if IS_CENTRAL_HALF
+        else if (!idle_sleep && (ost.link_tick % 28U) == 0U) {
+            /* Autonomous skirmish volley while awake between typing bursts */
+            bool from_right = ((ost.link_tick / 28U) % 2U) != 0U;
+            ost.pet_dash = true;
+            ost.pet_dir_left = from_right;
+            ost.pet_world_x = from_right ? 50 : 13;
+            ost.eye_gaze = from_right ? 2 : 1;
+            force_sync = true;
+        }
+#endif
+        break;
+    }
+    case SOFLE_OLED_PAGE_WAVE: {
+        if (ost.pet_dash) {
+            if (ost.pet_dir_left) {
+                ost.pet_world_x -= 5;
+                if (ost.pet_world_x < -8) {
+                    ost.pet_dash = false;
+                }
+            } else {
+                ost.pet_world_x += 5;
+                if (ost.pet_world_x > 75) {
+                    ost.pet_dash = false;
+                }
+            }
+        }
+        break;
+    }
+    case SOFLE_OLED_PAGE_STRM: {
+        if (ost.storm_flash_ttl > 0) {
+            ost.storm_flash_ttl--;
+            if (ost.storm_flash_ttl == 0) {
+                ost.pet_dash = false;
+            }
+        }
+#if IS_CENTRAL_HALF
+        /* Trigger synchronized cross-screen lightning bolts during Storm tier (3) */
+        if (ost.eye_mood >= 3 && ost.storm_flash_ttl == 0 && ((ost.link_tick % 18U) == 5U)) {
+            ost.storm_flash_ttl = 3;
+            ost.pet_dash = true;
+            ost.pet_dir_left = ((ost.link_tick / 18U) % 2U) != 0U; /* false=Left bolt, true=Right */
+            ost.pet_world_x = ost.pet_dir_left ? (44 + (int16_t)((ost.link_tick * 5U) % 16U))
+                                               : (8 + (int16_t)((ost.link_tick * 7U) % 16U));
+            force_sync = true;
+        }
+#endif
+        break;
+    }
+    default:
+        break;
     }
 
 #if IS_CENTRAL_HALF
@@ -1409,58 +1762,110 @@ static void oled_step_linked_state_locked(int64_t now) {
     uint8_t prev_gaze = ost.eye_gaze;
     bool prev_dash = ost.pet_dash;
 
-    ost.pet_dash = (ost.wpm_curr >= 35);
-
-    if (ost.caps_on) {
-        ost.eye_mood = 2; /* Angry / fierce alert */
-    } else if (ost.layer_idx > 0) {
-        ost.eye_mood = 1; /* Happy ^ ^ */
-    } else if (ost.wpm_curr >= 45) {
-        ost.eye_mood = 3; /* Starry hyped */
-    } else if (idle_sleep) {
-        ost.eye_mood = 4; /* Sleepy zZ */
-    } else if ((ost.link_tick % 96U) >= 90U) {
-        ost.eye_mood = 5; /* Periodic cute wink easter egg */
-    } else {
-        ost.eye_mood = 0; /* Normal interactive gaze */
+    if (ost.page == SOFLE_OLED_PAGE_WALK) {
+        ost.pet_dash = (ost.wpm_curr >= 35);
     }
 
-    /* Autonomous glance choreography when not locked by recent typing */
-    if (now >= ost.gaze_lock_until) {
-        static const uint8_t idle_gaze_seq[8] = {0, 1, 0, 2, 0, 5, 3, 0};
-        ost.eye_gaze = idle_gaze_seq[(ost.link_tick / 18U) & 7U];
+    if (ost.page == SOFLE_OLED_PAGE_EYES) {
+        if (ost.caps_on) {
+            ost.eye_mood = 2; /* Angry / fierce alert */
+        } else if (ost.layer_idx > 0) {
+            ost.eye_mood = 1; /* Happy ^ ^ */
+        } else if (ost.wpm_curr >= 45) {
+            ost.eye_mood = 3; /* Starry hyped */
+        } else if (idle_sleep) {
+            ost.eye_mood = 4; /* Sleepy zZ */
+        } else if ((ost.link_tick % 96U) >= 90U) {
+            ost.eye_mood = 5; /* Periodic cute wink easter egg */
+        } else {
+            ost.eye_mood = 0; /* Normal interactive gaze */
+        }
+
+        /* Autonomous glance choreography when not locked by recent typing */
+        if (now >= ost.gaze_lock_until) {
+            static const uint8_t idle_gaze_seq[8] = {0, 1, 0, 2, 0, 5, 3, 0};
+            ost.eye_gaze = idle_gaze_seq[(ost.link_tick / 18U) & 7U];
+        }
+    } else if (ost.page == SOFLE_OLED_PAGE_STRM) {
+        /* Weather tier driven by live WPM + Caps Lock: 0=CLEAR, 1=BREEZ, 2=RAIN, 3=STORM */
+        bool recent = (ost.last_key_ms > 0 && (now - ost.last_key_ms) < 6000);
+        if (ost.caps_on || ost.wpm_curr >= 50) {
+            ost.eye_mood = 3;
+        } else if (ost.wpm_curr >= 25) {
+            ost.eye_mood = 2;
+        } else if (ost.wpm_curr > 0 || recent) {
+            ost.eye_mood = 1;
+        } else {
+            ost.eye_mood = 0;
+        }
+    } else if (ost.page == SOFLE_OLED_PAGE_WAVE || ost.page == SOFLE_OLED_PAGE_DUEL ||
+               ost.page == SOFLE_OLED_PAGE_FISH) {
+        /* Shared WPM energy tier (0..4) for Wave amplitude / Duel overdrive / Aquarium mood */
+        if (ost.caps_on || ost.wpm_curr >= 60) {
+            ost.eye_mood = 4;
+        } else if (ost.wpm_curr >= 40) {
+            ost.eye_mood = 3;
+        } else if (ost.wpm_curr >= 20) {
+            ost.eye_mood = 2;
+        } else if (ost.wpm_curr > 0 || (ost.last_key_ms > 0 && (now - ost.last_key_ms) < 4000)) {
+            ost.eye_mood = 1;
+        } else {
+            ost.eye_mood = 0;
+        }
     }
 
-    bool state_changed =
-        (prev_mood != ost.eye_mood) || (prev_gaze != ost.eye_gaze) || (prev_dash != ost.pet_dash);
-    bool debounce_ok = (now - ost.last_link_sync_ms) >= 400;
-    bool heartbeat_due = (!idle_sleep) && ((now - ost.last_link_sync_ms) >= 3000);
+    bool blink_edge = (ost.page == SOFLE_OLED_PAGE_EYES) && ((ost.link_tick % 32U) == 30U);
+    bool state_changed = force_sync || (prev_mood != ost.eye_mood) ||
+                         (prev_gaze != ost.eye_gaze) || (prev_dash != ost.pet_dash) || blink_edge;
+    bool debounce_ok = (now - ost.last_link_sync_ms) >= 80;
+    bool heartbeat_due = (!idle_sleep) && ((now - ost.last_link_sync_ms) >= 600);
 
     if ((state_changed && debounce_ok) || heartbeat_due) {
-        oled_queue_link_sync_locked(now, false);
+        oled_queue_link_sync_locked(now, true, false);
     }
 #else
     /* Peripheral local fallback when disconnected from Central */
     if (!ost.split_connected) {
-        if (ost.caps_on) {
-            ost.eye_mood = 2;
-        } else if (idle_sleep) {
-            ost.eye_mood = 4;
+        if (ost.page == SOFLE_OLED_PAGE_EYES) {
+            if (ost.caps_on) {
+                ost.eye_mood = 2;
+            } else if (idle_sleep) {
+                ost.eye_mood = 4;
+            } else {
+                ost.eye_mood = 0;
+            }
+        } else if (ost.page == SOFLE_OLED_PAGE_WALK) {
+            ost.pet_dash = (ost.wpm_curr >= 35);
+        } else if (ost.page == SOFLE_OLED_PAGE_STRM) {
+            ost.eye_mood = ost.caps_on ? 3 : ((ost.wpm_curr >= 25) ? 2 : ((ost.wpm_curr > 0) ? 1 : 0));
         } else {
-            ost.eye_mood = 0;
+            ost.eye_mood = (ost.wpm_curr >= 40) ? 3 : ((ost.wpm_curr > 0) ? 1 : 0);
         }
-        ost.pet_dash = (ost.wpm_curr >= 35);
     }
 #endif
 }
 
 /* ============================================================================
- * Page 7: Dual-Screen Linked Cyber Eyes (Left OLED = Left Eye, Right = Right Eye)
+ * Page 7: Dual-Screen Linked Sharp Slanted Cyber Eyes (Left = Left Eye, Right = Right)
  * ============================================================================ */
-static void draw_rounded_eye_fill(int x, int y, int w, int h, int color) {
-    fb_rect_fill(x + 2, y, w - 4, h, color);
-    fb_rect_fill(x + 1, y + 1, w - 2, h - 2, color);
-    fb_rect_fill(x, y + 3, w, h - 6, color);
+static void sharp_eye_bounds(int u, bool fierce, int *out_top, int *out_bot) {
+    /* u = 0 (outer swept wing) .. 29 (inner pointed corner toward nose bridge) */
+    int top = (fierce ? 55 : 50) + (u * (fierce ? 15 : 17)) / 29;
+    int bot;
+    if (u <= 6) {
+        bot = 53 + (u * 20) / 6;
+    } else if (u <= 15) {
+        bot = 73 + ((u - 6) * 13) / 9;
+    } else if (u <= 23) {
+        bot = 86 - ((u - 15) * 4) / 8;
+    } else {
+        bot = 82 - ((u - 23) * 11) / 6;
+    }
+    if (fierce && bot > top + 2) {
+        bot -= 2;
+    }
+    *out_top = top;
+    *out_bot = bot;
 }
 
 static void draw_page_eyes(int64_t now_ms) {
@@ -1471,29 +1876,43 @@ static void draw_page_eyes(int64_t now_ms) {
     bool blink = ((ost.link_tick % 32U) >= 30U);
 
     if (mood == 4) {
-        /* Sleepy closed eye arc + floating zZ */
-        for (int i = 0; i < 3; i++) {
-            fb_hline(4, 72 + i, 24, 1);
+        /* Cool half-slanted resting closed eye + floating zZ */
+        for (int u = 1; u <= 28; u++) {
+            int x = is_left ? (1 + u) : (30 - u);
+            int y = 66 + (u * 10) / 29;
+            fb_px(x, y, 1);
+            fb_px(x, y + 1, 1);
+            if (u >= 4 && u <= 24) {
+                fb_px(x, y + 2, 1);
+            }
         }
-        fb_rect_fill(3, 70, 3, 3, 1);
-        fb_rect_fill(26, 70, 3, 3, 1);
-        fb_rect_fill(6, 75, 20, 2, 1);
+        /* Upturned outer lash accent */
+        fb_px(is_left ? 1 : 30, 65, 1);
 
         int z_bob = (int)((ost.link_tick / 4U) % 5U);
-        fb_text(is_left ? 18 : 6, 46 + z_bob, "Z", 1);
-        fb_text(is_left ? 10 : 18, 56 - (z_bob / 2), "z", 1);
+        fb_text(is_left ? 18 : 6, 45 + z_bob, "Z", 1);
+        fb_text(is_left ? 10 : 18, 55 - (z_bob / 2), "z", 1);
         fb_text_center(105, "ZZZ..", 1);
         return;
     }
 
     if (mood == 1) {
-        /* Happy ^ ^ smiling eyes + cute blush marks */
-        fb_hline(7, 42, 18, 1);
-        for (int t = 0; t < 4; t++) {
-            fb_line(4, 74 + t, 15, 58 + t, 1);
-            fb_line(16, 58 + t, 27, 74 + t, 1);
+        /* Sharp sleek slanted smiling eye arc + cool brow */
+        for (int u = 2; u <= 27; u++) {
+            int x = is_left ? (1 + u) : (30 - u);
+            int by = 45 + (u * 8) / 29;
+            fb_px(x, by, 1);
         }
-        /* Cute cheek blush lines */
+        for (int t = 0; t < 3; t++) {
+            if (is_left) {
+                fb_line(2, 66 + t, 14, 57 + t, 1);
+                fb_line(14, 57 + t, 28, 74 + t, 1);
+            } else {
+                fb_line(29, 66 + t, 17, 57 + t, 1);
+                fb_line(17, 57 + t, 3, 74 + t, 1);
+            }
+        }
+        /* Sleek diagonal cheek lines */
         for (int i = 0; i < 3; i++) {
             int bx = 6 + i * 7;
             fb_line(bx, 86, bx + 2, 83, 1);
@@ -1503,38 +1922,55 @@ static void draw_page_eyes(int64_t now_ms) {
     }
 
     if (mood == 5 && is_left) {
-        /* Left eye playful '>' wink while Right eye smiles wide */
-        fb_hline(6, 44, 18, 1);
+        /* Left eye razor '>' wink with slanted brow */
+        for (int t = 0; t < 2; t++) {
+            fb_line(2, 43 + t, 27, 52 + t, 1);
+        }
         for (int t = 0; t < 3; t++) {
-            fb_line(6, 58 + t, 24, 68 + t, 1);
-            fb_line(24, 70 + t, 6, 80 + t, 1);
+            fb_line(3, 56 + t, 25, 69 + t, 1);
+            fb_line(25, 70 + t, 5, 81 + t, 1);
         }
         fb_text_center(105, "WINK!", 1);
         return;
     }
 
     if (mood == 0 && blink) {
-        /* Phase-locked synchronized blink across both screens */
-        fb_hline(6, 46, 20, 1);
-        fb_rect_fill(3, 68, 26, 4, 1);
-        fb_rect_fill(6, 72, 20, 2, 1);
+        /* Phase-locked sharp slanted blink across both screens */
+        for (int u = 0; u <= 29; u++) {
+            int x = is_left ? (1 + u) : (30 - u);
+            int y = 63 + (u * 12) / 29;
+            fb_px(x, y, 1);
+            fb_px(x, y + 1, 1);
+            if (u >= 3 && u <= 26) {
+                fb_px(x, y + 2, 1);
+            }
+        }
         fb_text_center(105, "BLINK", 1);
         return;
     }
 
-    /* Open luminous rounded cyber eye socket (x=2..29, y=50..91) */
-    draw_rounded_eye_fill(2, 50, 28, 42, 1);
+    bool fierce = (mood == 2);
 
-    /* Compute pupil offset (dx, dy) */
+    /* 1. Draw luminous razor-slanted almond-blade eye socket (clipped cleanly per column) */
+    for (int u = 0; u <= 29; u++) {
+        int top, bot;
+        sharp_eye_bounds(u, fierce, &top, &bot);
+        if (bot >= top) {
+            int x = is_left ? (1 + u) : (30 - u);
+            fb_vline(x, top, bot - top + 1, 1);
+        }
+    }
+
+    /* 2. Compute focused pupil offset (dx, dy) */
     int dx = 0;
     int dy = 0;
-    if (mood == 2) {
-        /* Fierce inward stare toward center gap */
+    if (fierce) {
+        /* Predatory inward glare toward center nose bridge */
         dx = is_left ? 4 : -4;
         dy = 2;
     } else if (mood == 5 && !is_left) {
-        /* Right eye glances gently toward winking Left eye */
-        dx = -4;
+        /* Cool slanted side-eye toward winking Left eye */
+        dx = -5;
         dy = 0;
     } else {
         switch (gaze) {
@@ -1545,12 +1981,12 @@ static void draw_page_eyes(int64_t now_ms) {
             dx = 5;
             break;
         case 3: /* Look Up */
-            dy = -6;
+            dy = -5;
             break;
         case 4: /* Look Down */
-            dy = 6;
+            dy = 5;
             break;
-        case 5: /* Cross-eyed peek at each other! */
+        case 5: /* Cross-eyed sharp side-glare at each other */
             dx = is_left ? 5 : -5;
             break;
         default:
@@ -1558,63 +1994,83 @@ static void draw_page_eyes(int64_t now_ms) {
         }
     }
 
-    int px = 10 + dx; /* 12px wide pupil centered in 2..29 */
-    int py = 62 + dy; /* 18px tall pupil centered in 50..91 */
-    draw_rounded_eye_fill(px, py, 12, 18, 0);
+    /* 3. Carve sleek vertical feline/cyber dark iris strictly CLIPPED inside slanted eyelids! */
+    int pcx = (is_left ? 16 : 15) + dx;
+    int pcy = 70 + dy;
+    int rx = fierce ? 3 : 5; /* Razor slit on CAPS!, sleek sharp oval in normal */
+    int ry = fierce ? 9 : 10;
 
-    if (mood == 3) {
-        /* Starry hyped eyes: pulsing 4-point pixel star inside pupil + corner sparkles */
-        int cx = px + 6;
-        int cy = py + 9;
-        int arm = ((ost.link_tick / 2U) % 2U) ? 5 : 3;
-        fb_hline(cx - arm, cy, arm * 2 + 1, 1);
-        fb_vline(cx, cy - arm, arm * 2 + 1, 1);
-        fb_rect_fill(cx - 1, cy - 1, 3, 3, 1);
-        fb_px(4, 43, 1);
-        fb_px(27, 43, 1);
-        fb_px(is_left ? 27 : 4, 96, 1);
-    } else {
-        /* Glossy specular catchlights */
-        fb_rect_fill(px + 2, py + 3, 3, 3, 1);
-        fb_rect_fill(px + 8, py + 12, 2, 2, 1);
+    for (int u = 0; u <= 29; u++) {
+        int x = is_left ? (1 + u) : (30 - u);
+        int ox = x - pcx;
+        if (ox < 0) ox = -ox;
+        if (ox > rx) {
+            continue;
+        }
+        int top, bot;
+        sharp_eye_bounds(u, fierce, &top, &bot);
+        /* Taper iris height sharply toward edges for keen feline/mecha look */
+        int span = (ry * (rx + 1 - ox)) / (rx + 1);
+        int y0 = MAX(top + 1, pcy - span);
+        int y1 = MIN(bot - 1, pcy + span);
+        if (y1 >= y0) {
+            fb_vline(x, y0, y1 - y0 + 1, 0);
+        }
     }
 
-    /* Eyebrow layer (Angry mode cuts a mirrored fierce brow across L+R!) */
-    if (mood == 2) {
-        /* Carve black wedge into top of eye socket + draw thick angled brow */
-        for (int x = 2; x <= 29; x++) {
-            int cut_y = is_left ? (49 + (x * 11) / 28) : (49 + ((29 - x) * 11) / 28);
-            for (int y = 49; y <= cut_y; y++) {
-                fb_px(x, y, 0);
-            }
-        }
-        for (int t = 0; t < 2; t++) {
-            if (is_left) {
-                fb_line(3, 42 + t, 28, 52 + t, 1);
-            } else {
-                fb_line(28, 42 + t, 3, 52 + t, 1);
-            }
-        }
-        fb_text_center(105, "CAPS!", 1);
+    /* 4. Specular catchlights or Hyped star inside iris */
+    if (mood == 3) {
+        int arm = ((ost.link_tick / 2U) % 2U) ? 5 : 3;
+        fb_hline(pcx - arm, pcy, arm * 2 + 1, 1);
+        fb_vline(pcx, pcy - arm, arm * 2 + 1, 1);
+        fb_rect_fill(pcx - 1, pcy - 1, 3, 3, 1);
+        /* Outer wing electric sparks */
+        fb_px(is_left ? 2 : 29, 43, 1);
+        fb_px(is_left ? 5 : 26, 46, 1);
+        fb_px(is_left ? 27 : 4, 92, 1);
+    } else if (fierce) {
+        /* Cold razor glint near top of vertical slit */
+        fb_px(pcx, pcy - 4, 1);
+        fb_px(pcx, pcy - 3, 1);
+        fb_px(pcx + (is_left ? -1 : 1), pcy - 4, 1);
     } else {
-        /* Gentle eyebrow arch */
-        fb_hline(6, 44, 20, 1);
-        fb_px(5, 45, 1);
-        fb_px(26, 45, 1);
+        /* Sharp anime-style primary + secondary specular catchlights */
+        int gx = pcx + (is_left ? -2 : 1);
+        fb_rect_fill(gx, pcy - 4, 2, 3, 1);
+        fb_px(pcx + (is_left ? 2 : -2), pcy + 4, 1);
+    }
 
-        if (mood == 3) {
-            fb_text_center(105, "HYPED", 1);
-        } else if (mood == 5) {
-            fb_text_center(105, "WINK!", 1);
-        } else if (gaze == 1) {
-            fb_text_center(105, "<- L", 1);
-        } else if (gaze == 2) {
-            fb_text_center(105, "R ->", 1);
-        } else if (gaze == 5) {
-            fb_text_center(105, "PEEK!", 1);
-        } else {
-            fb_text_center(105, is_left ? "EYE-L" : "EYE-R", 1);
+    /* 5. Razor-sharp slanted eyebrow & fierce outer eyeliner wing */
+    int brow_off = fierce ? 4 : 6;
+    for (int u = 0; u <= 28; u++) {
+        int top, bot;
+        sharp_eye_bounds(u, fierce, &top, &bot);
+        int x = is_left ? (1 + u) : (30 - u);
+        int by = top - brow_off + (fierce ? (u / 10) : 0);
+        fb_px(x, by, 1);
+        fb_px(x, by + 1, 1);
+        if (fierce && u >= 6) {
+            fb_px(x, by + 2, 1);
         }
+    }
+    /* Crisp outer corner eyeliner tail flick */
+    fb_px(is_left ? 0 : 31, fierce ? 54 : 49, 1);
+    fb_px(is_left ? 0 : 31, fierce ? 55 : 50, 1);
+
+    if (fierce) {
+        fb_text_center(105, "CAPS!", 1);
+    } else if (mood == 3) {
+        fb_text_center(105, "HYPED", 1);
+    } else if (mood == 5) {
+        fb_text_center(105, "WINK!", 1);
+    } else if (gaze == 1) {
+        fb_text_center(105, "<- L", 1);
+    } else if (gaze == 2) {
+        fb_text_center(105, "R ->", 1);
+    } else if (gaze == 5) {
+        fb_text_center(105, "PEEK!", 1);
+    } else {
+        fb_text_center(105, is_left ? "EYE-L" : "EYE-R", 1);
     }
 }
 
@@ -1783,6 +2239,472 @@ static void draw_page_walk(int64_t now_ms) {
     }
 }
 
+/* Integer 32-step sine wave lookup (-12..+12) shared by Aquarium, Wave & Storm */
+static const int8_t oled_sin32[32] = {
+    0,  2,  5,  7,  9, 10, 11, 12, 12, 12, 11, 10,  9,  7,  5,  2,
+    0, -2, -5, -7, -9,-10,-11,-12,-12,-12,-11,-10, -9, -7, -5, -2,
+};
+
+/* ============================================================================
+ * Page 9: Dual-Screen Split Aquarium (68px Connected Tank Spanning Left + Right)
+ * ============================================================================ */
+static void draw_page_fish(int64_t now_ms) {
+    ARG_UNUSED(now_ms);
+    bool is_left = (IS_CENTRAL_HALF != 0);
+    int view_x0 = is_left ? 0 : LINK_WORLD_RIGHT_X0;
+    uint16_t tk = ost.link_tick;
+
+    /* 1. Continuous rippling water surface (Y = 43..45) across L+R */
+    for (int sx = 0; sx < VIRT_W; sx++) {
+        int wx = view_x0 + sx;
+        int wy = 44 + (oled_sin32[(wx + (int)(tk * 2U)) & 31] / 6);
+        fb_px(sx, wy, 1);
+    }
+
+    /* 2. Sandy tank floor (Y = 99..101) + swaying kelp fronds */
+    fb_hline(0, 100, 32, 1);
+    for (int x = 2; x < 31; x += 5) {
+        fb_px(x, 101, 1);
+    }
+    int sway = ((tk / 4U) % 2U) ? 1 : -1;
+    int kelp_x[2] = {is_left ? 5 : 9, is_left ? 24 : 26};
+    int kelp_h[2] = {12, 9};
+    for (int k = 0; k < 2; k++) {
+        for (int h = 0; h < kelp_h[k]; h++) {
+            int dx = (h > 3) ? ((h / 4) % 2 ? sway : 0) : 0;
+            fb_px(kelp_x[k] + dx, 99 - h, 1);
+            if ((h % 3) == 1) {
+                fb_px(kelp_x[k] + dx + (k ? -1 : 1), 99 - h, 1);
+            }
+        }
+    }
+
+    /* 3. Rising bubbles from kelp beds */
+    for (int b = 0; b < 2; b++) {
+        int by = 96 - (int)((tk * 2U + (uint16_t)(b * 23U + (is_left ? 0U : 11U))) % 48U);
+        int bx = kelp_x[b] + (((by / 4) % 2) ? 1 : -1);
+        if (by >= 47 && by <= 95) {
+            if (b == 0) {
+                fb_rect_outline(bx, by, 3, 3, 1);
+            } else {
+                fb_px(bx, by, 1);
+                fb_px(bx + 1, by, 1);
+            }
+        }
+    }
+
+    /* 4. Small companion fish swimming opposite direction across both screens */
+    static const char *const mini_fish[5] = {
+        "...###..",
+        "#.#####.",
+        "###.##.#",
+        "#.#####.",
+        "...###..",
+    };
+    int small_wx = 74 - (int)((tk * 3U / 2U) % 86U); /* sweeps Right -> Left seamlessly */
+    int small_y = 53 + (oled_sin32[(tk * 2U) & 31] / 5);
+    draw_sprite_world(mini_fish, 5, 8, small_wx, small_y, true, view_x0);
+
+    /* 5. Big Tropical Fish (14x9, facing right by default) */
+    static const char *const big_fish1[9] = {
+        "......####....",
+        "....########..",
+        ".#..##########",
+        "###.#######.##",
+        "##############",
+        "###.##########",
+        ".#..#########.",
+        "....########..",
+        "......####....",
+    };
+    static const char *const big_fish2[9] = {
+        "......####....",
+        "....########..",
+        "..#.##########",
+        ".##.#######.##",
+        "##############",
+        ".##.##########",
+        "..#.#########.",
+        "....########..",
+        "......####....",
+    };
+    int fx = ost.pet_world_x;
+    int fy = 71 + (oled_sin32[(tk + 8U) & 31] / 3);
+    const char *const *fspr = ((tk / 2U) % 2U) ? big_fish1 : big_fish2;
+    draw_sprite_world(fspr, 9, 14, fx, fy, ost.pet_dir_left, view_x0);
+
+    /* 6. Sinking food crumbs when typing feeds the tank */
+    bool food_here = ost.pet_dash && ((ost.eye_gaze == 1 && is_left) || (ost.eye_gaze == 2 && !is_left));
+    if (food_here) {
+        int py = CLAMP(ost.food_y, 46, 95);
+        int px = 14 + (oled_sin32[(py / 2) & 31] / 6);
+        fb_rect_fill(px, py, 2, 2, 1);
+        fb_px(px + 3, py - 2, 1);
+        fb_px(px - 2, py + 2, 1);
+    }
+
+    bool big_visible = (fx + 14 > view_x0) && (fx < view_x0 + VIRT_W);
+    if (food_here) {
+        fb_text_center(105, "FEED!", 1);
+    } else if (big_visible) {
+        fb_text_center(105, "FISH!", 1);
+    } else {
+        fb_text_center(105, is_left ? "-> R" : "<- L", 1);
+    }
+}
+
+/* ============================================================================
+ * Page 10: Cross-Screen Starfighter Laser Duel (68px Deep-Space Arena)
+ * ============================================================================ */
+static void draw_page_duel(int64_t now_ms) {
+    bool is_left = (IS_CENTRAL_HALF != 0);
+    int view_x0 = is_left ? 0 : LINK_WORLD_RIGHT_X0;
+    uint16_t tk = ost.link_tick;
+    bool standby = (ost.last_key_ms > 0 && (now_ms - ost.last_key_ms) > SLEEP_PET_IDLE_MS);
+
+    /* 1. Parallax scrolling space starfield */
+    for (int s = 0; s < 5; s++) {
+        int swx = (int)((s * 17 + (int)(tk * (uint16_t)(1 + (s & 1)))) % 68);
+        int sx = swx - view_x0;
+        int sy = 44 + ((s * 13 + 5) % 52);
+        if (sx >= 0 && sx < VIRT_W) {
+            fb_px(sx, sy, 1);
+        }
+    }
+
+    /* 2. Mirrored Pixel Starfighters (Left faces ->, Right faces <-) */
+    static const char *const ship_spr[11] = {
+        "##.........",
+        ".###.......",
+        "..#####....",
+        "...#######.",
+        ".##########",
+        "####..#####",
+        ".##########",
+        "...#######.",
+        "..#####....",
+        ".###.......",
+        "##.........",
+    };
+    int bob = oled_sin32[(tk * 2U) & 31] / 3;
+    int ship_y = is_left ? (67 + bob) : (67 - bob);
+    int ship_x = is_left ? 2 : 19;
+    draw_sprite_world(ship_spr, 11, 11, view_x0 + ship_x, ship_y, !is_left, view_x0);
+
+    /* Flickering ion thruster flame behind ship */
+    if (!standby && (tk % 2U) == 0U) {
+        int tx = is_left ? 0 : 30;
+        fb_hline(tx, ship_y + 4, 2, 1);
+        fb_hline(tx, ship_y + 6, 2, 1);
+    }
+
+    /* 3. Cross-Screen Laser Bolt flying across physical gap */
+    int bolt_y = 72;
+    bool bolt_here = false;
+    if (ost.pet_dash) {
+        int bx0 = ost.pet_world_x;
+        bool hyper = (ost.eye_mood >= 4);
+        for (int i = 0; i < 8; i++) {
+            int sx = (bx0 + i) - view_x0;
+            if (sx >= 0 && sx < VIRT_W) {
+                bolt_here = true;
+                if (hyper) {
+                    fb_px(sx, bolt_y - 3, 1);
+                    fb_px(sx, bolt_y - 2, 1);
+                    fb_px(sx, bolt_y + 2, 1);
+                    fb_px(sx, bolt_y + 3, 1);
+                } else {
+                    fb_px(sx, bolt_y, 1);
+                    fb_px(sx, bolt_y + 1, 1);
+                }
+            }
+        }
+        /* Bright leading spark tip */
+        int tip_wx = ost.pet_dir_left ? bx0 : (bx0 + 7);
+        int tip_sx = tip_wx - view_x0;
+        if (tip_sx >= 0 && tip_sx < VIRT_W) {
+            fb_px(tip_sx, bolt_y - 1, 1);
+            fb_px(tip_sx, bolt_y + 2, 1);
+        }
+    }
+
+    /* 4. Deflector shield arc + impact starburst when bolt hits target half */
+    bool hit_here = (ost.duel_hit_ttl > 0) && (ost.duel_hit_right == !is_left);
+    if (hit_here) {
+        int sh_x = is_left ? 14 : 17;
+        fb_vline(sh_x, ship_y - 1, 13, 1);
+        fb_px(sh_x + (is_left ? -1 : 1), ship_y - 2, 1);
+        fb_px(sh_x + (is_left ? -1 : 1), ship_y + 12, 1);
+        int sp = 5 - ost.duel_hit_ttl; /* expanding spark radius 1..4 */
+        fb_px(sh_x + sp, bolt_y - sp, 1);
+        fb_px(sh_x - sp, bolt_y - sp, 1);
+        fb_px(sh_x + sp, bolt_y + sp, 1);
+        fb_px(sh_x - sp, bolt_y + sp, 1);
+        fb_px(sh_x + (is_left ? sp + 1 : -(sp + 1)), bolt_y, 1);
+    }
+
+    /* Tiny floating border space debris near center gap */
+    int deb_y = 48 + (int)((tk + (is_left ? 0U : 19U)) % 46U);
+    fb_rect_fill(is_left ? 27 : 3, deb_y, 2, 2, 1);
+
+    if (hit_here) {
+        fb_text_center(105, "SHLD!", 1);
+    } else if (ost.eye_mood >= 4 && ost.pet_dash) {
+        fb_text_center(105, "HYPER", 1);
+    } else if (bolt_here) {
+        bool fired_here = (is_left && !ost.pet_dir_left) || (!is_left && ost.pet_dir_left);
+        fb_text_center(105, fired_here ? "FIRE!" : "INCM!", 1);
+    } else if (standby) {
+        fb_text_center(105, "STBY", 1);
+    } else {
+        fb_text_center(105, "DUEL", 1);
+    }
+}
+
+/* ============================================================================
+ * Page 11: Dual-Screen ECG Heartbeat & Energy Pulse Wave (68px Scope)
+ * ============================================================================ */
+static int ecg_sample_offset(int d) {
+    /* Authentic P-QRS-T cardiac waveform offset in pixels (negative = upward spike) */
+    if (d == -9 || d == -8) return -2;
+    if (d == -7) return -3;
+    if (d == -6) return -1;
+    if (d == -3) return 3;
+    if (d == -2) return -6;
+    if (d == -1) return -18;
+    if (d == 0)  return -22;
+    if (d == 1)  return -10;
+    if (d == 2)  return 7;
+    if (d == 3)  return 4;
+    if (d == 6)  return -2;
+    if (d == 7 || d == 8) return -4;
+    if (d == 9)  return -2;
+    return 0;
+}
+
+static void draw_page_wave(int64_t now_ms) {
+    ARG_UNUSED(now_ms);
+    bool is_left = (IS_CENTRAL_HALF != 0);
+    int view_x0 = is_left ? 0 : LINK_WORLD_RIGHT_X0;
+    uint16_t tk = ost.link_tick;
+    const int base_y = 74;
+
+    bool active_wave = ost.pet_dash || (ost.eye_mood > 0);
+
+    if (!active_wave) {
+        /* 1. Calm Dual-Screen ECG Heartbeat sweeping continuously Left -> Right */
+        int ecg_wx = (int)((tk * 2U) % 86U) - 9;
+        int prev_y = base_y;
+        for (int sx = 0; sx < VIRT_W; sx++) {
+            int wx = view_x0 + sx;
+            int y = base_y + ecg_sample_offset(wx - ecg_wx);
+            y = CLAMP(y, 48, 98);
+            if (sx == 0) {
+                fb_px(sx, y, 1);
+            } else {
+                int y0 = MIN(prev_y, y);
+                int y1 = MAX(prev_y, y);
+                fb_vline(sx, y0, y1 - y0 + 1, 1);
+            }
+            prev_y = y;
+        }
+        /* Subtle pulsing pixel heart at top when R-spike passes this screen */
+        bool beat_here = (ecg_wx >= view_x0 - 4 && ecg_wx <= view_x0 + VIRT_W + 4);
+        static const char *const heart_big[6] = {
+            ".##.##.",
+            "#######",
+            "#######",
+            ".#####.",
+            "..###..",
+            "...#...",
+        };
+        static const char *const heart_sm[5] = {
+            ".#.#.",
+            "#####",
+            ".###.",
+            "..#..",
+            ".....",
+        };
+        if (beat_here) {
+            draw_sprite_world(heart_big, 6, 7, view_x0 + 12, 44, false, view_x0);
+        } else {
+            draw_sprite_world(heart_sm, 5, 5, view_x0 + 13, 45, false, view_x0);
+        }
+        fb_text_center(105, beat_here ? "BEAT!" : "ECG", 1);
+        return;
+    }
+
+    /* 2. Active Typing: Continuous Dual-Screen Harmonic Energy Wave + Traveling Shock Pulse */
+    int amp = 4 + (int)ost.eye_mood * 3; /* 7..16 px carrier amplitude */
+    int prev_y = base_y;
+    for (int sx = 0; sx < VIRT_W; sx++) {
+        int wx = view_x0 + sx;
+        int s1 = oled_sin32[(wx / 2 + (int)(tk * 2U)) & 31];
+        int s2 = oled_sin32[(wx - (int)(tk * 3U)) & 31];
+        int dy = ((s1 * amp) + (s2 * (amp / 2))) / 18;
+
+        /* Add traveling Gaussian wave packet from the hand that typed */
+        if (ost.pet_dash) {
+            int dist = wx - ost.pet_world_x;
+            if (dist < 0) dist = -dist;
+            if (dist < 12) {
+                int boost = (12 - dist) * 14 / 12;
+                dy += (s1 >= 0) ? -boost : boost;
+            }
+        }
+        int y = CLAMP(base_y + dy, 48, 98);
+        if (sx == 0) {
+            fb_px(sx, y, 1);
+        } else {
+            int y0 = MIN(prev_y, y);
+            int y1 = MAX(prev_y, y);
+            fb_vline(sx, y0, y1 - y0 + 1, 1);
+        }
+        prev_y = y;
+
+        /* Symmetrical mini spectrum ticks along top & bottom rails every 4px */
+        if ((sx & 3) == 1) {
+            int ady = (dy < 0) ? -dy : dy;
+            int bar = MIN(5, (ady + 2) / 4);
+            if (bar > 0) {
+                fb_vline(sx, 43, bar, 1);
+                fb_vline(sx, 102 - bar, bar, 1);
+            }
+        }
+    }
+
+    if (ost.eye_mood >= 4) {
+        fb_text_center(105, "SURGE", 1);
+    } else if (ost.pet_dash) {
+        fb_text_center(105, ost.pet_dir_left ? "<---" : "--->", 1);
+    } else {
+        fb_text_center(105, "WAVE", 1);
+    }
+}
+
+/* ============================================================================
+ * Page 12: Dual-Screen Panoramic Weather Storm Horizon (WPM-Driven Sky)
+ * ============================================================================ */
+static void draw_page_storm(int64_t now_ms) {
+    ARG_UNUSED(now_ms);
+    bool is_left = (IS_CENTRAL_HALF != 0);
+    int view_x0 = is_left ? 0 : LINK_WORLD_RIGHT_X0;
+    uint16_t tk = ost.link_tick;
+    uint8_t tier = MIN(ost.eye_mood, 3U); /* 0=CLEAR, 1=BREEZ, 2=RAIN, 3=STORM */
+
+    /* 1. Ground horizon ridge (Y = 98..100) spanning both screens */
+    fb_hline(0, 99, 32, 1);
+    for (int sx = 0; sx < VIRT_W; sx++) {
+        int wx = view_x0 + sx;
+        int ridge = 98 - ((oled_sin32[(wx / 2) & 31] + 12) / 7);
+        fb_px(sx, ridge, 1);
+    }
+
+    static const char *const big_cloud[7] = {
+        "....######........",
+        "..##########......",
+        ".#############....",
+        "################..",
+        "#################.",
+        ".################.",
+        ".................. ",
+    };
+
+    if (tier == 0) {
+        /* CLEAR: Crescent moon on Left, twinkling stars across both screens, slow lone cloud */
+        if (is_left) {
+            fb_circle(10, 53, 5, 1);
+            fb_rect_fill(12, 47, 5, 12, 0);
+        }
+        static const uint8_t st_x[6] = {24, 28, 42, 50, 58, 63};
+        static const uint8_t st_y[6] = {46, 58, 47, 54, 45, 60};
+        for (int i = 0; i < 6; i++) {
+            if (((tk / 4U + (uint16_t)i) % 3U) != 0U) {
+                int sx = (int)st_x[i] - view_x0;
+                if (sx >= 0 && sx < VIRT_W) {
+                    fb_px(sx, st_y[i], 1);
+                }
+            }
+        }
+        int cw = (int)((tk / 2U) % 86U) - 18;
+        draw_sprite_world(big_cloud, 6, 18, cw, 68, false, view_x0);
+        fb_text_center(105, "CLEAR", 1);
+        return;
+    }
+
+    if (tier == 1) {
+        /* BREEZ: Two drifting cloud layers + wind streaks sweeping L->R across the gap */
+        int c1 = (int)(tk % 86U) - 18;
+        int c2 = (int)((tk + 43U) % 86U) - 18;
+        draw_sprite_world(big_cloud, 6, 18, c1, 45, false, view_x0);
+        draw_sprite_world(big_cloud, 6, 18, c2, 56, false, view_x0);
+        for (int w = 0; w < 4; w++) {
+            int wwx = (int)((tk * 3U + (uint16_t)(w * 19U)) % 76U) - 8;
+            int wy = 68 + w * 7;
+            for (int k = 0; k < 6; k++) {
+                int sx = (wwx + k) - view_x0;
+                if (sx >= 0 && sx < VIRT_W) {
+                    fb_px(sx, wy, 1);
+                }
+            }
+        }
+        fb_text_center(105, "BREEZ", 1);
+        return;
+    }
+
+    /* Tier 2 (RAIN) & Tier 3 (STORM): Full overcast storm deck spanning both halves */
+    bool flash_now = (tier >= 3) && (ost.pet_dash || ost.storm_flash_ttl > 0);
+    bool bolt_on_this_half = flash_now && (ost.pet_dir_left == !is_left);
+
+    /* Solid billowing overcast ceiling (Y = 42..53) */
+    fb_rect_fill(0, 42, 32, 8, 1);
+    for (int sx = 0; sx < VIRT_W; sx++) {
+        int wx = view_x0 + sx;
+        int puff = (oled_sin32[(wx * 2 + (int)tk) & 31] + 12) / 8; /* 0..3 */
+        fb_vline(sx, 50, 1 + puff, 1);
+    }
+
+    /* Sheet-lightning cloud glow on the opposite half during strike */
+    if (flash_now && !bolt_on_this_half) {
+        fb_hline(2, 53, 28, 1);
+        fb_hline(5, 55, 22, 1);
+    }
+
+    /* Continuous slanted rain streaks across 68px world */
+    int rain_cnt = (tier >= 3) ? 14 : 9;
+    int slant = (tier >= 3) ? 2 : 1;
+    for (int r = 0; r < rain_cnt; r++) {
+        int ry = 54 + (int)((tk * 4U + (uint16_t)(r * 17U)) % 42U);
+        int rwx = (int)((r * 11U + (uint16_t)(ry / 2) * (uint16_t)slant) % 68U);
+        int sx = rwx - view_x0;
+        if (sx >= 0 && sx < VIRT_W) {
+            fb_line(sx, ry, sx + slant, MIN(97, ry + 4), 1);
+            if (ry >= 90) {
+                /* Tiny raindrop splash V on ground */
+                fb_px(sx, 97, 1);
+                fb_px(sx + 2, 97, 1);
+            }
+        }
+    }
+
+    /* Jagged branching lightning bolt on target strike half */
+    if (bolt_on_this_half) {
+        int bx = CLAMP((int)ost.pet_world_x - view_x0, 6, 25);
+        fb_line(bx, 53, bx - 4, 66, 1);
+        fb_line(bx + 1, 53, bx - 3, 66, 1);
+        fb_line(bx - 4, 66, bx + 3, 78, 1);
+        fb_line(bx - 3, 66, bx + 4, 78, 1);
+        fb_line(bx + 3, 78, bx - 2, 97, 1);
+        /* Secondary fork branch */
+        fb_line(bx - 2, 69, bx - 8, 80, 1);
+        fb_text_center(105, "BOLT!", 1);
+    } else if (flash_now) {
+        fb_text_center(105, "FLASH", 1);
+    } else {
+        fb_text_center(105, (tier >= 3) ? "STORM" : "RAIN", 1);
+    }
+}
+
 /* ============================================================================
  * Global Toast Overlay (pops over any page for 1.4s on encoder/RGB/page/Caps)
  * ============================================================================ */
@@ -1792,43 +2714,17 @@ static void draw_toast_overlay(void) {
     fb_rect_outline(0, 44, 32, 30, 1);
     fb_rect_fill(1, 45, 30, 11, 1);
     fb_text_center(47, ost.toast_l1, 0);
-    fb_text_center(60, ost.toast_l2, 1);
+    if (ost.toast_os >= 0 && ost.toast_os < OLED_HOST_OS_COUNT) {
+        draw_os_logo(2, 60, (uint8_t)ost.toast_os);
+        fb_text(12, 60, ost.toast_l2, 1);
+    } else {
+        fb_text_center(60, ost.toast_l2, 1);
+    }
 }
 
 /* ============================================================================
- * Flush 32x128 Virtual Framebuffer -> 128x32 Physical LVGL 9 Canvas
+ * Adaptive OLED Refresh Rate Control
  * ============================================================================ */
-static void flush_vfb_to_canvas(void) {
-    if (!oled_canvas) {
-        return;
-    }
-
-    lv_draw_buf_t *dbuf = lv_canvas_get_draw_buf(oled_canvas);
-    if (!dbuf || !dbuf->data) {
-        return;
-    }
-
-    const uint32_t stride = dbuf->header.stride;
-    uint8_t *dst = dbuf->data;
-
-    for (int vy = 0; vy < VIRT_H; vy++) {
-        for (int vx = 0; vx < VIRT_W; vx++) {
-            int px, py;
-#if IS_ENABLED(CONFIG_SOFLE_OLED_ROTATE_270)
-            px = (PHYS_W - 1) - vy;
-            py = vx;
-#else
-            px = vy;
-            py = (PHYS_H - 1) - vx;
-#endif
-            /* Monochrome OLED: 0xFF = white/lit, 0x00 = black/dark */
-            dst[py * stride + px] = vfb[vy][vx] ? 0xFF : 0x00;
-        }
-    }
-
-    lv_obj_invalidate(oled_canvas);
-}
-
 static struct k_timer oled_timer;
 
 /* Determine whether OLED needs crisp 8 FPS or can safely downshift to ~1.6 FPS */
@@ -1848,6 +2744,20 @@ static bool oled_needs_fast_fps_locked(int64_t now) {
     if (ost.page == SOFLE_OLED_PAGE_WALK &&
         (ost.last_key_ms == 0 || (now - ost.last_key_ms) <= (SLEEP_PET_IDLE_MS + 4000))) {
         return true;
+    }
+    if (ost.page == SOFLE_OLED_PAGE_FISH) {
+        return (ost.last_key_ms == 0 || (now - ost.last_key_ms) <= (SLEEP_PET_IDLE_MS + 4000) ||
+                ost.pet_dash);
+    }
+    if (ost.page == SOFLE_OLED_PAGE_DUEL) {
+        return (ost.pet_dash || ost.duel_hit_ttl > 0 ||
+                ost.last_key_ms == 0 || (now - ost.last_key_ms) <= SLEEP_PET_IDLE_MS);
+    }
+    if (ost.page == SOFLE_OLED_PAGE_WAVE) {
+        return true; /* Continuous smooth ECG heartbeat & active energy wave */
+    }
+    if (ost.page == SOFLE_OLED_PAGE_STRM) {
+        return (ost.eye_mood > 0 || ost.pet_dash || ost.storm_flash_ttl > 0);
     }
     /* Recent keypress within 5 seconds */
     if (ost.last_key_ms > 0 && (now - ost.last_key_ms) < OLED_IDLE_SLOWDOWN_MS) {
@@ -1878,12 +2788,25 @@ static void oled_apply_adaptive_fps_locked(int64_t now) {
 /* ============================================================================
  * Periodic UI Render & Real-Time 1-Second WPM Sampling Work
  * ============================================================================ */
+static inline void oled_reset_linked_page_fx_locked(void) {
+    ost.pet_dash = false;
+    ost.food_y = 46;
+    ost.duel_hit_ttl = 0;
+    ost.storm_flash_ttl = 0;
+    if (ost.pet_world_x < 4 || ost.pet_world_x > 48) {
+        ost.pet_world_x = 12;
+    }
+}
+
 static void oled_render_work_fn(struct k_work *work) {
     if (!screen_ready || !oled_canvas) {
         return;
     }
 
     int64_t now = k_uptime_get();
+    /* Snapshot RGB status BEFORE acquiring oled_lock -> strictly zero nested mutexes */
+    struct sofle_rgb_status rs;
+    sofle_rgb_get_status(&rs);
 
     k_mutex_lock(&oled_lock, K_FOREVER);
 
@@ -1904,13 +2827,35 @@ static void oled_render_work_fn(struct k_work *work) {
     int64_t cycle_ms = oled_cycle_interval_ms_locked();
     if (ost.auto_cycle && (now - ost.last_auto_cycle_ms) >= cycle_ms) {
 #if IS_CENTRAL_HALF
-        ost.page = (ost.page + 1) % SOFLE_OLED_PAGE_COUNT;
+        uint8_t next_l = (ost.page + 1) % SOFLE_OLED_PAGE_COUNT;
+        if (oled_is_linked_page(next_l)) {
+            ost.page = next_l;
+            ost.right_page = next_l;
+        } else if (ost.page == ost.right_page) {
+            ost.page = next_l;
+            ost.right_page = next_l;
+            ost.last_nonlinked_l = next_l;
+            ost.last_nonlinked_r = next_l;
+        } else {
+            uint8_t next_r = (ost.right_page + 1) % SOFLE_OLED_PAGE_COUNT;
+            if (oled_is_linked_page(next_r)) {
+                ost.page = next_r;
+                ost.right_page = next_r;
+            } else {
+                ost.page = next_l;
+                ost.right_page = next_r;
+                ost.last_nonlinked_l = next_l;
+                ost.last_nonlinked_r = next_r;
+            }
+        }
         ost.last_auto_cycle_ms = now;
-        oled_queue_link_sync_locked(now, true);
+        oled_reset_linked_page_fx_locked();
+        oled_queue_link_sync_locked(now, true, false);
 #else
         if (!ost.split_connected) {
             ost.page = (ost.page + 1) % SOFLE_OLED_PAGE_COUNT;
             ost.last_auto_cycle_ms = now;
+            oled_reset_linked_page_fx_locked();
         }
 #endif
     }
@@ -1939,7 +2884,7 @@ static void oled_render_work_fn(struct k_work *work) {
     int shift_x = ((now / 30000) % 2) ? 1 : 0;
 
     fb_clear();
-    draw_top_bar(shift_x, now);
+    draw_top_bar(shift_x, now, &rs);
 
     switch (ost.page) {
     case SOFLE_OLED_PAGE_PET:
@@ -1949,7 +2894,7 @@ static void oled_render_work_fn(struct k_work *work) {
         draw_page_wpm();
         break;
     case SOFLE_OLED_PAGE_DASH:
-        draw_page_dashboard(now);
+        draw_page_dashboard(now, &rs);
         break;
     case SOFLE_OLED_PAGE_LUNA:
         draw_page_luna(now);
@@ -1964,8 +2909,20 @@ static void oled_render_work_fn(struct k_work *work) {
         draw_page_eyes(now);
         break;
     case SOFLE_OLED_PAGE_WALK:
-    default:
         draw_page_walk(now);
+        break;
+    case SOFLE_OLED_PAGE_FISH:
+        draw_page_fish(now);
+        break;
+    case SOFLE_OLED_PAGE_DUEL:
+        draw_page_duel(now);
+        break;
+    case SOFLE_OLED_PAGE_WAVE:
+        draw_page_wave(now);
+        break;
+    case SOFLE_OLED_PAGE_STRM:
+    default:
+        draw_page_storm(now);
         break;
     }
 
@@ -1975,10 +2932,31 @@ static void oled_render_work_fn(struct k_work *work) {
         draw_toast_overlay();
     }
 
-    flush_vfb_to_canvas();
+    /* Copy VFB into LVGL buffer inside lock, then unlock BEFORE lv_obj_invalidate()
+     * so rapid keypresses / CAPS Lock on the main thread NEVER contend with LVGL! */
+    lv_draw_buf_t *dbuf = lv_canvas_get_draw_buf(oled_canvas);
+    if (dbuf && dbuf->data) {
+        const uint32_t stride = dbuf->header.stride;
+        uint8_t *dst = dbuf->data;
+        for (int vy = 0; vy < VIRT_H; vy++) {
+            for (int vx = 0; vx < VIRT_W; vx++) {
+                int px, py;
+#if IS_ENABLED(CONFIG_SOFLE_OLED_ROTATE_270)
+                px = (PHYS_W - 1) - vy;
+                py = vx;
+#else
+                px = vy;
+                py = (PHYS_H - 1) - vx;
+#endif
+                dst[py * stride + px] = vfb[vy][vx] ? 0x00 : 0xFF;
+            }
+        }
+    }
     oled_apply_adaptive_fps_locked(now);
 
     k_mutex_unlock(&oled_lock);
+
+    lv_obj_invalidate(oled_canvas);
 }
 
 static K_WORK_DEFINE(oled_render_work, oled_render_work_fn);
@@ -1997,6 +2975,7 @@ void sofle_oled_notify_toast(const char *line1, const char *line2) {
     k_mutex_lock(&oled_lock, K_FOREVER);
     snprintf(ost.toast_l1, sizeof(ost.toast_l1), "%.5s", line1 ? line1 : "");
     snprintf(ost.toast_l2, sizeof(ost.toast_l2), "%.5s", line2 ? line2 : "");
+    ost.toast_os = -1;
     ost.toast_until_ms = now + TOAST_DURATION_MS;
     oled_apply_adaptive_fps_locked(now);
     k_mutex_unlock(&oled_lock);
@@ -2015,16 +2994,17 @@ uint8_t sofle_oled_get_page(void) {
 }
 
 void sofle_oled_set_page(uint8_t page) {
-    static const char *const page_labels[] = {
-        "1 PET", "2 WPM", "3 DSH", "4 LUN", "5 MTX", "6 RDR", "7 EYE", "8 WLK",
-    };
     page %= SOFLE_OLED_PAGE_COUNT;
     int64_t now = k_uptime_get();
 
     k_mutex_lock(&oled_lock, K_FOREVER);
+    if (ost.page != page) {
+        oled_reset_linked_page_fx_locked();
+    }
     ost.page = page;
     snprintf(ost.toast_l1, sizeof(ost.toast_l1), "PAGE");
-    snprintf(ost.toast_l2, sizeof(ost.toast_l2), "%s", page_labels[page]);
+    snprintf(ost.toast_l2, sizeof(ost.toast_l2), "%s", oled_page_labels[page]);
+    ost.toast_os = -1;
     ost.toast_until_ms = now + TOAST_DURATION_MS;
     oled_apply_adaptive_fps_locked(now);
     k_mutex_unlock(&oled_lock);
@@ -2032,6 +3012,22 @@ void sofle_oled_set_page(uint8_t page) {
     if (screen_ready) {
         k_work_submit_to_queue(zmk_display_work_q(), &oled_render_work);
     }
+}
+
+void sofle_oled_sync_peer(void) {
+#if IS_CENTRAL_HALF
+    int64_t now = k_uptime_get();
+    k_mutex_lock(&oled_lock, K_FOREVER);
+    oled_queue_link_sync_locked(now, true, false);
+    k_mutex_unlock(&oled_lock);
+#endif
+}
+
+void sofle_oled_note_peer_activity(void) {
+    int64_t now = k_uptime_get();
+    k_mutex_lock(&oled_lock, K_FOREVER);
+    ost.last_activity_ms = now;
+    k_mutex_unlock(&oled_lock);
 }
 
 /* ============================================================================
@@ -2054,6 +3050,10 @@ static int oled_event_listener(const zmk_event_t *eh) {
             k_timer_stop(&oled_timer);
         }
         k_mutex_unlock(&oled_lock);
+        if (!ost.awake) {
+            /* Flush any pending manual OLED settings to Flash before deep sleep cuts power */
+            oled_flush_save_if_pending();
+        }
         return 0;
     }
 
@@ -2067,24 +3067,49 @@ static int oled_event_listener(const zmk_event_t *eh) {
         ost.bongo_tap_until_ms = now + 220;
 
 #if IS_CENTRAL_HALF
-        /* Dual-screen reactive eyes & pet lure: look/run toward the side being typed! */
+        /* Dual-screen reactive interactions: EYES / WALK / FISH / DUEL / WAVE / STORM */
         bool typed_left = pos_is_left_half(pos->position);
         uint8_t want_gaze = typed_left ? 1 : 2;
-        bool gaze_changed = (ost.eye_gaze != want_gaze);
+        bool trigger_sync = (ost.eye_gaze != want_gaze);
         ost.eye_gaze = want_gaze;
         ost.gaze_lock_until = now + 1800;
 
-        /* Gently lure walking cat toward the active hand if it's on the opposite side */
         if (ost.page == SOFLE_OLED_PAGE_WALK) {
             if (typed_left && ost.pet_world_x > 26) {
                 ost.pet_dir_left = true;
             } else if (!typed_left && ost.pet_world_x < 22) {
                 ost.pet_dir_left = false;
             }
+        } else if (ost.page == SOFLE_OLED_PAGE_FISH) {
+            /* Drop pixel food crumb on the typed half and lure big fish toward it */
+            ost.pet_dash = true;
+            ost.food_y = 46;
+            if (typed_left && ost.pet_world_x > 20) {
+                ost.pet_dir_left = true;
+            } else if (!typed_left && ost.pet_world_x < 34) {
+                ost.pet_dir_left = false;
+            }
+            trigger_sync = true;
+        } else if (ost.page == SOFLE_OLED_PAGE_DUEL) {
+            /* Fire cross-screen laser bolt from the active half's starfighter */
+            if (!ost.pet_dash) {
+                ost.pet_dash = true;
+                ost.pet_dir_left = !typed_left;
+                ost.pet_world_x = typed_left ? 13 : 50;
+                trigger_sync = true;
+            }
+        } else if (ost.page == SOFLE_OLED_PAGE_WAVE) {
+            /* Launch traveling energy pulse wave across the split gap */
+            if (!ost.pet_dash) {
+                ost.pet_dash = true;
+                ost.pet_dir_left = !typed_left;
+                ost.pet_world_x = typed_left ? 0 : 67;
+                trigger_sync = true;
+            }
         }
-        if ((ost.page == SOFLE_OLED_PAGE_EYES || ost.page == SOFLE_OLED_PAGE_WALK) &&
-            gaze_changed && (now - ost.last_link_sync_ms) >= 350) {
-            oled_queue_link_sync_locked(now, false);
+        if (oled_is_linked_page(ost.page) && trigger_sync &&
+            (now - ost.last_link_sync_ms) >= 80) {
+            oled_queue_link_sync_locked(now, true, false);
         }
 #endif
 
@@ -2093,6 +3118,7 @@ static int oled_event_listener(const zmk_event_t *eh) {
             snprintf(ost.toast_l1, sizeof(ost.toast_l1), "KEYS");
             snprintf(ost.toast_l2, sizeof(ost.toast_l2), "%uK!",
                      (unsigned)(ost.key_count / 1000));
+            ost.toast_os = -1;
             ost.toast_until_ms = now + 1800;
         }
         oled_apply_adaptive_fps_locked(now);
@@ -2108,13 +3134,39 @@ static int oled_event_listener(const zmk_event_t *eh) {
         int32_t dir = sen->channel_data[0].value.val1;
         bool cw = (dir > 0);
         ost.last_activity_ms = now;
-        if (sen->sensor_index == 0) {
-            snprintf(ost.toast_l1, sizeof(ost.toast_l1), "VOL");
-            snprintf(ost.toast_l2, sizeof(ost.toast_l2), "%s", cw ? "UP +" : "DN -");
-        } else {
-            snprintf(ost.toast_l1, sizeof(ost.toast_l1), "SCR");
-            snprintf(ost.toast_l2, sizeof(ost.toast_l2), "%s", cw ? "UP +" : "DN -");
+#if IS_CENTRAL_HALF
+        /* Layer-aware encoder toast: on ADJUST (layer 3), let srgb_behavior_pressed own BRT/HUE toast */
+        if (ost.layer_idx == 3) {
+            oled_apply_adaptive_fps_locked(now);
+            k_mutex_unlock(&oled_lock);
+            return 0;
         }
+        if (ost.layer_idx == 1) {
+            if (sen->sensor_index == 0) {
+                snprintf(ost.toast_l1, sizeof(ost.toast_l1), "DISP");
+                snprintf(ost.toast_l2, sizeof(ost.toast_l2), "%s", cw ? "UP +" : "DN -");
+            } else {
+                snprintf(ost.toast_l1, sizeof(ost.toast_l1), "TRK");
+                snprintf(ost.toast_l2, sizeof(ost.toast_l2), "%s", cw ? "NEXT" : "PREV");
+            }
+        } else if (ost.layer_idx == 2) {
+            if (sen->sensor_index == 0) {
+                snprintf(ost.toast_l1, sizeof(ost.toast_l1), "VOL");
+                snprintf(ost.toast_l2, sizeof(ost.toast_l2), "%s", cw ? "UP +" : "DN -");
+            } else {
+                snprintf(ost.toast_l1, sizeof(ost.toast_l1), "MOVE");
+                snprintf(ost.toast_l2, sizeof(ost.toast_l2), "%s", cw ? "RGT>" : "<LFT");
+            }
+        } else {
+            if (sen->sensor_index == 0) {
+                snprintf(ost.toast_l1, sizeof(ost.toast_l1), "VOL");
+                snprintf(ost.toast_l2, sizeof(ost.toast_l2), "%s", cw ? "UP +" : "DN -");
+            } else {
+                snprintf(ost.toast_l1, sizeof(ost.toast_l1), "SCR");
+                snprintf(ost.toast_l2, sizeof(ost.toast_l2), "%s", cw ? "UP +" : "DN -");
+            }
+        }
+        ost.toast_os = -1;
         ost.toast_until_ms = now + TOAST_DURATION_MS;
         oled_apply_adaptive_fps_locked(now);
         k_mutex_unlock(&oled_lock);
@@ -2122,6 +3174,21 @@ static int oled_event_listener(const zmk_event_t *eh) {
             k_work_submit_to_queue(zmk_display_work_q(), &oled_render_work);
         }
         return 0;
+#else
+        /* Peripheral doesn't know Central's active layer; when connected, avoid clobbering synced HUE/BRT toasts */
+        if (!ost.split_connected) {
+            snprintf(ost.toast_l1, sizeof(ost.toast_l1), "SCR");
+            snprintf(ost.toast_l2, sizeof(ost.toast_l2), "%s", cw ? "UP +" : "DN -");
+            ost.toast_os = -1;
+            ost.toast_until_ms = now + TOAST_DURATION_MS;
+        }
+        oled_apply_adaptive_fps_locked(now);
+        k_mutex_unlock(&oled_lock);
+        if (screen_ready && !ost.split_connected) {
+            k_work_submit_to_queue(zmk_display_work_q(), &oled_render_work);
+        }
+        return 0;
+#endif
     }
 
     const struct zmk_hid_indicators_changed *hid = as_zmk_hid_indicators_changed(eh);
@@ -2131,7 +3198,14 @@ static int oled_event_listener(const zmk_event_t *eh) {
             ost.caps_on = new_caps;
             snprintf(ost.toast_l1, sizeof(ost.toast_l1), "CAPS");
             snprintf(ost.toast_l2, sizeof(ost.toast_l2), "%s", new_caps ? "ON" : "OFF");
+            ost.toast_os = -1;
             ost.toast_until_ms = now + TOAST_DURATION_MS;
+#if IS_CENTRAL_HALF
+            if (ost.page == SOFLE_OLED_PAGE_EYES && (now - ost.last_link_sync_ms) >= 80) {
+                ost.eye_mood = new_caps ? 2 : 0;
+                oled_queue_link_sync_locked(now, true, false);
+            }
+#endif
         }
         ost.num_on = (hid->indicators & HID_INDICATOR_NUM_LOCK) != 0;
         k_mutex_unlock(&oled_lock);
@@ -2187,12 +3261,26 @@ static int oled_event_listener(const zmk_event_t *eh) {
         ost.bt_profile = (uint8_t)zmk_ble_active_profile_index();
         ost.bt_connected = zmk_ble_active_profile_is_connected();
         ost.bt_bonded = !zmk_ble_active_profile_is_open();
+        uint8_t slot = oled_active_host_slot_locked();
+        uint8_t os_idx = ost.host_os[slot] % OLED_HOST_OS_COUNT;
+        const char *os_lbl = oled_os_labels[os_idx];
 
-        snprintf(ost.toast_l1, sizeof(ost.toast_l1), "OUT");
         if (inst.transport == ZMK_TRANSPORT_USB) {
-            snprintf(ost.toast_l2, sizeof(ost.toast_l2), "USB");
+            snprintf(ost.toast_l1, sizeof(ost.toast_l1), "USB");
+            snprintf(ost.toast_l2, sizeof(ost.toast_l2), "%s", os_lbl);
+            ost.toast_os = (int8_t)os_idx;
         } else {
-            snprintf(ost.toast_l2, sizeof(ost.toast_l2), "BT %u", ost.bt_profile + 1);
+            snprintf(ost.toast_l1, sizeof(ost.toast_l1), "BT %u", ost.bt_profile + 1);
+            if (ost.bt_connected) {
+                snprintf(ost.toast_l2, sizeof(ost.toast_l2), "%s", os_lbl);
+                ost.toast_os = (int8_t)os_idx;
+            } else if (ost.bt_bonded) {
+                snprintf(ost.toast_l2, sizeof(ost.toast_l2), "WAIT");
+                ost.toast_os = -1;
+            } else {
+                snprintf(ost.toast_l2, sizeof(ost.toast_l2), "PAIR");
+                ost.toast_os = -1;
+            }
         }
         ost.toast_until_ms = now + TOAST_DURATION_MS;
         k_mutex_unlock(&oled_lock);
@@ -2259,9 +3347,6 @@ lv_obj_t *zmk_display_status_screen(void) {
     if (ost.cycle_spd_idx >= OLED_CYCLE_SPD_COUNT) {
         ost.cycle_spd_idx = oled_default_cycle_spd_idx();
     }
-#if IS_ENABLED(CONFIG_SETTINGS)
-    k_work_init_delayable(&oled_save_work, oled_save_work_fn);
-#endif
     ost.batt_local = zmk_battery_state_of_charge();
 #if IS_ENABLED(CONFIG_USB_DEVICE_STACK)
     ost.usb_powered = zmk_usb_is_powered();
@@ -2320,6 +3405,18 @@ static const struct behavior_parameter_value_metadata soled_param_values[] = {
     {.display_name = "Page 8: Cross-Screen Pet",
      .type = BEHAVIOR_PARAMETER_VALUE_TYPE_VALUE,
      .value = OLED_SET_WALK},
+    {.display_name = "Page 9: Split Aquarium",
+     .type = BEHAVIOR_PARAMETER_VALUE_TYPE_VALUE,
+     .value = OLED_SET_FISH},
+    {.display_name = "Page 10: Space Laser Duel",
+     .type = BEHAVIOR_PARAMETER_VALUE_TYPE_VALUE,
+     .value = OLED_SET_DUEL},
+    {.display_name = "Page 11: ECG & Energy Wave",
+     .type = BEHAVIOR_PARAMETER_VALUE_TYPE_VALUE,
+     .value = OLED_SET_WAVE},
+    {.display_name = "Page 12: Split Storm Sky",
+     .type = BEHAVIOR_PARAMETER_VALUE_TYPE_VALUE,
+     .value = OLED_SET_STRM},
     {.display_name = "Left OLED Next Page",
      .type = BEHAVIOR_PARAMETER_VALUE_TYPE_VALUE,
      .value = OLED_L_NEXT},
@@ -2335,6 +3432,9 @@ static const struct behavior_parameter_value_metadata soled_param_values[] = {
     {.display_name = "OLED Cycle Slower",
      .type = BEHAVIOR_PARAMETER_VALUE_TYPE_VALUE,
      .value = OLED_SPD},
+    {.display_name = "Cycle Host OS Label",
+     .type = BEHAVIOR_PARAMETER_VALUE_TYPE_VALUE,
+     .value = OLED_OS},
 };
 
 static const struct behavior_parameter_metadata_set soled_meta_sets[] = {
@@ -2352,7 +3452,9 @@ static const struct behavior_parameter_metadata soled_metadata = {
 
 static int soled_behavior_pressed(struct zmk_behavior_binding *binding,
                                   struct zmk_behavior_binding_event event) {
+#if !IS_CENTRAL_HALF
     uint8_t cur = sofle_oled_get_page();
+#endif
     int64_t now = k_uptime_get();
     if (binding->param1 != OLED_SYNC_LINK) {
         k_mutex_lock(&oled_lock, K_FOREVER);
@@ -2361,17 +3463,47 @@ static int soled_behavior_pressed(struct zmk_behavior_binding *binding,
     }
     switch (binding->param1) {
     case OLED_NEXT:
+    case OLED_PREV: {
+        bool is_next = (binding->param1 == OLED_NEXT);
         k_mutex_lock(&oled_lock, K_FOREVER);
         ost.last_auto_cycle_ms = now;
+#if IS_CENTRAL_HALF
+        uint8_t next_l = is_next ? (uint8_t)((ost.page + 1) % SOFLE_OLED_PAGE_COUNT)
+                                 : (uint8_t)((ost.page + SOFLE_OLED_PAGE_COUNT - 1) % SOFLE_OLED_PAGE_COUNT);
+        if (oled_is_linked_page(next_l)) {
+            ost.right_page = next_l;
+        } else if (ost.page == ost.right_page) {
+            ost.right_page = next_l;
+            ost.last_nonlinked_l = next_l;
+            ost.last_nonlinked_r = next_l;
+        } else {
+            uint8_t next_r = is_next
+                                 ? (uint8_t)((ost.right_page + 1) % SOFLE_OLED_PAGE_COUNT)
+                                 : (uint8_t)((ost.right_page + SOFLE_OLED_PAGE_COUNT - 1) % SOFLE_OLED_PAGE_COUNT);
+            if (oled_is_linked_page(next_r)) {
+                next_l = next_r;
+                ost.right_page = next_r;
+            } else {
+                ost.right_page = next_r;
+                ost.last_nonlinked_l = next_l;
+                ost.last_nonlinked_r = next_r;
+            }
+        }
         k_mutex_unlock(&oled_lock);
-        sofle_oled_set_page((cur + 1) % SOFLE_OLED_PAGE_COUNT);
-        break;
-    case OLED_PREV:
-        k_mutex_lock(&oled_lock, K_FOREVER);
-        ost.last_auto_cycle_ms = now;
+        sofle_oled_set_page(next_l);
+        oled_queue_save();
+#else
+        bool sc = ost.split_connected;
         k_mutex_unlock(&oled_lock);
-        sofle_oled_set_page((cur + SOFLE_OLED_PAGE_COUNT - 1) % SOFLE_OLED_PAGE_COUNT);
+        if (!sc) {
+            uint8_t np = is_next ? (uint8_t)((cur + 1) % SOFLE_OLED_PAGE_COUNT)
+                                 : (uint8_t)((cur + SOFLE_OLED_PAGE_COUNT - 1) % SOFLE_OLED_PAGE_COUNT);
+            sofle_oled_set_page(np);
+            oled_queue_save();
+        }
+#endif
         break;
+    }
     case OLED_SET_PET:
     case OLED_SET_WPM:
     case OLED_SET_DASH:
@@ -2379,7 +3511,11 @@ static int soled_behavior_pressed(struct zmk_behavior_binding *binding,
     case OLED_SET_MTRX:
     case OLED_SET_RADR:
     case OLED_SET_EYES:
-    case OLED_SET_WALK: {
+    case OLED_SET_WALK:
+    case OLED_SET_FISH:
+    case OLED_SET_DUEL:
+    case OLED_SET_WAVE:
+    case OLED_SET_STRM: {
         uint8_t target = SOFLE_OLED_PAGE_PET;
         if (binding->param1 == OLED_SET_WPM) {
             target = SOFLE_OLED_PAGE_WPM;
@@ -2395,12 +3531,51 @@ static int soled_behavior_pressed(struct zmk_behavior_binding *binding,
             target = SOFLE_OLED_PAGE_EYES;
         } else if (binding->param1 == OLED_SET_WALK) {
             target = SOFLE_OLED_PAGE_WALK;
+        } else if (binding->param1 == OLED_SET_FISH) {
+            target = SOFLE_OLED_PAGE_FISH;
+        } else if (binding->param1 == OLED_SET_DUEL) {
+            target = SOFLE_OLED_PAGE_DUEL;
+        } else if (binding->param1 == OLED_SET_WAVE) {
+            target = SOFLE_OLED_PAGE_WAVE;
+        } else if (binding->param1 == OLED_SET_STRM) {
+            target = SOFLE_OLED_PAGE_STRM;
         }
-        /* Direct page selection pins the chosen page (pauses auto-cycle) */
+        /* Direct page selection pins the chosen page (pauses auto-cycle) & persists to Flash */
         k_mutex_lock(&oled_lock, K_FOREVER);
         ost.auto_cycle = false;
+#if IS_CENTRAL_HALF
+        ost.right_page = target;
+        if (!oled_is_linked_page(target)) {
+            ost.last_nonlinked_l = target;
+            ost.last_nonlinked_r = target;
+        }
+#endif
         k_mutex_unlock(&oled_lock);
         sofle_oled_set_page(target);
+        oled_queue_save();
+        break;
+    }
+    case OLED_OS: {
+#if IS_CENTRAL_HALF
+        k_mutex_lock(&oled_lock, K_FOREVER);
+        uint8_t slot = oled_active_host_slot_locked();
+        ost.host_os[slot] = (ost.host_os[slot] + 1) % OLED_HOST_OS_COUNT;
+        const char *os_lbl = oled_os_labels[ost.host_os[slot]];
+        if (slot == 5) {
+            snprintf(ost.toast_l1, sizeof(ost.toast_l1), "USB");
+        } else {
+            snprintf(ost.toast_l1, sizeof(ost.toast_l1), "BT %u", slot + 1);
+        }
+        snprintf(ost.toast_l2, sizeof(ost.toast_l2), "%s", os_lbl);
+        ost.toast_os = (int8_t)ost.host_os[slot];
+        ost.toast_until_ms = now + TOAST_DURATION_MS;
+        oled_apply_adaptive_fps_locked(now);
+        k_mutex_unlock(&oled_lock);
+        oled_queue_save();
+        if (screen_ready) {
+            k_work_submit_to_queue(zmk_display_work_q(), &oled_render_work);
+        }
+#endif
         break;
     }
     case OLED_AUTO: {
@@ -2418,10 +3593,11 @@ static int soled_behavior_pressed(struct zmk_behavior_binding *binding,
         } else {
             snprintf(ost.toast_l2, sizeof(ost.toast_l2), "OFF");
         }
+        ost.toast_os = -1;
         ost.toast_until_ms = now + TOAST_DURATION_MS;
         oled_apply_adaptive_fps_locked(now);
 #if IS_CENTRAL_HALF
-        oled_queue_link_sync_locked(now, true);
+        oled_queue_link_sync_locked(now, true, false);
 #endif
         k_mutex_unlock(&oled_lock);
         oled_queue_save();
@@ -2449,10 +3625,11 @@ static int soled_behavior_pressed(struct zmk_behavior_binding *binding,
         ost.last_activity_ms = now;
         snprintf(ost.toast_l1, sizeof(ost.toast_l1), "CYCLE");
         snprintf(ost.toast_l2, sizeof(ost.toast_l2), "%s", oled_cycle_labels[ost.cycle_spd_idx]);
+        ost.toast_os = -1;
         ost.toast_until_ms = now + TOAST_DURATION_MS;
         oled_apply_adaptive_fps_locked(now);
 #if IS_CENTRAL_HALF
-        oled_queue_link_sync_locked(now, true);
+        oled_queue_link_sync_locked(now, true, false);
 #endif
         k_mutex_unlock(&oled_lock);
         oled_queue_save();
@@ -2464,31 +3641,86 @@ static int soled_behavior_pressed(struct zmk_behavior_binding *binding,
     case OLED_SYNC_LINK: {
 #if !IS_CENTRAL_HALF
         k_mutex_lock(&oled_lock, K_FOREVER);
-        oled_unpack_link_state_locked(binding->param2, now);
-        oled_apply_adaptive_fps_locked(now);
+        bool should_save = oled_unpack_link_state_locked(binding->param2, now);
+        /* Immediately reset render timer so Peripheral flushes synced linked frame in <5ms */
+        if (screen_ready && ost.awake) {
+            ost.curr_period_ms = OLED_FAST_MS;
+            k_timer_start(&oled_timer, K_NO_WAIT, K_MSEC(OLED_FAST_MS));
+        }
         k_mutex_unlock(&oled_lock);
-        if (screen_ready) {
-            k_work_submit_to_queue(zmk_display_work_q(), &oled_render_work);
+        if (should_save) {
+            oled_queue_save();
         }
 #endif
         break;
     }
-    case OLED_L_NEXT:
+    case OLED_L_NEXT: {
         k_mutex_lock(&oled_lock, K_FOREVER);
         ost.auto_cycle = false;
-        k_mutex_unlock(&oled_lock);
 #if IS_CENTRAL_HALF
-        sofle_oled_set_page((cur + 1) % SOFLE_OLED_PAGE_COUNT);
+        uint8_t new_l = (uint8_t)((ost.page + 1) % SOFLE_OLED_PAGE_COUNT);
+        bool push_r = false;
+        if (oled_is_linked_page(new_l)) {
+            /* Left entered a linked dual-screen mode -> auto-pull Right into the same linked mode! */
+            ost.right_page = new_l;
+            push_r = true;
+        } else {
+            ost.last_nonlinked_l = new_l;
+            /* If Right was on a linked page while Left stepped out, restore Right's non-linked theme */
+            if (oled_is_linked_page(ost.right_page)) {
+                ost.right_page = ost.last_nonlinked_r;
+                push_r = true;
+            }
+        }
+        k_mutex_unlock(&oled_lock);
+        sofle_oled_set_page(new_l);
+        oled_queue_save();
+        if (push_r) {
+            k_mutex_lock(&oled_lock, K_FOREVER);
+            oled_queue_link_sync_locked(now, true, true);
+            k_mutex_unlock(&oled_lock);
+        }
+#else
+        k_mutex_unlock(&oled_lock);
 #endif
         break;
-    case OLED_R_NEXT:
+    }
+    case OLED_R_NEXT: {
         k_mutex_lock(&oled_lock, K_FOREVER);
         ost.auto_cycle = false;
+#if IS_CENTRAL_HALF
+        uint8_t new_r = (uint8_t)((ost.right_page + 1) % SOFLE_OLED_PAGE_COUNT);
+        ost.right_page = new_r;
+        bool update_l = false;
+        uint8_t target_l = ost.page;
+        if (oled_is_linked_page(new_r)) {
+            /* Right entered a linked dual-screen mode -> auto-pull Left into the same linked mode! */
+            target_l = new_r;
+            update_l = true;
+        } else {
+            ost.last_nonlinked_r = new_r;
+            /* If Left was on a linked page while Right stepped out, restore Left's non-linked theme */
+            if (oled_is_linked_page(ost.page)) {
+                target_l = ost.last_nonlinked_l;
+                update_l = true;
+            }
+        }
+        oled_queue_link_sync_locked(now, true, true);
         k_mutex_unlock(&oled_lock);
-#if !IS_CENTRAL_HALF
-        sofle_oled_set_page((cur + 1) % SOFLE_OLED_PAGE_COUNT);
+        if (update_l) {
+            sofle_oled_set_page(target_l);
+        }
+        oled_queue_save();
+#else
+        bool sc = ost.split_connected;
+        k_mutex_unlock(&oled_lock);
+        if (!sc) {
+            sofle_oled_set_page((cur + 1) % SOFLE_OLED_PAGE_COUNT);
+            oled_queue_save();
+        }
 #endif
         break;
+    }
     default:
         return -ENOTSUP;
     }
@@ -2498,9 +3730,11 @@ static int soled_behavior_pressed(struct zmk_behavior_binding *binding,
         binding->param1 == OLED_SET_PET || binding->param1 == OLED_SET_WPM ||
         binding->param1 == OLED_SET_DASH || binding->param1 == OLED_SET_LUNA ||
         binding->param1 == OLED_SET_MTRX || binding->param1 == OLED_SET_RADR ||
-        binding->param1 == OLED_SET_EYES || binding->param1 == OLED_SET_WALK) {
+        binding->param1 == OLED_SET_EYES || binding->param1 == OLED_SET_WALK ||
+        binding->param1 == OLED_SET_FISH || binding->param1 == OLED_SET_DUEL ||
+        binding->param1 == OLED_SET_WAVE || binding->param1 == OLED_SET_STRM) {
         k_mutex_lock(&oled_lock, K_FOREVER);
-        oled_queue_link_sync_locked(now, true);
+        oled_queue_link_sync_locked(now, true, true);
         k_mutex_unlock(&oled_lock);
     }
 #endif

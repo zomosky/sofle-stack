@@ -11,13 +11,15 @@
     };
 
     behaviors {
-        sofle_rgb: behavior_sofle_rgb {
+        /* 注意：ZMK split 协议中 behavior_dev[16] 最多支持 15 字符（含 NUL 共 16 字节），
+         * 节点名必须 <= 15 字符，否则中央发往右手的跨半同步命令会被截断丢弃！ */
+        sofle_rgb: srgb {
             compatible = "zmk,behavior-sofle-rgb";
             #binding-cells = <1>;
             display-name = "Sofle Power-Safe RGB";
         };
 
-        sofle_oled: behavior_sofle_oled {
+        sofle_oled: soled {
             compatible = "zmk,behavior-sofle-oled";
             #binding-cells = <1>;
             display-name = "Sofle OLED Page";
@@ -41,9 +43,9 @@
 };
 
 /*
- * 关闭官方默认反白 (inversion-on)，改为黑底白字：
- *   1. 大幅降低 OLED 功耗（像素点亮率从 ~85% 降至 ~15%）
- *   2. 显著延缓 SSD1306 烧屏老化
+ * 使用 SSD1306 标准显示极性 (0xA6 NORMAL_DISPLAY)；
+ * 真正的黑底白字极性由 sofle_oled_screen.c 的 flush_vfb_to_canvas() 显式控制
+ * （Zephyr LVGL 9 lvgl_display_mono.c 会将 L8=0x00 映射为点亮、L8=0xFF 映射为熄灭）。
  */
 &oled {
     /delete-property/ inversion-on;

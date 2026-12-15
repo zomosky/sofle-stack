@@ -26,6 +26,8 @@
 
 /* Internal absolute sync commands used across split halves */
 #define SRGB_SYNC_STATE 17
+#define SRGB_SYNC_LAYER 18
+#define SRGB_SYNC_WAKE  19
 
 /* OLED page switching commands (&sofle_oled <cmd>) */
 #define OLED_NEXT     0 /* Cycle both halves to next page (keeps L/R complementary) */
@@ -39,12 +41,17 @@
 #define OLED_SET_MTRX 8  /* Jump to Page 5: Matrix Rain + Hex Odometer */
 #define OLED_SET_RADR 9  /* Jump to Page 6: Doppler Weather Radar + Dynamic Sky */
 #define OLED_SET_EYES 10 /* Jump to Page 7: Dual-Screen Linked Cyber Eyes (L+R) */
-#define OLED_SET_WALK 11 /* Jump to Page 8: Cross-Screen Walking Pet (64px Stage) */
+#define OLED_SET_WALK 11 /* Jump to Page 8: Cross-Screen Walking Pet (68px Stage) */
 
 /* Internal split phase/state sync command (Central -> Peripheral) */
 #define OLED_SYNC_LINK 12
 
-/* Toggle automatic cycling across all 8 OLED effects (synced L+R) */
+/* Toggle automatic cycling across all 12 OLED effects (synced L+R) */
 #define OLED_AUTO 13
-#define OLED_SPI  14 /* Auto-cycle faster (shorter interval: 5m->2m->1m->30s->20s->10s) */
-#define OLED_SPD  15 /* Auto-cycle slower (longer interval: 10s->20s->30s->1m->2m->5m) */
+#define OLED_SPI  14 /* Auto-cycle faster (shorter interval: 4h->1h->30m->15m->5m->1m) */
+#define OLED_SPD  15 /* Auto-cycle slower (longer interval: 1m->5m->15m->30m->1h->4h) */
+#define OLED_OS   16 /* Cycle active host device OS tag (MAC / WIN / IOS / LNX) */
+#define OLED_SET_FISH 17 /* Jump to Page 9: Dual-Screen Split Aquarium */
+#define OLED_SET_DUEL 18 /* Jump to Page 10: Cross-Screen Starfighter Laser Duel */
+#define OLED_SET_WAVE 19 /* Jump to Page 11: Dual-Screen ECG & Energy Pulse Wave */
+#define OLED_SET_STRM 20 /* Jump to Page 12: Dual-Screen Panoramic Weather Storm */

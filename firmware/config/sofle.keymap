@@ -5,7 +5,7 @@
  * 键位特性（专为 macOS + 原老 Sofle 肌肉记忆优化）：
  * - 左手主手 (Central)，0 层完整继承老 Sofle 键位习惯（左大拇指 Space、右大拇指 Ret、右上 BSPC/\/Ret）
  * - 左小指第 3 行 (SW18, LED index 9) 为 CAPS，开启大小写时精准点亮该键轴灯与 D37 状态灯
- * - 左旋钮：音量加/减（按压静音）；右旋钮：页面上下滚动（按压一键循环切换 OLED 8 套模式）
+ * - 左旋钮：旋转调音量，按压切换左屏 OLED；右旋钮：旋转上下翻页，按压切换右屏 OLED（任一边切到联动页自动双屏联动；静音在 RAISE 层按左旋钮）
  * - Layer 1 (FUNC)：继承老 Func 层 F1–F12 + ESDF 左手方向键，清理重复键并补全 [](){}_+~| 等编程符号
  * - Layer 2 (RAISE)：继承双手方向键 (ESDF + IJKL) + 补齐 macOS 高频快捷键（截图/录屏/Spotlight/切桌面/编辑/亮度/锁屏）
  * - Layer 3 (ADJUST，同时按住 FUNC + RAISE 进入)：
@@ -41,7 +41,36 @@
         };
     };
 
-    /* 编码器旋转行为：在 ADJUST 层用左右旋钮分别调 RGB 亮度与色相 */
+    /* 宏定义：用于安全长按（BT 切槽/清槽、清除当前槽） */
+    macros {
+        bt_sel_slot: bt_sel_slot {
+            compatible = "zmk,behavior-macro-one-param";
+            #binding-cells = <1>;
+            wait-ms = <0>;
+            tap-ms = <0>;
+            bindings = <&macro_param_1to2>, <&macro_tap &bt BT_SEL MACRO_PLACEHOLDER>;
+        };
+
+        bt_clr_slot: bt_clr_slot {
+            compatible = "zmk,behavior-macro-one-param";
+            #binding-cells = <1>;
+            wait-ms = <80>;
+            tap-ms = <0>;
+            bindings = <&macro_param_1to2>,
+                       <&macro_tap &bt BT_SEL MACRO_PLACEHOLDER>,
+                       <&macro_tap &bt BT_CLR>;
+        };
+
+        m_bt_clr: m_bt_clr {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <0>;
+            bindings = <&macro_tap &bt BT_CLR>;
+        };
+    };
+
+    /* 编码器旋转与危险操作长按防误触行为 */
     behaviors {
         enc_rgb_brt: enc_rgb_brt {
             compatible = "zmk,behavior-sensor-rotate";
@@ -54,6 +83,42 @@
             #sensor-binding-cells = <0>;
             bindings = <&sofle_rgb SRGB_HUI>, <&sofle_rgb SRGB_HUD>;
         };
+
+        /* 1–5 键：短按切蓝牙设备，长按 1.5s 清除该槽位配对 */
+        bt_ht: bt_ht {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <1500>;
+            bindings = <&bt_clr_slot>, <&bt_sel_slot>;
+        };
+
+        /* ESC 键：长按 1.5s 清除当前蓝牙槽位配对（短按无动作防误触） */
+        ht_bt_clr: ht_bt_clr {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <1500>;
+            bindings = <&m_bt_clr>, <&none>;
+        };
+
+        /* 9 键：长按 1.5s 软重启主控（短按无动作防误触） */
+        ht_reset: ht_reset {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <1500>;
+            bindings = <&sys_reset>, <&none>;
+        };
+
+        /* BSPC 键：长按 1.5s 进 UF2 刷机模式（短按无动作防误触） */
+        ht_boot: ht_boot {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <1500>;
+            bindings = <&bootloader>, <&none>;
+        };
     };
 
     keymap {
@@ -65,18 +130,19 @@
          * |  ESC  |  1  |  2  |  3   |  4    |  5    |               |  6    |  7    |  8    |  9   |  0   | BSPC |
          * |  TAB  |  Q  |  W  |  E   |  R    |  T    |               |  Y    |  U    |  I    |  O   |  P   |  \   |
          * | CAPS* |  A  |  S  |  D   |  F    |  G    |               |  H    |  J    |  K    |  L   |  ;   |  '   |
-         * | SHIFT |  Z  |  X  |  C   |  V    |  B    | MUTE | | OLED |  N    |  M    |  ,    |  .   |  /   | RET  |
+         * | SHIFT |  Z  |  X  |  C   |  V    |  B    |OLED_L| |OLED_R|  N    |  M    |  ,    |  .   |  /   | RET  |
          *               | CTL | OPT  | CMD   | FUNC  | SPC  | | RET  | RAISE | CMD   | OPT   | SHFT |
-         *  (* CAPS 位于 SW18 = LED index 9，开启大小写时独立点亮红灯)
+         *  (* CAPS 位于 SW18 = LED index 9，开启大小写时左右对称点亮 CAPS/' 轴灯与外侧底灯)
+         *  (左旋钮按下 = 切左屏 OLED；右旋钮按下 = 切右屏 OLED；任一边切到 P7/P8 自动双屏联动)
          * ===================================================================== */
         default_layer {
             display-name = "BASE";
             bindings = <
-&kp ESC   &kp N1 &kp N2    &kp N3   &kp N4   &kp N5                                    &kp N6    &kp N7   &kp N8    &kp N9   &kp N0   &kp BSPC
-&kp TAB   &kp Q  &kp W     &kp E    &kp R    &kp T                                     &kp Y     &kp U    &kp I     &kp O    &kp P    &kp BSLH
-&kp CAPS  &kp A  &kp S     &kp D    &kp F    &kp G                                     &kp H     &kp J    &kp K     &kp L    &kp SEMI &kp SQT
-&kp LSHFT &kp Z  &kp X     &kp C    &kp V    &kp B     &kp C_MUTE &sofle_oled OLED_NEXT &kp N    &kp M    &kp COMMA &kp DOT  &kp FSLH &kp RET
-                 &kp LCTRL &kp LALT &kp LGUI &mo FUNC  &kp SPACE  &kp RET              &mo RAISE &kp RGUI &kp RALT  &kp RSHFT
+&kp ESC   &kp N1 &kp N2    &kp N3   &kp N4   &kp N5                                              &kp N6    &kp N7   &kp N8    &kp N9   &kp N0   &kp BSPC
+&kp TAB   &kp Q  &kp W     &kp E    &kp R    &kp T                                               &kp Y     &kp U    &kp I     &kp O    &kp P    &kp BSLH
+&kp CAPS  &kp A  &kp S     &kp D    &kp F    &kp G                                               &kp H     &kp J    &kp K     &kp L    &kp SEMI &kp SQT
+&kp LSHFT &kp Z  &kp X     &kp C    &kp V    &kp B    &sofle_oled OLED_L_NEXT &sofle_oled OLED_R_NEXT &kp N &kp M   &kp COMMA &kp DOT  &kp FSLH &kp RET
+                 &kp LCTRL &kp LALT &kp LGUI &mo FUNC &kp SPACE               &kp RET            &mo RAISE &kp RGUI &kp RALT  &kp RSHFT
             >;
 
             sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN &inc_dec_kp PG_UP PG_DN>;
@@ -121,7 +187,7 @@
 &kp GRAVE     &kp LG(LS(N3)) &kp LG(LS(N4)) &kp LG(LS(N5)) &kp LG(SPACE) &kp LG(GRAVE)                         &kp LC(LEFT) &kp LC(UP)   &kp LC(RIGHT) &kp F9    &kp F10    &kp DEL
 &kp SPACE     &kp LG(TAB)    &kp LG(LEFT)   &kp UP         &kp LG(RIGHT) &kp DEL                               &kp PG_UP    &kp HOME     &kp UP        &kp END   &kp BSPC   &kp BSLH
 &kp LC(SPACE) &kp LG(A)      &kp LEFT       &kp DOWN       &kp RIGHT     &kp BSPC                              &kp PG_DN    &kp LEFT     &kp DOWN      &kp RIGHT &kp DEL    &kp K_CMENU
-&kp LSHFT     &kp LG(Z)      &kp LG(X)      &kp LG(C)      &kp LG(V)     &kp LG(LS(Z)) &trans   &trans         &kp C_BRI_DN &kp C_BRI_UP &kp C_PREV    &kp C_PP  &kp C_NEXT &kp LG(LC(Q))
+&kp LSHFT     &kp LG(Z)      &kp LG(X)      &kp LG(C)      &kp LG(V)     &kp LG(LS(Z)) &kp C_MUTE &trans     &kp C_BRI_DN &kp C_BRI_UP &kp C_PREV    &kp C_PP  &kp C_NEXT &kp LG(LC(Q))
                              &kp LCTRL      &kp LALT       &kp LGUI      &trans        &kp RET  &kp SPACE      &trans       &kp RGUI     &kp RALT      &kp RSHFT
             >;
 
@@ -131,21 +197,24 @@
         /* =====================================================================
          * Layer 3: ADJUST (FUNC + RAISE 同时按住进入控制台)
          * ---------------------------------------------------------------------
-         * | BTCLR | BT1 | BT2 | BT3  |  BT4  |  BT5  |               |OUT_TOG|       |       |RESET |      | BOOT |
-         * |RGB_TOG| EFF+| HUI+| SAI+ | BRI+  | SPD+  |               | P1:PET| P2:WPM| P3:DSH|P4:LUN|P5:MTX|P6:RDR|
-         * |RGB_BST| EFF-| HUD-| SAD- | BRD-  | SPD-  |               |OLED_L |OLED_R |OLED_NX|P7:EYE|P8:WLK|SOFTOF|
-         * |RGB_IND|DECAY|BATT |      |       |       |RGBTOG| |OLEDNX|O_AUTO |O_SPD- |O_SPD+ |      |      |      |
+         * |BTCLR*| BT1* | BT2* | BT3* | BT4* | BT5* |               |OUT_TOG|OS_TAG |       |RST*  |      |BOOT* |
+         * |RGB_TOG| EFF+| HUI+| SAI+ | BRI+  | SPD+  |               |OLED_PR|OLED_NX|OLED_L |OLED_R|      |      |
+         * |RGB_BST| EFF-| HUD-| SAD- | BRD-  | SPD-  |               |O_AUTO |O_SPD- |O_SPD+ |      |      |SOFTOF*|
+         * |RGB_IND|DECAY|BATT |      |       |       |RGBTOG| |OLEDNX|       |       |       |      |      |      |
          *               |     |      |       |       |      | |      |       |       |       |      |
+         *  带 * 为长按防误触：BT1..5 短按切设备 / 长按 1.5s 清该槽配对；BTCLR/RST/BOOT 长按 1.5s；SOFTOF 长按 1s
+         *  OS_TAG (7 键)：为当前蓝牙/USB 通道标记主机类型（MAC / WIN / IOS / LNX），掉电记忆并在 OLED 显示
+         *  OLED 仅保留 上一页/下一页/左屏/右屏/轮播控制，不再为单页占满直达键（ZMK Studio 中仍可按需绑定）
          *  旋钮：左旋钮调 RGB 亮度，右旋钮调 RGB 色相
          * ===================================================================== */
         adjust_layer {
             display-name = "ADJ";
             bindings = <
-&bt BT_CLR            &bt BT_SEL 0        &bt BT_SEL 1        &bt BT_SEL 2        &bt BT_SEL 3        &bt BT_SEL 4                                                &out OUT_TOG          &none                &none                &sys_reset &none         &bootloader
-&sofle_rgb SRGB_TOG   &sofle_rgb SRGB_EFF &sofle_rgb SRGB_HUI &sofle_rgb SRGB_SAI &sofle_rgb SRGB_BRI &sofle_rgb SRGB_SPI         &sofle_oled OLED_SET_PET &sofle_oled OLED_SET_WPM &sofle_oled OLED_SET_DASH &sofle_oled OLED_SET_LUNA &sofle_oled OLED_SET_MTRX &sofle_oled OLED_SET_RADR
-&sofle_rgb SRGB_BOOST &sofle_rgb SRGB_EFR &sofle_rgb SRGB_HUD &sofle_rgb SRGB_SAD &sofle_rgb SRGB_BRD &sofle_rgb SRGB_SPD         &sofle_oled OLED_L_NEXT  &sofle_oled OLED_R_NEXT  &sofle_oled OLED_NEXT     &sofle_oled OLED_SET_EYES &sofle_oled OLED_SET_WALK &soft_off
-&sofle_rgb SRGB_IND   &sofle_rgb SRGB_DEC &sofle_rgb SRGB_BATT &none              &none               &none               &sofle_rgb SRGB_TOG &sofle_oled OLED_NEXT &sofle_oled OLED_AUTO &sofle_oled OLED_SPD &sofle_oled OLED_SPI &none      &none         &none
-                                          &none               &none               &none               &none               &none               &none                 &none                 &none                &none                &none
+&ht_bt_clr 0 0        &bt_ht 0 0          &bt_ht 1 1          &bt_ht 2 2          &bt_ht 3 3          &bt_ht 4 4                                                  &out OUT_TOG          &sofle_oled OLED_OS   &none                 &ht_reset 0 0 &none &ht_boot 0 0
+&sofle_rgb SRGB_TOG   &sofle_rgb SRGB_EFF &sofle_rgb SRGB_HUI &sofle_rgb SRGB_SAI &sofle_rgb SRGB_BRI &sofle_rgb SRGB_SPI         &sofle_oled OLED_PREV &sofle_oled OLED_NEXT &sofle_oled OLED_L_NEXT &sofle_oled OLED_R_NEXT &none         &none
+&sofle_rgb SRGB_BOOST &sofle_rgb SRGB_EFR &sofle_rgb SRGB_HUD &sofle_rgb SRGB_SAD &sofle_rgb SRGB_BRD &sofle_rgb SRGB_SPD         &sofle_oled OLED_AUTO &sofle_oled OLED_SPD  &sofle_oled OLED_SPI    &none                   &none         &soft_off
+&sofle_rgb SRGB_IND   &sofle_rgb SRGB_DEC &sofle_rgb SRGB_BATT &none              &none               &none               &sofle_rgb SRGB_TOG &sofle_oled OLED_NEXT &none         &none                 &none                   &none         &none &none
+                                          &none               &none               &none               &trans              &none               &none                 &trans                &none                &none                &none
             >;
 
             sensor-bindings = <&enc_rgb_brt &enc_rgb_hue>;
