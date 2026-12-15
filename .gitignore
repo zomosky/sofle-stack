@@ -17,6 +17,9 @@ blender/
 # EasyEDA intermediate push manifests
 pcb/eda_scripts/out_jobs/
 
+# Local git worktrees
+.worktrees/
+
 # OS / editor clutter
 .DS_Store
 Thumbs.db

@@ -5,8 +5,8 @@
 - **可逆改进版 PCB**（[`pcb/`](./pcb/)）：双面可逆单板，全 SMD 移到背面，支持 36 颗 `SK6812MINI-E`、ALPS `SSSS811101` 电源开关、超薄 `A1254WR-S-2P` 电池座，以及 4P `SSD1306` OLED / 5P `nice!view` 直插兼容。已导出嘉立创打样 Gerber、BOM、CPL 和浏览器可离线打开的[交互式焊接向导](./pcb/docs/soldering_guide.html)。
 - **参数化 3D 打印外壳**（[`src/`](./src/)、[`out/`](./out/)）：用 `build123d` 写的参数化建模代码，针对 PETG / ASA 做了免外侧支撑的曲面过渡，包含一体化夹心棉定位板、406080（3500 mAh）电池仓、内缩防误触复位键、导轨电源拨杆、免螺丝自锁 EC11 旋钮、TPU TRRS 防尘塞，以及背靠背隐藏磁吸收纳与四角脚垫避让。
 - **Butterfly 磁吸双轴折叠支架**（[`STAND_GUIDE.md`](./STAND_GUIDE.md)、[`out/stand_butterfly/`](./out/stand_butterfly/)）：直接吸附键盘底壳里已有的 6 颗 `Φ6×2 mm` 磁铁，不需要改壳。支持横滚 `7°–25°` 6 档调节、前后 `±5° / ±10°` 二段翻折俯仰，折平后左右顶面对吸互锁。
-- **Zippo 式翻盖便携收纳盒**（[`out/zippo/`](./out/zippo/)、[`zippo_case_bambu_plated.3mf`](./zippo_case_bambu_plated.3mf)）：适配双半键盘背靠背磁吸后的体积，外翻上盖、TPU 缓冲内衬和底部磁吸线材抽屉，附带面向 Bambu X2D 排好版的 4 盘多色 `.3mf`。
-- **本地 ZMK 无线固件**（[`firmware/`](./firmware/)）：支持 ZMK Studio 实时改键、13 种灯效加三档电流保护（`ECO` / `BST!` / `USB+`）、两级休眠加防误触软关机，以及 8 套竖屏 OLED 模式（含双屏联动眼睛和跨屏巡游小猫）。
+- **Zippo 式翻盖便携收纳盒**（[`out/zippo/`](./out/zippo/)、[`bambu3mf/zippo_case_bambu_plated.3mf`](./bambu3mf/zippo_case_bambu_plated.3mf)）：适配双半键盘背靠背磁吸后的体积，外翻上盖、TPU 缓冲内衬和底部磁吸线材抽屉，附带面向 Bambu X2D 排好版的 4 盘多色 `.3mf`。
+- **本地 ZMK 无线固件**（[`firmware/`](./firmware/)）：支持 ZMK Studio 实时改键、13 种灯效加三档电流保护（`ECO` / `BST!` / `USB+`）、两级休眠加防误触软关机，以及 12 套竖屏 OLED 模式（含双屏联动眼睛、跨屏巡游小猫、水族箱、激光对决等）。
 
 ![Sofle RGB v2.1 双半成品装配效果](./renders/01_hero_assembled.png)
 
@@ -30,7 +30,7 @@ sofle-stack/
 ├── BUILD_GUIDE.md                  # 完整采购、打印、焊接、装机与刷机手册
 ├── STAND_GUIDE.md                  # Butterfly 磁吸双轴折叠支架手册
 ├── pyproject.toml / uv.lock        # Python CAD 环境配置（build123d / trimesh / numpy）
-├── zippo_case_bambu_plated.3mf     # Zippo 便携盒 4 盘多色排版工程（Bambu Studio）
+├── bambu3mf/                       # Bambu Studio 多盘排版工程（外壳整套与 Zippo 4 盘多色）
 ├── reference/                      # 官方 KiCad PCB 基线、解析几何 JSON 与打印模板配置
 ├── src/                            # build123d 参数化 CAD 源码
 │   ├── config.py                   # 键盘外壳核心参数表与 KiCad SMD 解析
@@ -39,7 +39,7 @@ sofle-stack/
 │   └── zippo_config.py / zippo_case.py / zippo_graphics.py
 ├── scripts/                        # 模型导出、3MF 打包与 Blender BVH 校验渲染脚本
 ├── out/                            # 导出好的 STEP / STL 与校验报告
-│   ├── step/ & stl/                # 键盘外壳与通用小件（11 件）
+│   ├── step/ & stl/                # 键盘外壳与通用小件（12 件，含正/反面开关双版防脱电源拨杆）
 │   ├── stand_butterfly/            # Butterfly 支架（10 件）
 │   └── zippo/                      # Zippo 便携盒与多色嵌件（含 TPU 内衬）
 ├── renders/                        # 外壳、支架与便携盒的工程剖视与装配渲染图
@@ -59,7 +59,7 @@ sofle-stack/
 4. **顶部锁紧与无外露外观**：4 处固定位用 `M2 × 12 mm` 圆形铜柱配合 `M2 × 6 mm` 90° KM 沉头螺丝，其中 `TH3 / TH4 / TH6` 藏在键帽下方，旋钮旁的 `TH7` 顶面完全封闭，背面改用 `Φ3.25 mm` 导胶盲孔粘接铜柱。OLED 护屏（`40 × 16 × 1.5 mm` 亚克力）从上壳内侧装入沉台，顶面齐平无凸起。
 5. **免支撑配套小件**：
    - `sofle_reset_button`：45° 限位台阶内缩复位顶杆，按键端面缩进底壳 `0.45 mm`，平放桌面或磁吸合拢不会误触。
-   - `sofle_power_slider`：挂在 Type-C 拱槽底部的导轨式电源拨杆，联动背面 ALPS `SSSS811101`，带左右硬限位防止掰断贴片开关。
+   - `sofle_power_slider`（背面 ALPS 开关版，配套自研 PCB）/ `sofle_power_slider_panda`（正面 ALPS 开关版）：挂在 Type-C 拱槽底部的延长防脱导轨电源拨杆，带左右硬限位防止掰断 ALPS `SSSS811101`；尾端延伸 `12.75 mm` 防翻尾翼（穿过 `MX1.25` 下方保留 `1.10 mm` 净空）+ `2.45 mm` 深钩 + 距 PCB 底面仅 `0.25 mm` 的防抬锁块，彻底杜绝滑脱；前端纯平凹 V 槽贴床立打（总高 `23.3 mm`，零支撑，切片建议开 **`5 mm` Outer Brim** 防倾倒）。
    - `sofle_ec11_knob`：24 道螺旋竖纹的免螺丝 D 轴自锁旋钮，靠内部柔性悬臂和微压溃筋夹紧，不用机米螺丝。
    - `sofle_trrs_plug`：TPU 95A / 90A 打印的双唇中空 TRRS 防尘塞，跑无线模式时可以齐平封住 `Φ10.0 mm` 侧孔。
 6. **隐藏磁吸收纳与脚垫避让**：底壳内部藏入 6 颗 `Φ6 × 2 mm` 钕磁铁（底面保留 `0.70 mm` 封闭表皮，内部带镊子撬槽），四角 `Φ8 × 2.5 mm` 半圆硅胶垫贴在浅槽，旁边留出对称深窝，两半背靠背吸合时不会顶起。
