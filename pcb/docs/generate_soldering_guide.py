@@ -20,6 +20,8 @@ SPEC_PATH = ROOT / "pcb" / "spec" / "improved_sofle_v21_spec.json"
 OUT_HTML = ROOT / "pcb" / "docs" / "soldering_guide.html"
 TOP_WEBP = ROOT / "pcb" / "docs" / "pcb_v4_top_FCu.webp"
 BOT_WEBP = ROOT / "pcb" / "docs" / "pcb_v4_bot_BCu.webp"
+RGB_LEFT_WEBP = ROOT / "pcb" / "docs" / "rgb_chain_left.webp"
+RGB_RIGHT_WEBP = ROOT / "pcb" / "docs" / "rgb_chain_right.webp"
 
 
 def build_compact_pcb_payload(spec: dict[str, Any]) -> dict[str, Any]:
@@ -440,6 +442,51 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .bridge-table tr { cursor: pointer; }
   .bridge-table tbody tr:hover { background: rgba(245, 158, 11, 0.08); }
 
+  /* RGB 3D Chain Render Lightbox Modal + Inline Preview Card */
+  .rgb-preview-card {
+    margin-top: 8px; border-radius: 8px; overflow: hidden; cursor: pointer;
+    border: 1px solid rgba(56, 189, 248, 0.35); background: #0c1017;
+    transition: border-color .15s, transform .15s;
+  }
+  .rgb-preview-card:hover { border-color: rgba(251, 191, 36, 0.75); transform: translateY(-1px); }
+  .rgb-preview-card img { display: block; width: 100%; height: auto; }
+  .rgb-preview-cap {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 10px; font-size: 11px; color: #cbd5e1;
+    background: rgba(15, 20, 29, 0.92); border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .rgb-preview-cap strong { color: #38bdf8; }
+  .rgb-modal {
+    position: fixed; inset: 0; z-index: 9999; display: none;
+    align-items: center; justify-content: center; flex-direction: column;
+    background: rgba(5, 8, 14, 0.90); backdrop-filter: blur(8px); padding: 18px;
+  }
+  .rgb-modal.open { display: flex; }
+  .rgb-modal-bar {
+    width: min(1480px, 96vw); display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 10px; padding: 8px 14px; border-radius: 10px;
+    background: rgba(19, 24, 33, 0.96); border: 1px solid rgba(255,255,255,0.10);
+  }
+  .rgb-modal-title { font-size: 13.5px; font-weight: 700; color: #f1f5f9; }
+  .rgb-modal-tabs { display: flex; gap: 6px; }
+  .rgb-modal-tab {
+    padding: 5px 12px; border-radius: 7px; font-size: 12px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #cbd5e1;
+  }
+  .rgb-modal-tab.active {
+    background: rgba(56, 189, 248, 0.20); border-color: #38bdf8; color: #f8fafc; font-weight: 600;
+  }
+  .rgb-modal-body {
+    width: min(1480px, 96vw); max-height: calc(100vh - 96px); overflow: auto;
+    display: grid; gap: 12px; align-items: start;
+  }
+  .rgb-modal-body.dual { grid-template-columns: 1fr 1fr; }
+  .rgb-modal-body.single { grid-template-columns: 1fr; }
+  .rgb-modal-body img {
+    width: 100%; height: auto; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 12px 36px rgba(0,0,0,0.65);
+  }
+
   .micro-diagram { background: #12151a; border: 1px solid var(--border); border-radius: 7px; padding: 8px; margin-top: 6px; }
   .micro-diagram svg { width: 100%; height: auto; display: block; }
 
@@ -565,6 +612,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <button id="btnSoldered" class="tool-btn active" onclick="toggleSoldered()" title="显示已完成步骤的已焊实物元件 (快捷键 S)">已焊实物</button>
           <button id="btnXray" class="tool-btn" onclick="toggleXray()" title="透视对面真实铜层 (快捷键 X)">透视背面</button>
           <button id="btnChain" class="tool-btn" onclick="toggleChain()">灯链序号</button>
+          <button id="btnRgbModal" class="tool-btn" onclick="openRgbModal()" title="查看 3D 真实渲染左右手 36 颗 RGB 灯链顺序图 (快捷键 G)">RGB灯链图</button>
           <button class="tool-btn" onclick="resetView()" title="双击画布也可复位视图">复位视图</button>
         </div>
       </div>
@@ -645,11 +693,29 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </div>
 
+<!-- FULLSCREEN 3D RGB CHAIN RENDER MODAL -->
+<div id="rgbModal" class="rgb-modal" onclick="if(event.target===this) closeRgbModal()">
+  <div class="rgb-modal-bar">
+    <div class="rgb-modal-title">36 颗 SK6812MINI-E 真实渲染灯链顺序图（0 → 35）</div>
+    <div class="rgb-modal-tabs">
+      <button id="rgbTabL" class="rgb-modal-tab" onclick="setRgbModalMode('L')">左手 L-TOP</button>
+      <button id="rgbTabR" class="rgb-modal-tab" onclick="setRgbModalMode('R')">右手 R-TOP</button>
+      <button id="rgbTabD" class="rgb-modal-tab" onclick="setRgbModalMode('BOTH')">左右双半对照</button>
+      <button class="rgb-modal-tab" onclick="closeRgbModal()" style="border-color:rgba(239,68,68,0.45);color:#fca5a5;">✕ 关闭</button>
+    </div>
+  </div>
+  <div id="rgbModalBody" class="rgb-modal-body single"></div>
+</div>
+
 <script>
 const PCB = __PCB_JSON__;
 const REAL_PCB_IMG = {
   'F.Cu': 'data:image/webp;base64,__TOP_WEBP_B64__',
   'B.Cu': 'data:image/webp;base64,__BOT_WEBP_B64__',
+};
+const RGB_CHAIN_IMG = {
+  L: 'data:image/webp;base64,__RGB_LEFT_WEBP_B64__',
+  R: 'data:image/webp;base64,__RGB_RIGHT_WEBP_B64__',
 };
 
 const STORAGE_KEY = 'sofle_v4_soldering_workbench_v2';
@@ -869,29 +935,31 @@ function getSteps() {
     {
       id: 'underglow',
       num: '04',
-      title: '7 颗底灯 D31–D37（SK6812MINI-E · 透镜朝上）',
-      shortTitle: '7颗底灯 RGB',
+      title: '7 颗底灯 D31–D37（D37 可选正面/背面发光）',
+      shortTitle: '7颗底灯 / D37',
       logicalFace: 'bottom',
       heightTag: '1.13 mm',
       temp: '260–280°C',
-      faceTag: '活动背面',
+      faceTag: '背面 / D37可选顶面',
       refs: ['D37', 'D33', 'D32', 'D31', 'D34', 'D35', 'D36'],
-      whyOrder: '① 底灯排在整条 36 灯信号链最前端（D37 是 #0 号头灯，若它虚焊或烫坏，后面 35 颗全不亮）；② 高度仅 1.13 mm，比热插拔座矮一半，先焊底灯不会被轴座遮挡。',
+      whyOrder: '① 底灯排在整条 36 灯信号链最前端（D37 是 #0 号状态头灯，若它虚焊、焊反或烫坏，后面 35 颗全不亮）；② 高度仅 1.13 mm，比热插拔座矮一半，先焊底灯不会被轴座遮挡。',
       technique: [
-        '<strong>【朝向与下一步轴灯相反！】</strong>底灯向下照亮桌面，安装时把<strong>黑色背壳嵌进 3.50×3.10mm 开窗，白色发光透镜朝向你自己（朝上）</strong>。',
-        '<strong>极性核对</strong>：灯珠带 <strong>45° 斜切缺角</strong>的那只脚是 <code>GND</code>，必须对准真实 PCB 白字丝印的<strong>三角角标 ◢</strong>（本图红框焊盘）！注意 <code>D31 / D33</code> 与 <code>D32 / D34–D37</code> 朝向相反，每放一颗必看三角标！',
+        '<strong>【核心规则：两面均为「透镜朝外」底灯盘】</strong>无论是 <code>D31–D36</code> 还是 <code>D37</code>，焊接时都必须把<strong>黑色背壳嵌进 3.50×3.10mm 开窗、白色发光透镜朝向正在焊它的你</strong>，再将 <strong>45° 斜切缺角（GND）</strong>对准本面丝印<strong>三角角标 ◢</strong>（本图红框焊盘）。',
+        '<strong><code>D31–D36</code>（6 颗底灯 · 固定焊活动背面）</strong>：全部焊在活动背面，透镜朝自己（向下照亮底壳/桌面）。注意 <code>D31 / D33</code> 与 <code>D32 / D34–D36</code> 朝向相反，每放一颗必看本面红框三角标！',
+        '<strong><code>D37</code>（#0 状态头灯 · 支持正面 / 背面二选一）</strong>：<br>· <strong>正面发光（焊顶面）</strong>：翻到<strong>顶面（右手 R-TOP / 左手 L-TOP）</strong>，点下方「🔍 顶面焊 D37 (正面发光)」切到顶面视图，把 <code>D37</code> 焊在<strong>顶面 4 个对称焊盘</strong>上，同样<strong>黑背入窗、白色透镜朝向自己（朝上 +Z 发光）</strong>，斜缺口对准<strong>顶面</strong>红框 <code>GND ◢</code>（顶面凸出仅 1.13 mm，v4.5 上壳正上方留有 3.50 mm 内腔净空不会顶壳；若用透明/半透上壳或亚克力盖可直接看到正面状态光，实色不透光上壳合盖后则主要从旋钮/屏幕缝隙微透）。<br>· <strong>背面发光（焊活动背面）</strong>：留在活动背面与 <code>D31–D36</code> 一起单面焊完，透镜朝自己（向下照底壳），斜缺口对准<strong>背面</strong>红框 <code>GND ◢</code>。',
         '<strong>低温保命铁律</strong>：烙铁降至 <strong>265–275°C</strong>（强烈建议有铅低温锡丝），<strong>单脚停留 ≤ 2 秒</strong>，焊完一脚晾 2–3 秒再焊下一脚，严禁高温连焊憋坏灯珠内置 IC。',
       ],
-      danger: 'SK6812MINI-E 非常怕高温！温度超过 300°C 或单脚焊太久会直接内部断链。打开上方「灯链序号」可核对 <code>#0 D37 → #1 D33 → ... → #6 D36</code> 串联顺序。',
+      danger: '【两条红线】① <strong>严禁在活动背面把 D37 像轴灯那样反扣（透镜塞进开窗）！</strong>底灯盘与轴灯盘手性相反，背面反扣必然 4 脚错位导致 #0 头灯死掉、后面 35 颗全灭；② <strong>D37 顶面/背面只能二选一焊 1 颗</strong>，切勿两面同时焊，且翻面后务必重新核对该面的红框 <code>GND ◢</code> 位置！',
       diagram: 'led_underglow',
       checks: [
         '烙铁已降至 260–280°C（有铅低温锡丝最佳）',
-        '确认 7 颗底灯全部为「发光透镜朝向自己、黑背嵌进孔内」',
-        'D37(#0) → D33(#1) → D32(#2) → D31(#3) → D34(#4) → D35(#5) → D36(#6) 缺角均对准红框 GND ◢',
+        'D31–D36 已焊在活动背面：全部「发光透镜朝向自己、黑背嵌进孔内」，缺角对准背面红框 GND ◢',
+        'D37(#0) 已选定正面（焊顶面、透镜朝上对顶面 GND ◢）或背面（焊背面、透镜朝下对背面 GND ◢），且仅焊 1 面、绝未在背面反扣',
       ],
       batches: [
-        { label: '全部 7 颗底灯', filter: null, zoomTo: null },
-        { label: '🔍 放大头灯 D37 (#0)', filter: ['D37'], zoomTo: { ref: 'D37', zoom: 3.0 } },
+        { label: '全部 7 颗（背面视图）', filter: null, zoomTo: null },
+        { label: '🔍 背面焊 D37 (朝下)', filter: ['D37'], zoomTo: { ref: 'D37', zoom: 3.0 } },
+        { label: '🔍 顶面焊 D37 (正面发光)', face: isR ? 'F.Cu' : 'B.Cu', filter: ['D37'], zoomTo: { ref: 'D37', zoom: 3.2 } },
         { label: '下方底灯 D34–D36', filter: ['D34', 'D35', 'D36'], zoomTo: { ref: 'D35', zoom: 2.0 } },
       ],
     },
@@ -1035,7 +1103,7 @@ function getSteps() {
       technique: [
         '<strong>① 焊牢 EC11</strong>：从顶面压入 <code>SW25</code>，两侧宽固定脚落进 <code>2.80×1.50mm</code> 镀通大椭圆槽且底面紧贴板面；翻背面时用胶带卷垫高板边避开轴柄，350°C 填满两侧固定大槽，再 330°C 焊牢 5 只信号脚。',
         '<strong>② 【阶段 1 · 彻底断电冷测】</strong>（不插主控、不插电池、不插 USB）：万用表蜂鸣档确认 <code>VCC ↔ GND</code>、<code>RAW (Pin 24) ↔ GND</code>、<code>CN1 (+ ↔ -)</code>、<code>J3</code> 相邻脚均<strong>不短路</strong>；同时测 <code>CN1(+)</code> 对 <code>U1 Pin 24 (RAW)</code>：<code>SW_PWR</code> 拨 <strong>ON = 导通 (0Ω)</strong>、拨 <strong>OFF = 断开 (OL)</strong>，且 <code>Pin 24</code> 与紧邻的 <code>Pin 23 (GND)</code> 无连锡。',
-        '<strong>③ 【阶段 2 · 免电池纯插 USB 测全功能】</strong>（<strong>不接电池</strong>，<code>SW_PWR</code> 保持 <strong>OFF</strong>）：核对 OLED 引脚（正面看引脚在底部、左→右 <code>SDA-SCL-VCC-GND</code>）与主控芯片朝下插稳，插 USB-C 连电脑（自带 500mA 限流更安全）即可测完 95% 电路：<br>· <strong>上电观察</strong>：主控亮灯、OLED 立刻点亮显示、无发烫无异味；<br>· <strong>测 30 颗按键 + EC11</strong>：用金属镊子逐个短接 29 颗热插拔轴座两孔 + 旋转/按压 <code>SW25</code>，验证无串键、无漏键、无二极管焊反；<br>· <strong>测 36 颗 RGB & 蓝牙双边同步</strong>：单边插 USB 时可切 <strong>3 层按电池 Boost 解锁键</strong>，或<strong>把左右两半都插上 USB</strong>（另一半插充电头/充电宝亦可），自动蓝牙互联解锁 <code>USB+</code> 全亮，逐颗核验 7 颗底灯 + 29 颗轴灯无死灯/缺色/断链，并同步验证跨屏动画；<br>· <strong>测复位键</strong>：双击背面 <code>RSW1</code>，电脑弹出 <code>NICENANO</code> U 盘即正常。',
+        '<strong>③ 【阶段 2 · 免电池纯插 USB 测全功能】</strong>（<strong>不接电池</strong>，<code>SW_PWR</code> 保持 <strong>OFF</strong>）：核对 OLED 引脚（正面看引脚在底部、左→右 <code>SDA-SCL-VCC-GND</code>）与主控芯片朝下插稳，插 USB-C 连电脑（自带 500mA 限流更安全）即可测完 95% 电路：<br>· <strong>上电观察</strong>：主控亮灯、OLED 立刻点亮显示、无发烫无异味；<br>· <strong>测 30 颗按键 + EC11</strong>：用金属镊子逐个短接 29 颗热插拔轴座两孔 + 旋转/按压 <code>SW25</code>，验证无串键、无漏键、无二极管焊反；<br>· <strong>测 36 颗 RGB & 蓝牙双边同步</strong>：单边插 USB 刷完固件重启即<strong>自动解锁 36 颗全亮彩虹波</strong>（<code>USB+</code> 档），直接逐颗核验 7 颗底灯 + 29 颗轴灯无死灯/缺色/断链（点右上角「<strong>RGB灯链图</strong>」按 0→35 定位断点）；两半同时通电即可验收双边蓝牙互联与跨屏动画；<br>· <strong>测复位键</strong>：双击背面 <code>RSW1</code>，电脑弹出 <code>NICENANO</code> U 盘即正常。',
         state.mode !== 'wired'
           ? '<strong>④ 【阶段 3 · 免电池空载测充电与极性】</strong>（保持插 USB、<strong>仍不插电池</strong>）：把 <code>SW_PWR</code> 拨到 <strong>ON</strong>，万用表直流 20V 档量 <code>CN1</code>（红表笔点左脚 <code>+</code>，黑表笔点右脚 <code>-</code>）：应测得 <strong><code>+3.8V ~ +4.2V</code> 正电压</strong>（部分充电芯片空载轻微跳动属正常）。这一步直接证明「充电芯片 → RAW → 背面红线 → ALPS 开关 → CN1」全链路畅通且极性无反！'
           : '<strong>④ 纯有线模式</strong>：跳过电池链路检查，刷入 QMK 后连接 TRRS 验证双边通信即可。',
@@ -1189,20 +1257,36 @@ function renderMicroDiagram(kind) {
         <text x="30" y="117" fill="#fde047" font-size="8.5">▼ 透镜朝下透光至键帽</text>
       `}
       <rect x="168" y="6" width="156" height="120" rx="6" fill="#181c23" stroke="#2c323e"/>
-      <text x="176" y="21" fill="#f0c975" font-size="10" font-weight="700">C5149201 真实脚位(俯视)</text>
+      <text x="176" y="21" fill="#f0c975" font-size="10" font-weight="700">${isUnder ? '底灯/D37 脚位(透镜朝你)' : '轴灯脚位(背壳朝你)'}</text>
       <rect x="210" y="38" width="68" height="48" rx="5" fill="#0b0d10" stroke="#475569" stroke-dasharray="3 2"/>
-      <rect x="182" y="42" width="22" height="14" rx="2" fill="#ef4444"/>
-      <polygon points="179,38 187,38 179,46" fill="#fca5a5"/>
-      <rect x="182" y="68" width="22" height="14" rx="2" fill="#cbd5e1"/>
-      <rect x="284" y="42" width="22" height="14" rx="2" fill="#cbd5e1"/>
-      <rect x="284" y="68" width="22" height="14" rx="2" fill="#cbd5e1"/>
-      <text x="183" y="52" fill="#fff" font-size="8" font-weight="700">GND</text>
-      <text x="185" y="78" fill="#111" font-size="8" font-weight="700">DIN</text>
-      <text x="285" y="52" fill="#111" font-size="7.5" font-weight="700">DOUT</text>
-      <text x="287" y="78" fill="#111" font-size="8" font-weight="700">VCC</text>
+      ${isUnder ? `
+        <rect x="182" y="42" width="22" height="14" rx="2" fill="#ef4444"/>
+        <polygon points="179,38 187,38 179,46" fill="#fca5a5"/>
+        <rect x="182" y="68" width="22" height="14" rx="2" fill="#cbd5e1"/>
+        <rect x="284" y="42" width="22" height="14" rx="2" fill="#cbd5e1"/>
+        <rect x="284" y="68" width="22" height="14" rx="2" fill="#cbd5e1"/>
+        <text x="183" y="52" fill="#fff" font-size="8" font-weight="700">GND</text>
+        <text x="185" y="78" fill="#111" font-size="8" font-weight="700">DIN</text>
+        <text x="285" y="52" fill="#111" font-size="7.5" font-weight="700">DOUT</text>
+        <text x="287" y="78" fill="#111" font-size="8" font-weight="700">VCC</text>
+      ` : `
+        <rect x="182" y="68" width="22" height="14" rx="2" fill="#ef4444"/>
+        <polygon points="179,86 187,86 179,78" fill="#fca5a5"/>
+        <rect x="182" y="42" width="22" height="14" rx="2" fill="#cbd5e1"/>
+        <rect x="284" y="68" width="22" height="14" rx="2" fill="#cbd5e1"/>
+        <rect x="284" y="42" width="22" height="14" rx="2" fill="#cbd5e1"/>
+        <text x="183" y="78" fill="#fff" font-size="8" font-weight="700">GND</text>
+        <text x="185" y="52" fill="#111" font-size="8" font-weight="700">DIN</text>
+        <text x="285" y="78" fill="#111" font-size="7.5" font-weight="700">DOUT</text>
+        <text x="287" y="52" fill="#111" font-size="8" font-weight="700">VCC</text>
+      `}
       <text x="176" y="104" fill="#fca5a5" font-size="8.5">红角(斜切缺角脚)=GND 对丝印◢</text>
-      <text x="176" y="118" fill="#94a3b8" font-size="8.5">同短边: (GND,DIN) / (VCC,DOUT)</text>
-    </svg>`;
+      <text x="176" y="118" fill="#94a3b8" font-size="8.5">${isUnder ? '逆时针: GND→DIN→VCC→DOUT' : '顺时针: GND→DIN→VCC→DOUT'}</text>
+    </svg>
+    <div class="rgb-preview-card" onclick="openRgbModal(state.hand)" title="点击放大查看 3D 真实渲染灯链顺序图">
+      <img src="${RGB_CHAIN_IMG[state.hand]}" alt="RGB 灯链顺序真实渲染图"/>
+      <div class="rgb-preview-cap"><span>${state.hand === 'R' ? '右手 R-TOP' : '左手 L-TOP'} 36 颗灯链实景渲染 (0→35)</span><strong>🔍 点击大图 / 双半对照</strong></div>
+    </div>`;
   }
   if (kind === 'hotswap') {
     return `<svg viewBox="0 0 330 92">
@@ -1289,7 +1373,11 @@ function renderMicroDiagram(kind) {
       <text x="278" y="51" fill="#4ade80" text-anchor="middle" font-weight="700">4. 上电池</text>
       <text x="278" y="67" fill="#94a3b8" font-size="7.8" text-anchor="middle">OFF插→ON验</text>
     </g>
-  </svg>`;
+  </svg>
+  <div class="rgb-preview-card" onclick="openRgbModal('BOTH')" title="点击查看左右手 36 颗灯链顺序真实渲染图">
+    <img src="${RGB_CHAIN_IMG[state.hand]}" alt="RGB 灯链顺序真实渲染图"/>
+    <div class="rgb-preview-cap"><span>通电验灯排错对照（${state.hand === 'R' ? '右手 R-TOP' : '左手 L-TOP'} 0→35）</span><strong>🔍 点开左右双半大图</strong></div>
+  </div>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -2275,6 +2363,33 @@ function toggleXray() { state.xray = !state.xray; renderAll(); }
 function toggleChain() { state.showChain = !state.showChain; renderAll(); }
 function resetView() { state.panX = 0; state.panY = 0; state.zoom = 1.0; state.rotDeg = 0; renderPCB(); }
 
+let rgbModalMode = 'R';
+function openRgbModal(mode) {
+  rgbModalMode = mode || state.hand;
+  renderRgbModal();
+  document.getElementById('rgbModal').classList.add('open');
+}
+function closeRgbModal() {
+  document.getElementById('rgbModal').classList.remove('open');
+}
+function setRgbModalMode(mode) {
+  rgbModalMode = mode;
+  renderRgbModal();
+}
+function renderRgbModal() {
+  document.getElementById('rgbTabL').classList.toggle('active', rgbModalMode === 'L');
+  document.getElementById('rgbTabR').classList.toggle('active', rgbModalMode === 'R');
+  document.getElementById('rgbTabD').classList.toggle('active', rgbModalMode === 'BOTH');
+  const body = document.getElementById('rgbModalBody');
+  if (rgbModalMode === 'BOTH') {
+    body.className = 'rgb-modal-body dual';
+    body.innerHTML = `<img src="${RGB_CHAIN_IMG.L}" alt="左手 RGB 灯链顺序"/><img src="${RGB_CHAIN_IMG.R}" alt="右手 RGB 灯链顺序"/>`;
+  } else {
+    body.className = 'rgb-modal-body single';
+    body.innerHTML = `<img src="${RGB_CHAIN_IMG[rgbModalMode]}" alt="RGB 灯链顺序"/>`;
+  }
+}
+
 function toggleStepDone(idx) {
   const id = getSteps()[idx].id;
   if (!state.doneSteps[state.hand]) state.doneSteps[state.hand] = {};
@@ -2389,7 +2504,11 @@ function closeInspector() {
     else if (e.key === 's' || e.key === 'S') toggleSoldered();
     else if (e.key === 'r' || e.key === 'R') rotateBy(90);
     else if (e.key === 'x' || e.key === 'X') toggleXray();
-    else if (e.key === 'Escape') { closeInspector(); renderPCB(); }
+    else if (e.key === 'g' || e.key === 'G') {
+      const m = document.getElementById('rgbModal');
+      if (m.classList.contains('open')) closeRgbModal(); else openRgbModal();
+    }
+    else if (e.key === 'Escape') { closeRgbModal(); closeInspector(); renderPCB(); }
   });
 })();
 
@@ -2430,11 +2549,15 @@ def main() -> None:
     json_str = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     top_b64 = base64.b64encode(TOP_WEBP.read_bytes()).decode("ascii")
     bot_b64 = base64.b64encode(BOT_WEBP.read_bytes()).decode("ascii")
+    rgb_l_b64 = base64.b64encode(RGB_LEFT_WEBP.read_bytes()).decode("ascii") if RGB_LEFT_WEBP.exists() else ""
+    rgb_r_b64 = base64.b64encode(RGB_RIGHT_WEBP.read_bytes()).decode("ascii") if RGB_RIGHT_WEBP.exists() else ""
     html = (
         HTML_TEMPLATE
         .replace("__PCB_JSON__", json_str)
         .replace("__TOP_WEBP_B64__", top_b64)
         .replace("__BOT_WEBP_B64__", bot_b64)
+        .replace("__RGB_LEFT_WEBP_B64__", rgb_l_b64)
+        .replace("__RGB_RIGHT_WEBP_B64__", rgb_r_b64)
     )
     OUT_HTML.parent.mkdir(parents=True, exist_ok=True)
     OUT_HTML.write_text(html, encoding="utf-8")
