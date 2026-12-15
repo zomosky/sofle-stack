@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Blender automated geometric interference checker (40 checks) & multi-view studio/teardown renderer (15 views)
+"""Blender automated geometric interference checker (41 checks) & multi-view studio/teardown renderer (16 views)
 for the parametric Sofle RGB v2.1 enclosure and accessories
-(ALPS power slider, TPU TRRS dust plug, screwless self-locking EC11 knob, recessed reset plunger).
+(extended anti-fall-out back-mount & top-mount ALPS power sliders, TPU TRRS dust plug, screwless self-locking EC11 knob, recessed reset plunger).
 
 Run headless:
     blender --background --factory-startup --python scripts/blender_verify_render.py
@@ -394,6 +394,7 @@ def main() -> None:
     col_slider = get_or_create_collection("13_Power_Slider_ALPS_Closeup")
     col_dust = get_or_create_collection("14_TRRS_Dust_Plug_Closeup")
     col_ec11_knob = get_or_create_collection("15_EC11_Knob_Designer_Closeup")
+    col_panda = get_or_create_collection("16_Panda_Power_Slider_Closeup")
     col_studio = get_or_create_collection("99_Studio")
 
     ground = setup_studio_lighting(col_studio)
@@ -435,6 +436,7 @@ def main() -> None:
     mat_dust_plug = make_material("TRRS_DustPlug_TPU95A", (0.16, 0.28, 0.34, 1.0), roughness=0.46, metallic=0.04)
     mat_designer_knob = make_material("EC11_DesignerKnob_Graphite", (0.07, 0.08, 0.11, 1.0), roughness=0.28, metallic=0.22, coat_weight=0.18)
     mat_dshaft = make_material("EC11_DShaft_Steel", (0.76, 0.78, 0.82, 1.0), roughness=0.18, metallic=0.92)
+    mat_panda_slider = make_material("PandaSlider_VioletAccent", (0.44, 0.24, 0.78, 1.0), roughness=0.32, metallic=0.06)
 
     # 1. Import raw assembly parts (aligned in exact build123d assembly coordinates)
     print("=== 1. Importing v4 Assembly Meshes into Blender 5.2 ===")
@@ -499,6 +501,11 @@ def main() -> None:
         ("ec11_knob_right", "comp_ec11_knob_right.stl", mat_designer_knob),
         ("ec11_knob_left", "comp_ec11_knob_left.stl", mat_designer_knob),
         ("ec11_knob_clicked_right", "comp_ec11_knob_clicked_right.stl", mat_designer_knob),
+        ("alps_panda_on_right", "comp_alps_switch_panda_on_right.stl", mat_alps),
+        ("alps_panda_off_right", "comp_alps_switch_panda_off_right.stl", mat_alps),
+        ("power_slider_panda_on_right", "comp_power_slider_panda_on_right.stl", mat_panda_slider),
+        ("power_slider_panda_off_right", "comp_power_slider_panda_off_right.stl", mat_panda_slider),
+        ("usbc_cable_panda_right", "comp_usbc_cable_panda_right.stl", mat_cable),
     ]
     for key, fname, mat in parts_to_load:
         obj = import_stl_part(COMP_DIR / fname, f"raw_{key}", col_raw)
@@ -513,16 +520,32 @@ def main() -> None:
     oled_subflush_mm = round(top_z_max - cov_z_max, 3)
     mag_skin_mm = round(mag_z_min - bot_z_min, 3)
     btn_recess_mm = round(btn_z_min - bot_z_min, 3)
+    # Ray-cast exact solid OLED side partition wall thickness across Y = 70..106 mm at Z=6.0 & Z=9.0
+    bvh_top_wall, _ = build_world_bvh(raw["top_right"])
+    def _min_oled_wall_mm(z_mm: float) -> float:
+        thicks = []
+        for y_mm in range(70, 107):
+            h_in, _, _, _ = bvh_top_wall.ray_cast(Vector((20.0, float(y_mm), z_mm)), Vector((1.0, 0.0, 0.0)))
+            h_out, _, _, _ = bvh_top_wall.ray_cast(Vector((33.0, float(y_mm), z_mm)), Vector((-1.0, 0.0, 0.0)))
+            if h_in is None or h_out is None:
+                return 0.0
+            thicks.append(float(h_out.x - h_in.x))
+        return round(min(thicks), 3) if thicks else 0.0
+
+    oled_wall_z6_mm = _min_oled_wall_mm(6.0)
+    oled_wall_z9_mm = _min_oled_wall_mm(9.0)
+    oled_wall_ok = (oled_wall_z6_mm >= 1.195) and (oled_wall_z9_mm >= 2.05)
     print(
         f"  [GEOM] Top shell Z=[{top_z_min:.2f}, {top_z_max:.2f}] mm | "
         f"Internal 40x16 Acrylic Z=[{cov_z_min:.2f}, {cov_z_max:.2f}] mm (sub-flush roof={oled_subflush_mm:.3f} mm) | "
+        f"OLED Side Wall Z6={oled_wall_z6_mm:.3f} mm / Z9={oled_wall_z9_mm:.3f} mm | "
         f"Bottom Z=[{bot_z_min:.2f}, {bot_z_max:.2f}] mm | "
         f"Hidden Magnets Z=[{mag_z_min:.2f}, {mag_z_max:.2f}] mm (skin={mag_skin_mm:.3f} mm) | "
         f"Reset Plunger Z=[{btn_z_min:.2f}, {btn_z_max:.2f}] mm (recess={btn_recess_mm:.3f} mm)"
     )
 
-    # 2. Run All 43 Automated BVH Interference & Clearance Checks!
-    print("\n=== 2. Running Automated 3D BVH Geometric Interference Checks (40 Checks) ===")
+    # 2. Run All 41 Automated BVH Interference & Clearance Checks!
+    print("\n=== 2. Running Automated 3D BVH Geometric Interference Checks (41 Checks) ===")
     checks: list[dict] = []
 
     # 2a. Internal PCB, Enlarged 2.35mm Hotswap, 406080 Battery, Electronics vs Shells (13 checks)
@@ -532,7 +555,16 @@ def main() -> None:
     checks.append(check_pair("Top Shell vs Kailh Hotswap+Solder (2.35mm)", raw["top_right"], raw["hotswap_right"], 0.15))
     checks.append(check_pair("Bottom Plate vs 406080 Battery (81x60x3.9mm)", raw["bot_right"], raw["battery_right"], 0.30))
     checks.append(check_pair("Kailh Hotswap+Solder vs 406080 Battery (81x60x3.9mm)", raw["hotswap_right"], raw["battery_right"], 1.10, note="(LiPo puncture protection)"))
-    checks.append(check_pair("Top Shell vs 12P Header + nice!nano + USB-C", raw["top_right"], raw["controller_right"], 0.20))
+    checks.append(
+        check_pair(
+            "Top Shell vs 12P Header + nice!nano + USB-C",
+            raw["top_right"],
+            raw["controller_right"],
+            0.20,
+            extra_pass=oled_wall_ok,
+            note=f"(OLED wall Z6={oled_wall_z6_mm:.2f}mm >=1.20, Z9={oled_wall_z9_mm:.2f}mm >=2.05)",
+        )
+    )
     checks.append(check_pair("Top Shell vs 4P Header + SSD1306 OLED", raw["top_right"], raw["oled_right"], 0.20))
     checks.append(check_pair("Internal 40x16 Acrylic Plate vs SSD1306 OLED", raw["oled_cover_right"], raw["oled_right"], 0.30, note="(internal drop-in)"))
     checks.append(check_pair("Top Shell vs TRRS (Y=59.35) & Underside RSW1 Reset", raw["top_right"], raw["ports_right"], 0.15))
@@ -541,9 +573,9 @@ def main() -> None:
     checks.append(check_pair("Top Shell vs 29x MX Switch Housings", raw["top_right"], raw["switches_right"], 0.02))
 
     # 2b. Finished Keycaps (Cherry & OEM, Resting & 4.0mm Full Bottom-Out) (6 checks)
-    checks.append(check_pair("Top Shell vs Cherry Keycaps (Rest)", raw["top_right"], raw["cap_cherry_rest_r"], 1.00))
+    checks.append(check_pair("Top Shell vs Cherry Keycaps (Rest)", raw["top_right"], raw["cap_cherry_rest_r"], 0.45, note="(>=0.50mm to 18.2mm Col-1 keycaps)"))
     checks.append(check_pair("Top Shell vs Cherry Keycaps (4.0mm Pressed)", raw["top_right"], raw["cap_cherry_press_r"], 0.15, note="(4mm travel)"))
-    checks.append(check_pair("Top Shell vs OEM Keycaps (Rest)", raw["top_right"], raw["cap_oem_rest_r"], 1.00))
+    checks.append(check_pair("Top Shell vs OEM Keycaps (Rest)", raw["top_right"], raw["cap_oem_rest_r"], 0.45, note="(>=0.50mm to 18.2mm Col-1 keycaps)"))
     checks.append(check_pair("Top Shell vs OEM Keycaps (4.0mm Pressed)", raw["top_right"], raw["cap_oem_press_r"], 0.40, note="(4mm travel)"))
     checks.append(check_pair("EC11 Φ19mm Knob vs Cherry Keycaps (Pressed)", raw["encoder_right"], raw["cap_cherry_press_r"], 0.80))
     checks.append(check_pair("EC11 Φ19mm Knob vs OEM Keycaps (Pressed)", raw["encoder_right"], raw["cap_oem_press_r"], 0.80))
@@ -797,8 +829,21 @@ def main() -> None:
     )
     checks.append(res_36)
 
-    # NEW v4.6 Zero-Reprint Add-On Checks (37–39):
-    # (37) ALPS Guided Power Slider (ON & OFF) vs Top/Bottom Shells & PCB
+    # NEW v4.6+ Zero-Reprint Anti-Fall-Out Extended Power Slider Checks (37–38):
+    def _slider_tail_metrics(obj: bpy.types.Object) -> tuple[float, float, float, float]:
+        """Return (hook_depth_mm, antilift_gap_mm, mx125_under_z_mm, tail_len_mm) in native mm."""
+        verts_mm = [(obj.matrix_world @ v.co) / SCALE for v in obj.data.vertices]
+        z_min = min(p.z for p in verts_mm)
+        y_min = min(p.y for p in verts_mm)
+        hook_depth = round(-6.00 - z_min, 2)
+        antilift_zs = [p.z for p in verts_mm if 101.70 <= p.y <= 105.10]
+        antilift_gap = round(-1.60 - max(antilift_zs), 2) if antilift_zs else 99.0
+        ski_zs = [p.z for p in verts_mm if p.y <= 101.20]
+        mx125_under_z = round(-5.20 - max(ski_zs), 2) if ski_zs else 99.0
+        tail_len = round(109.25 - y_min, 2)
+        return hook_depth, antilift_gap, mx125_under_z, tail_len
+
+    # (37) Back-Mount Extended Power Slider (ON & OFF) vs Top/Bottom Shells & PCB + Anti-Lift Lock
     bvh_sl_on, pts_sl_on = build_world_bvh(raw["power_slider_on_right"])
     bvh_sl_off, pts_sl_off = build_world_bvh(raw["power_slider_off_right"])
     ov_37 = 0
@@ -810,45 +855,63 @@ def main() -> None:
         ov_37 += o1 + o2 + o3
         d_37_top, d_37_bot, d_37_pcb = min(d_37_top, d1), min(d_37_bot, d2), min(d_37_pcb, d3)
     d_37 = min(d_37_top, d_37_bot, d_37_pcb)
-    sl_z_min, _ = mesh_z_bounds_mm(raw["power_slider_on_right"])
-    hook_depth_mm = round(-6.00 - sl_z_min, 2)
-    pass_37 = (ov_37 == 0) and (d_37 >= 0.12)
+    hook_depth_mm, antilift_gap_mm, mx125_under_z_mm, tail_len_mm = _slider_tail_metrics(raw["power_slider_on_right"])
+    pass_37 = (
+        (ov_37 == 0)
+        and (d_37_top >= 0.12)
+        and (d_37_bot >= 0.14)
+        and (d_37_pcb >= 0.14)
+        and (hook_depth_mm >= 2.35)
+        and (0.18 <= antilift_gap_mm <= 0.35)
+        and (tail_len_mm >= 12.50)
+    )
     res_37 = {
-        "check": "ALPS Power Slider (ON & OFF) vs Top/Bottom Shells & PCB",
+        "check": "ALPS Back-Mount Extended Slider (ON & OFF) vs Shells/PCB",
         "status": "PASS" if pass_37 else "FAIL",
         "overlap_tri_pairs": int(ov_37),
         "min_clearance_mm": round(float(d_37), 3),
-        "required_min_mm": 0.12,
-        "note": f"(top={d_37_top:.2f}mm, bot_glide={d_37_bot:.2f}mm, pcb={d_37_pcb:.2f}mm, hook={hook_depth_mm:.1f}mm)",
+        "required_min_mm": 0.14,
+        "note": (
+            f"(top={d_37_top:.2f}mm, bot_glide={d_37_bot:.2f}mm, pcb={d_37_pcb:.2f}mm, "
+            f"hook={hook_depth_mm:.2f}mm vs lift={antilift_gap_mm:.2f}mm, tail={tail_len_mm:.2f}mm)"
+        ),
     }
     print(
         f"  [{res_37['status']}] {res_37['check']:58s} | overlaps={ov_37:5d} | "
-        f"min_gap={d_37:6.3f} mm (req >= 0.12) {res_37['note']}"
+        f"min_gap={d_37:6.3f} mm (req >= 0.14) {res_37['note']}"
     )
     checks.append(res_37)
 
-    # (38) ALPS Guided Power Slider (ON & OFF) vs USB-C Cable Boot, ALPS SSSS811101 & MX1.25
+    # (38) Back-Mount Extended Power Slider (ON & OFF) vs USB-C Cable Boot, ALPS SSSS811101 & MX1.25
     bvh_usbc, pts_usbc = build_world_bvh(raw["usbc_cable_right"])
     bvh_alps_on, pts_alps_on = build_world_bvh(raw["alps_on_right"])
     bvh_alps_off, pts_alps_off = build_world_bvh(raw["alps_off_right"])
-    bvh_under, pts_under = build_world_bvh(raw["underside_parts_right"])
+    bvh_mx125_only, pts_mx125_only = build_world_bvh(raw["underside_parts_right"], y_range_mm=(90.0, 103.5))
     o_u1, d_u1 = _measure_bvh_pair(bvh_sl_on, pts_sl_on, bvh_usbc, pts_usbc)
     o_u2, d_u2 = _measure_bvh_pair(bvh_sl_off, pts_sl_off, bvh_usbc, pts_usbc)
     o_a1, d_a1 = _measure_bvh_pair(bvh_sl_on, pts_sl_on, bvh_alps_on, pts_alps_on)
     o_a2, d_a2 = _measure_bvh_pair(bvh_sl_off, pts_sl_off, bvh_alps_off, pts_alps_off)
-    o_mx, d_mx = _measure_bvh_pair(bvh_sl_on, pts_sl_on, bvh_under, pts_under)
-    ov_38 = o_u1 + o_u2 + o_a1 + o_a2 + o_mx
+    o_mx1, d_mx1 = _measure_bvh_pair(bvh_sl_on, pts_sl_on, bvh_mx125_only, pts_mx125_only)
+    o_mx2, d_mx2 = _measure_bvh_pair(bvh_sl_off, pts_sl_off, bvh_mx125_only, pts_mx125_only)
+    ov_38 = o_u1 + o_u2 + o_a1 + o_a2 + o_mx1 + o_mx2
     d_usbc_min = min(d_u1, d_u2)
     d_alps_min = min(d_a1, d_a2)
-    d_38 = min(d_usbc_min, d_alps_min, d_mx)
-    pass_38 = (ov_38 == 0) and (d_usbc_min >= 0.50) and (d_alps_min >= 0.10) and (d_mx >= 0.10)
+    d_mx_min = min(d_mx1, d_mx2)
+    d_38 = min(d_usbc_min, d_alps_min, d_mx_min)
+    pass_38 = (
+        (ov_38 == 0)
+        and (d_usbc_min >= 0.50)
+        and (d_alps_min >= 0.10)
+        and (d_mx_min >= 0.65)
+        and (mx125_under_z_mm >= 1.00)
+    )
     res_38 = {
-        "check": "ALPS Power Slider (ON & OFF) vs USB-C / ALPS / MX1.25",
+        "check": "ALPS Back-Mount Extended Slider (ON & OFF) vs USB-C/MX1.25",
         "status": "PASS" if pass_38 else "FAIL",
         "overlap_tri_pairs": int(ov_38),
         "min_clearance_mm": round(float(d_38), 3),
         "required_min_mm": 0.10,
-        "note": f"(usbc_boot={d_usbc_min:.2f}mm, alps_fork={d_alps_min:.3f}mm, mx125_under={d_mx:.2f}mm)",
+        "note": f"(usbc_boot={d_usbc_min:.2f}mm, alps_fork={d_alps_min:.3f}mm, mx125_front={d_mx_min:.2f}mm, mx125_under_z={mx125_under_z_mm:.2f}mm)",
     }
     print(
         f"  [{res_38['status']}] {res_38['check']:58s} | overlaps={ov_38:5d} | "
@@ -961,6 +1024,65 @@ def main() -> None:
     )
     checks.append(res_40)
 
+    # (41) Top-Mount Extended Power Slider (PandaKB / Top-ALPS, ON & OFF) vs Shells, PCB, Top ALPS, MX1.25 & Face-Up USB-C
+    bvh_psl_on, pts_psl_on = build_world_bvh(raw["power_slider_panda_on_right"])
+    bvh_psl_off, pts_psl_off = build_world_bvh(raw["power_slider_panda_off_right"])
+    bvh_palps_on, pts_palps_on = build_world_bvh(raw["alps_panda_on_right"])
+    bvh_palps_off, pts_palps_off = build_world_bvh(raw["alps_panda_off_right"])
+    bvh_pusbc, pts_pusbc = build_world_bvh(raw["usbc_cable_panda_right"])
+    p_hook_mm, p_lift_mm, p_mx_under_z_mm, p_tail_mm = _slider_tail_metrics(raw["power_slider_panda_on_right"])
+
+    ov_41 = 0
+    d41_top = d41_bot = d41_pcb = d41_alps = d41_usbc = d41_mx = 1e9
+    for (bvh_s, pts_s), (bvh_a, pts_a) in (
+        ((bvh_psl_on, pts_psl_on), (bvh_palps_on, pts_palps_on)),
+        ((bvh_psl_off, pts_psl_off), (bvh_palps_off, pts_palps_off)),
+    ):
+        o1, d1 = _measure_bvh_pair(bvh_s, pts_s, bvh_top_all, pts_top_all)
+        o2, d2 = _measure_bvh_pair(bvh_s, pts_s, bvh_bot_r, pts_bot_r)
+        o3, d3 = _measure_bvh_pair(bvh_s, pts_s, bvh_pcb_r, pts_pcb_r)
+        o4, d4 = _measure_bvh_pair(bvh_s, pts_s, bvh_a, pts_a)
+        o5, d5 = _measure_bvh_pair(bvh_s, pts_s, bvh_pusbc, pts_pusbc)
+        o6, d6 = _measure_bvh_pair(bvh_s, pts_s, bvh_mx125_only, pts_mx125_only)
+        ov_41 += o1 + o2 + o3 + o4 + o5 + o6
+        d41_top = min(d41_top, d1)
+        d41_bot = min(d41_bot, d2)
+        d41_pcb = min(d41_pcb, d3)
+        d41_alps = min(d41_alps, d4)
+        d41_usbc = min(d41_usbc, d5)
+        d41_mx = min(d41_mx, d6)
+    d_41 = min(d41_top, d41_bot, d41_pcb, d41_alps, d41_usbc, d41_mx)
+    pass_41 = (
+        (ov_41 == 0)
+        and (d41_top >= 0.12)
+        and (d41_bot >= 0.14)
+        and (d41_pcb >= 0.12)
+        and (d41_alps >= 0.10)
+        and (d41_usbc >= 0.35)
+        and (d41_mx >= 0.65)
+        and (p_hook_mm >= 2.35)
+        and (0.18 <= p_lift_mm <= 0.35)
+        and (p_mx_under_z_mm >= 1.00)
+        and (p_tail_mm >= 12.50)
+    )
+    res_41 = {
+        "check": "Top-Mount Extended Power Slider (ON & OFF) vs Shells/USB-C",
+        "status": "PASS" if pass_41 else "FAIL",
+        "overlap_tri_pairs": int(ov_41),
+        "min_clearance_mm": round(float(d_41), 3),
+        "required_min_mm": 0.10,
+        "note": (
+            f"(top={d41_top:.2f}mm, bot={d41_bot:.2f}mm, pcb={d41_pcb:.2f}mm, "
+            f"alps={d41_alps:.3f}mm, usbc={d41_usbc:.2f}mm, mx125={d41_mx:.2f}/z{p_mx_under_z_mm:.2f}mm, "
+            f"hook={p_hook_mm:.2f}/lift={p_lift_mm:.2f}mm)"
+        ),
+    }
+    print(
+        f"  [{res_41['status']}] {res_41['check']:58s} | overlaps={ov_41:5d} | "
+        f"min_gap={d_41:6.3f} mm (req >= 0.10) {res_41['note']}"
+    )
+    checks.append(res_41)
+
     n_pass = sum(1 for c in checks if c["status"] == "PASS")
     n_fail = len(checks) - n_pass
     print(f"\n>>> Interference Verification Summary: {n_pass}/{len(checks)} PASSED, {n_fail} FAILED")
@@ -972,6 +1094,8 @@ def main() -> None:
         "top_z_max_mm": round(top_z_max, 3),
         "oled_cover_z_max_mm": round(cov_z_max, 3),
         "oled_subflush_roof_mm": oled_subflush_mm,
+        "oled_side_wall_z6_mm": oled_wall_z6_mm,
+        "oled_side_wall_z9_mm": oled_wall_z9_mm,
         "magnet_closed_skin_mm": mag_skin_mm,
         "bottom_outer_z_mm": round(bot_z_min, 3),
         "checks": checks,
@@ -985,7 +1109,7 @@ def main() -> None:
         f"- **整机 Z 向总高**：顶面 `{top_z_max:.2f} mm` ～ 底面 `{bot_z_min:.2f} mm`（总厚 `{top_z_max - bot_z_min:.2f} mm`，兼容 `406080` 大电池与 `2.35 mm` 热插拔焊脚）",
         f"- **TH7 无缝顶面与内置盲孔**：顶面 `TH7 (20.90, 27.75)` 射线实测 Z = `{th7_top_z:.2f} mm`（100% 封闭平整），背面 `Φ3.25 mm` 导胶防转盲孔零干涉",
         f"- **内缩防脱复位按键**：按键顶面内缩于底壳外表面以内 `{btn_recess_mm:.2f} mm`（静置距 `RSW1` 保留 `{d_rsw:.2f} mm` 防预压间隙，按压 `+0.60 mm` 顺畅无刮擦）",
-        f"- **内置 40×16 亚克力护屏**：顶面一体平齐 Z = `{top_z_max:.2f} mm`，内置亚克力顶面 Z = `{cov_z_max:.2f} mm`（顶盖包覆 `{oled_subflush_mm:.2f} mm`，对外 0 凸出）",
+        f"- **内置 40×16 亚克力护屏与 OLED 侧向实心隔墙**：顶面一体平齐 Z = `{top_z_max:.2f} mm`，内置亚克力顶面 Z = `{cov_z_max:.2f} mm`（顶盖包覆 `{oled_subflush_mm:.2f} mm`，对外 0 凸出）；OLED 与首列键帽井实心隔墙实测下部 Z=6.0 为 `{oled_wall_z6_mm:.2f} mm`（3 层墙）、上部 Z=9.0 为 `{oled_wall_z9_mm:.2f} mm`（5 层墙），零破壁透光",
         f"- **底壳内置隐藏磁铁**：底面外皮 Z = `{bot_z_min:.2f} mm`，磁铁底面 Z = `{mag_z_min:.2f} mm`（封闭光洁底面厚度 `{mag_skin_mm:.2f} mm`，外部 0 外露）",
         "",
         "| 校验项目 | 结果 | 穿透三角面对数 | 实测最小净空 (mm) | 要求净空 (mm) | 备注 |",
@@ -1002,8 +1126,8 @@ def main() -> None:
         print(f"\n[--verify-only] Skipping renders; {len(checks)}-check BVH reports updated!")
         return
 
-    # 3. Build All 15 Studio & Teardown Presentation Stages
-    print("\n=== 3. Building 15 Presentation Stages & Rendering Studio Views ===")
+    # 3. Build All 16 Studio & Teardown Presentation Stages
+    print("\n=== 3. Building 16 Presentation Stages & Rendering Studio Views ===")
     cx_half = pcb_w / 2.0 * SCALE
     cy_half = pcb_h / 2.0 * SCALE
     center_on_floor = Matrix.Translation((-cx_half, -cy_half, -z_bot * SCALE))
@@ -1354,13 +1478,48 @@ def main() -> None:
         add_bisect_cutaway(o, Vector((0.024, 0.0, 0.0)), Vector((-1.0, 0.0, 0.0)), clear_inner=False)
         add_bisect_cutaway(o, Vector((0.052, 0.0, 0.0)), Vector((1.0, 0.0, 0.0)), clear_inner=False)
 
+    # --- STAGE 16 (NEW): Top-Mount Extended Anti-Fall-Out Power Slider (PandaKB / Top-ALPS) Front + Full Y-Z Cutaway ---
+    # Left panel: Front-3/4 view looking into USB-C arch w/ face-up USB-C cable plugged in + flush V-groove top-mount violet slider
+    panda_front_mat = (
+        Matrix.Translation((-0.030, 0.0, 0.0))
+        @ Matrix.Rotation(math.radians(188.0), 4, "Z")
+        @ Matrix.Translation((-usbc_r_x, -usbc_y, -z_bot * SCALE))
+    )
+    panda_sl_keys = [
+        "top_right", "bot_right", "oled_cover_right", "controller_right", "oled_right",
+        "pcb_right", "underside_parts_right", "power_slider_panda_on_right", "alps_panda_on_right",
+        "encoder_right", "switches_right", "cap_cherry_rest_r", "usbc_cable_panda_right",
+    ]
+    for k in panda_sl_keys:
+        o = duplicate_obj(raw[k], f"panda_front_{k}", col_panda)
+        o.matrix_world = panda_front_mat
+        add_bisect_cutaway(o, Vector((0.002, 0.0, 0.0)), Vector((1.0, 0.0, 0.0)), clear_inner=False)
+
+    # Right panel: Longitudinal Y-Z cutaway through PandaKB ON-state ALPS knob centerline (X = 17.60 mm), rotated +90 deg Z
+    # showing the 45-deg climbing top U-fork + 2.45mm deep hook + Z=-1.85 anti-lift PCB lock + 12.75mm anchor ski 1.10mm clear under MX1.25!
+    panda_cut_mat = (
+        Matrix.Translation((0.044, 0.0, 0.002))
+        @ Matrix.Rotation(math.radians(90.0), 4, "Z")
+        @ Matrix.Translation((-0.01760, -0.1095, -z_bot * SCALE))
+    )
+    for k in panda_sl_keys:
+        o = duplicate_obj(raw[k], f"panda_cut_{k}", col_panda)
+        o.matrix_world = panda_cut_mat
+        add_bisect_cutaway(o, Vector((0.044, 0.0, 0.0)), Vector((0.0, -1.0, 0.0)), clear_inner=False)
+        if k == "underside_parts_right":
+            # Keep only white MX1.25 battery socket (Y <= 103.5 -> world_x >= 0.050), omitting self-designed underside ALPS!
+            add_bisect_cutaway(o, Vector((0.050, 0.0, 0.0)), Vector((-1.0, 0.0, 0.0)), clear_inner=False)
+        else:
+            add_bisect_cutaway(o, Vector((0.006, 0.0, 0.0)), Vector((-1.0, 0.0, 0.0)), clear_inner=False)
+        add_bisect_cutaway(o, Vector((0.088, 0.0, 0.0)), Vector((1.0, 0.0, 0.0)), clear_inner=False)
+
     # Save full editable .blend project before rendering
     BLEND_PATH.parent.mkdir(parents=True, exist_ok=True)
     set_collection_visibility({"01_Hero_Assembled", "99_Studio"})
     bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_PATH))
     print(f"Saved Blender project: {BLEND_PATH}")
 
-    # Render all 15 inspection images
+    # Render all 16 inspection images
     renders = [
         ("01_hero_assembled.png", {"01_Hero_Assembled", "99_Studio"}, (0.0, -0.42, 0.36), (0.0, 0.0, 0.014), 48.0, -0.0025),
         ("02_closeup_curve_oled_thumb.png", {"02_Closeup_Curve_OLED_Thumb", "99_Studio"}, (0.0, -0.36, 0.145), (0.0, 0.002, 0.015), 50.0, -0.0025),
@@ -1377,6 +1536,7 @@ def main() -> None:
         ("13_power_slider_alps_closeup.png", {"13_Power_Slider_ALPS_Closeup", "99_Studio"}, (0.010, -0.165, 0.034), (0.010, -0.002, 0.012), 56.0, -0.001),
         ("14_trrs_dust_plug_closeup.png", {"14_TRRS_Dust_Plug_Closeup", "99_Studio"}, (0.008, -0.145, 0.032), (0.008, 0.002, 0.015), 56.0, -0.001),
         ("15_ec11_knob_designer_closeup.png", {"15_EC11_Knob_Designer_Closeup", "99_Studio"}, (0.005, -0.132, 0.066), (0.005, 0.000, 0.023), 54.0, -0.001),
+        ("16_panda_buttons_cutaway.png", {"16_Panda_Power_Slider_Closeup", "99_Studio"}, (0.010, -0.165, 0.034), (0.010, -0.002, 0.012), 56.0, -0.001),
     ]
     only_prefixes = None
     for arg in sys.argv:

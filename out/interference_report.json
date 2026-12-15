@@ -1,9 +1,11 @@
 {
-  "passed": 40,
+  "passed": 41,
   "failed": 0,
   "top_z_max_mm": 13.4,
   "oled_cover_z_max_mm": 12.4,
   "oled_subflush_roof_mm": 1.0,
+  "oled_side_wall_z6_mm": 1.2,
+  "oled_side_wall_z9_mm": 2.09,
   "magnet_closed_skin_mm": 0.75,
   "bottom_outer_z_mm": -12.8,
   "checks": [
@@ -59,9 +61,9 @@
       "check": "Top Shell vs 12P Header + nice!nano + USB-C",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.501,
+      "min_clearance_mm": 0.251,
       "required_min_mm": 0.2,
-      "note": ""
+      "note": "(OLED wall Z6=1.20mm >=1.20, Z9=2.09mm >=2.05)"
     },
     {
       "check": "Top Shell vs 4P Header + SSD1306 OLED",
@@ -99,7 +101,7 @@
       "check": "Top Shell vs EC11 Encoder + \u03a619mm Knob",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.636,
+      "min_clearance_mm": 0.643,
       "required_min_mm": 0.5,
       "note": ""
     },
@@ -115,9 +117,9 @@
       "check": "Top Shell vs Cherry Keycaps (Rest)",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 1.35,
-      "required_min_mm": 1.0,
-      "note": ""
+      "min_clearance_mm": 0.5,
+      "required_min_mm": 0.45,
+      "note": "(>=0.50mm to 18.2mm Col-1 keycaps)"
     },
     {
       "check": "Top Shell vs Cherry Keycaps (4.0mm Pressed)",
@@ -131,9 +133,9 @@
       "check": "Top Shell vs OEM Keycaps (Rest)",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 1.35,
-      "required_min_mm": 1.0,
-      "note": ""
+      "min_clearance_mm": 0.5,
+      "required_min_mm": 0.45,
+      "note": "(>=0.50mm to 18.2mm Col-1 keycaps)"
     },
     {
       "check": "Top Shell vs OEM Keycaps (4.0mm Pressed)",
@@ -296,20 +298,20 @@
       "note": "(rsw1_rest=0.300mm, press_pcb=2.20mm, docked=1.34mm)"
     },
     {
-      "check": "ALPS Power Slider (ON & OFF) vs Top/Bottom Shells & PCB",
+      "check": "ALPS Back-Mount Extended Slider (ON & OFF) vs Shells/PCB",
       "status": "PASS",
       "overlap_tri_pairs": 0,
       "min_clearance_mm": 0.15,
-      "required_min_mm": 0.12,
-      "note": "(top=0.35mm, bot_glide=0.15mm, pcb=0.20mm, hook=2.1mm)"
+      "required_min_mm": 0.14,
+      "note": "(top=0.35mm, bot_glide=0.15mm, pcb=0.20mm, hook=2.45mm vs lift=0.25mm, tail=12.75mm)"
     },
     {
-      "check": "ALPS Power Slider (ON & OFF) vs USB-C / ALPS / MX1.25",
+      "check": "ALPS Back-Mount Extended Slider (ON & OFF) vs USB-C/MX1.25",
       "status": "PASS",
       "overlap_tri_pairs": 0,
       "min_clearance_mm": 0.125,
       "required_min_mm": 0.1,
-      "note": "(usbc_boot=0.60mm, alps_fork=0.125mm, mx125_under=0.12mm)"
+      "note": "(usbc_boot=0.60mm, alps_fork=0.125mm, mx125_front=0.70mm, mx125_under_z=1.10mm)"
     },
     {
       "check": "TPU Dual-Seal TRRS Dust Plug vs Shells & MJ-4PP-9",
@@ -326,6 +328,14 @@
       "min_clearance_mm": 0.5,
       "required_min_mm": 0.45,
       "note": "(well=0.80mm, body_click=0.50mm, collar=0.07mm, cap=2.51mm, flex_pad=+0.14mm, crush=+0.08mm)"
+    },
+    {
+      "check": "Top-Mount Extended Power Slider (ON & OFF) vs Shells/USB-C",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.1,
+      "required_min_mm": 0.1,
+      "note": "(top=0.35mm, bot=0.15mm, pcb=0.15mm, alps=0.100mm, usbc=0.40mm, mx125=0.70/z1.10mm, hook=2.45/lift=0.25mm)"
     }
   ]
 }

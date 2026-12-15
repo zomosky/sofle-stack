@@ -85,8 +85,19 @@ def build_keycap_well_face(geom: dict[str, Any], cfg: CaseConfig) -> Face:
             with Locations_single(cx, cy, rot):
                 Rectangle(length + 2.0 * c, width + 2.0 * c)
     well = _as_face(sk.face())
+    # Scheme 1: clip Column-1 inner keycap-well wall cleanly to X >= oled_side_kc_well_xmin (28.80 mm)
+    # along Y >= 30.00 (beside SW19/SW13/SW7/SW1 & OLED) so the OLED/controller partition wall is a
+    # solid, unbroken 1.20 mm (lower) / 2.09 mm (upper) printable wall while keeping >=0.50 mm to keycaps!
+    with BuildSketch() as sk_clip:
+        x_hi = cfg.oled_side_kc_well_xmin
+        x_lo = x_hi - 4.00
+        y_lo = 30.00
+        y_hi = 115.00
+        with Locations_single((x_lo + x_hi) / 2.0, (y_lo + y_hi) / 2.0, 0.0):
+            Rectangle(x_hi - x_lo, y_hi - y_lo)
+    well_clipped = _as_face(well.cut(_as_face(sk_clip.face())))
     well_smooth = _as_face(
-        offset(offset(well, amount=2.5, kind=Kind.ARC), amount=-2.5, kind=Kind.ARC)
+        offset(offset(well_clipped, amount=2.5, kind=Kind.ARC), amount=-2.5, kind=Kind.ARC)
     )
     return well_smooth
 

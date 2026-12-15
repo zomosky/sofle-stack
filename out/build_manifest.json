@@ -14,8 +14,8 @@
     {
       "name": "sofle_top_right",
       "watertight": true,
-      "volume_cm3": 107.83,
-      "faces": 32118,
+      "volume_cm3": 108.58,
+      "faces": 32230,
       "size_mm": [
         165.68,
         136.39,
@@ -25,8 +25,8 @@
     {
       "name": "sofle_top_left",
       "watertight": true,
-      "volume_cm3": 107.83,
-      "faces": 32148,
+      "volume_cm3": 108.59,
+      "faces": 32260,
       "size_mm": [
         165.68,
         136.39,
@@ -91,12 +91,23 @@
     {
       "name": "sofle_power_slider",
       "watertight": true,
-      "volume_cm3": 0.44,
-      "faces": 176,
+      "volume_cm3": 0.85,
+      "faces": 208,
       "size_mm": [
         13.0,
-        7.75,
-        13.7
+        8.1,
+        23.3
+      ]
+    },
+    {
+      "name": "sofle_power_slider_panda",
+      "watertight": true,
+      "volume_cm3": 0.91,
+      "faces": 218,
+      "size_mm": [
+        13.0,
+        9.9,
+        23.3
       ]
     },
     {
@@ -124,8 +135,8 @@
     {
       "name": "fit_check_controller_corner",
       "watertight": true,
-      "volume_cm3": 26.09,
-      "faces": 8696,
+      "volume_cm3": 26.85,
+      "faces": 8808,
       "size_mm": [
         56.41,
         93.49,

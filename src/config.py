@@ -105,6 +105,10 @@ class CaseConfig:
     oled_cover_thick: float = 1.70          # internal pocket depth (Z = 10.70 .. 12.40 mm)
     oled_center_offset_y: float = 17.35     # J3(72.15) + 17.35 -> oled_cy = 89.50 (clears USB-C!)
     oled_center_offset_x: float = 0.00      # aligned dead-center with J3 (18.41 mm)
+    # Closed solid OLED side partition wall (Scheme 1: 1.20 mm lower = 3 perims / 2.09 mm upper = 5 perims!)
+    oled_side_kc_well_xmin: float = 28.80   # Column-1 inner keycap-well edge (+0.50 mm to 18.2 mm keycaps)
+    ctrl_cav_x1_lower: float = 27.60        # nice!nano zone Z<=7.70 (+0.25 mm past 27.35 -> 1.20 mm solid wall!)
+    ctrl_cav_x1_upper: float = 26.71        # OLED zone Z=7.70..10.70 (flush w/ 40.6x16.6 pocket -> 2.09 mm wall!)
 
     # -------------------------------------------------------------------------
     # 5. EC11 rotary encoder cutout
@@ -198,17 +202,23 @@ class CaseConfig:
     power_slider_sled_w: float = 13.00      # ~0.37 mm smooth lateral stop clearance vs top arch R3.0 fillet at ON/OFF!
     power_slider_z_bot: float = -5.85       # 0.15 mm smooth glide on -6.00 arch floor (1.10mm side chamfers)
     power_slider_z_sled_top: float = -3.40  # 0.40 mm clearance below ALPS body (-3.00)
-    power_slider_hook_z_bot: float = -8.10  # 2.10 mm deep rear captive hook behind Y=109.50 step (-8.60->-6.00)
+    power_slider_hook_z_bot: float = -8.45  # 2.45 mm deep rear captive hook behind Y=109.50 step (0.15mm on -8.60 floor!)
     power_slider_hook_w: float = 12.00      # rear hook X width (Y = 107.00..109.25, prevents +Y pull-out!)
     power_slider_hook_y_range: tuple[float, float] = (107.00, 109.25)
+    power_slider_antilift_w: float = 9.60   # anti-lift PCB lock block width (clears 12P solder pins by >=1.40 mm!)
+    power_slider_antilift_y_front: float = 106.50  # 45-deg ramp start (clears back-mount ALPS body >=0.32 mm)
+    power_slider_antilift_y_back: float = 101.80   # 0.70 mm ahead of MX1.25 2P (101.10)
+    power_slider_antilift_z_top: float = -1.85     # 0.25 mm below rigid PCB (-1.60) -> 10x anti-cam-out safety!
+    power_slider_ski_z_top: float = -6.30          # 1.10 mm clear below MX1.25 2P plug (-5.20), 2.15 mm thick ski
+    power_slider_ski_y_back: float = 96.50         # 12.75 mm extended rear anchor tail (prevents front tipping!)
     power_slider_fork_slot_w: float = 1.35  # +0.125 mm/side snug U-fork on 1.10 ALPS knob (Z=-3.40..-1.80)
     power_slider_fork_z_top: float = -1.80  # 0.20 mm clearance below PCB bottom (-1.60)
     power_slider_bumper_x_offset: float = 4.75  # dual front-of-PCB bumpers flanking switch body (X_local = ±4.75)
     power_slider_bumper_y_back: float = 109.75  # 0.325 mm in front of rigid PCB edge (109.425)
     power_slider_bumper_z_top: float = -0.35    # 0.60 mm clearance below thick USB-C boot (+0.25)
-    power_slider_tab_w: float = 5.40        # sleek recessed thumb tab width with 3 tactile vertical grip ribs
+    power_slider_tab_w: float = 5.40        # sleek recessed thumb tab width with 3 recessed V-grooves
     power_slider_tab_z_top: float = -2.00   # 2.25 mm clearance below thick USB-C boot (+0.25)!
-    power_slider_front_y: float = 120.20    # flush with curved outer wall (~120.3 mm)
+    power_slider_front_y: float = 119.80    # snag-free flush front face inside curved outer wall (~120.3 mm)
 
     # Purpose-built TPU (95A/90A) Hollow Elastomeric Dual-Seal-Ring TRRS Dust Plug (zero-reprint add-on #2)
     # Universal — print 2x upright flat on Z=0 in TPU (5.40 mm tall, max 45 deg overhang, 0 supports!).

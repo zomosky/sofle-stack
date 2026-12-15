@@ -113,21 +113,38 @@ def build_top_shell_right(geom: dict[str, Any], cfg: CaseConfig) -> Part:
 
     z_acrylic_top = cfg.oled_acrylic_top_z        # 12.40 (underside of 1.00 mm top roof)
     z_pocket_bot = cfg.oled_pocket_bottom_z       # 10.70 (bottom rim of 1.70 mm internal acrylic pocket)
+    z_oled_bot = cfg.oled_bottom_z                # 7.70 (split between lower MCU & upper OLED cavity!)
 
+    # Scheme 1 stepped controller/OLED cavity (0 deg overhang when printed upside-down!):
+    #   - Lower nice!nano zone (Z = z_split-0.5 .. 7.70): X = 8.55 .. 27.60 -> 1.20 mm solid wall to 28.80!
+    #   - Upper OLED zone      (Z = 7.70 .. 10.70):       X = 8.55 .. 26.71 -> 2.09 mm solid wall to 28.80!
     ctrl_cav_x0 = 8.55
-    ctrl_cav_x1 = 27.85   # clears nice!nano (9.35..27.35) by >=0.50mm, stops before kc_well (27.95)
+    ctrl_cav_x1_lo = cfg.ctrl_cav_x1_lower        # 27.60 (+0.25 mm clear past nice!nano 27.35)
+    ctrl_cav_x1_hi = cfg.ctrl_cav_x1_upper        # 26.71 (flush with 40.6x16.6 OLED pocket right wall)
     ctrl_cav_y0 = 68.80
     ctrl_cav_y1 = 110.50  # merges cleanly with USB-C cable-boot arch at Y=108.50!
     with BuildPart() as bp_ctrl:
+        # Lower nice!nano cavity (Z = z_split - 0.5 .. 7.70)
         with Locations((
-            (ctrl_cav_x0 + ctrl_cav_x1) / 2.0,
+            (ctrl_cav_x0 + ctrl_cav_x1_lo) / 2.0,
             (ctrl_cav_y0 + ctrl_cav_y1) / 2.0,
-            (z_split - 0.5 + z_pocket_bot) / 2.0,
+            (z_split - 0.5 + z_oled_bot) / 2.0,
         )):
             Box(
-                ctrl_cav_x1 - ctrl_cav_x0,
+                ctrl_cav_x1_lo - ctrl_cav_x0,
                 ctrl_cav_y1 - ctrl_cav_y0,
-                z_pocket_bot - (z_split - 0.5),
+                z_oled_bot - (z_split - 0.5),
+            )
+        # Upper OLED cavity (Z = 7.65 .. 10.70, slight 0.05 mm overlap for clean boolean union)
+        with Locations((
+            (ctrl_cav_x0 + ctrl_cav_x1_hi) / 2.0,
+            (ctrl_cav_y0 + ctrl_cav_y1) / 2.0,
+            (z_oled_bot - 0.05 + z_pocket_bot) / 2.0,
+        )):
+            Box(
+                ctrl_cav_x1_hi - ctrl_cav_x0,
+                ctrl_cav_y1 - ctrl_cav_y0,
+                z_pocket_bot - (z_oled_bot - 0.05),
             )
     body = body.cut(bp_ctrl.part)
 

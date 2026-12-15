@@ -253,53 +253,44 @@ def build_underside_parts(
     return Compound(children=[mx125_part, alps_part])
 
 
-def _build_power_slider_local(cfg: CaseConfig) -> Part:
-    """Build universal symmetric zero-reprint guided power slider in local assembly coordinates
-    (centered at X = 0, Y = assembly Y, Z = assembly Z).
-
-    Designed 100% support-free when printed FRONT-FACE-DOWN (+Y = 120.20 on build plate Z_print = 0,
-    building rearward toward -Y with all flares/ramps strictly <= 45 deg and strong X-Z layer lines
-    across the U-fork tines!):
-      1. Front thumb tab (Y = 120.20 .. 117.20): 5.40 wide x 3.85 tall (Z = -5.85..-2.00, 2.25mm
-         below thick USB-C boot!) with 3 vertical tactile grip ribs on front face.
-      2. 45-deg self-supporting wing flare (Y = 117.20 .. 113.05): expands 5.40 -> 13.70 sled width
-         with 1.10 mm 45-deg bottom side chamfers clearing the arch's R1.0 bottom fillets.
-      3. Guided sled body (Y = 113.05 .. 109.25): 13.70 wide (0.40 mm lateral over-travel shield
-         gap at both ON/OFF stops inside 16.00 arch), Z = -5.85..-3.40 (0.15 mm glide on -6.00 floor,
-         0.40 mm clear below ALPS body -3.00).
-      4. Dual 45-deg ramped front-of-PCB bumpers (X = ±4.75, Y = 114.00 -> 110.35, Z = -3.40 -> -0.35):
-         stops -Y finger push on rigid FR-4 PCB (clears slanted PCB edge 110.11 by >=0.24 mm and
-         USB-C boot +0.25 by 0.60 mm!).
-      5. Open-top 45-deg ramped U-fork (slot = 1.35 mm -> +0.125 mm/side on 1.10 ALPS knob,
-         Y = 113.05 -> 109.70, Z = -3.40 -> -1.80 -> 0.20 mm below PCB) with 0.20 mm top lead-in bevels.
-      6. Rear 45-deg ramped captive hook (width = 12.00, Y = 109.25 -> 106.50, Z = -5.85 -> -8.10):
-         drops 2.10 mm behind the Y = 109.50 retaining step (-8.60 -> -6.00); PCB caps upward lift
-         to 0.20 mm so slider cannot pull out forward!
+def _build_power_slider_base(cfg: CaseConfig) -> tuple[Part, float, float]:
+    """Shared anti-fall-out power slider chassis (front-face-down on Z = 0, H = 23.30 mm, 0 supports!):
+      1. Snag-free dead-flat Layer-1 front thumb tab (Y = 119.80..117.20, 5.40 x 3.85 mm)
+         with 3 crisp 0.25 mm 90-deg recessed V-grooves for rock-solid first-layer bed adhesion.
+      2. 45-deg wing flare (Y = 117.20..113.40) -> 13.00 mm guided sled (Y = 113.40..109.25).
+      3. Deep 45-deg rear locking hook (Z = -8.45, 2.45 mm deep behind Y = 109.50 step, 0.15 mm
+         glide on -8.60 floor) + extended 12.75 mm rear anti-tipping anchor ski (Y = 106.50..96.50,
+         Z = -8.45..-6.30 -> 1.10 mm clear under MX1.25 2P plug, CG firmly inside bottom shell!).
+      4. Full-height 45-deg anti-lift PCB lock block (W = 9.60, Y = 106.50..101.80, Z_top = -1.85 ->
+         0.25 mm below rigid PCB -1.60, capping lift to 0.25 mm vs 2.45 mm hook = 10x safety!).
+      5. Dual 45-deg front-of-PCB bumpers (X = ±4.75, Y_back = 110.35, Z_top = -0.35).
+    Returns (body, y_front, z_sled).
     """
-    z_bot = cfg.power_slider_z_bot            # -5.85
-    z_sled = cfg.power_slider_z_sled_top      # -3.40
-    z_tab_top = cfg.power_slider_tab_z_top    # -2.00
-    z_fork_top = cfg.power_slider_fork_z_top  # -1.80
-    z_bump_top = cfg.power_slider_bumper_z_top  # -0.35
-    z_hook_bot = cfg.power_slider_hook_z_bot  # -8.10
+    z_bot = cfg.power_slider_z_bot                       # -5.85
+    z_sled = cfg.power_slider_z_sled_top                 # -3.40
+    z_tab_top = cfg.power_slider_tab_z_top               # -2.00
+    z_bump_top = cfg.power_slider_bumper_z_top           # -0.35
+    z_hook_bot = cfg.power_slider_hook_z_bot             # -8.45
+    z_al_top = cfg.power_slider_antilift_z_top           # -1.85
+    z_ski_top = cfg.power_slider_ski_z_top               # -6.30
 
-    hw_tab = cfg.power_slider_tab_w / 2.0     # 2.70
-    hw_sled = cfg.power_slider_sled_w / 2.0   # 6.85
-    cham_side = 1.10                          # clears arch's R1.0 bottom corner fillets
-    # Keep rear hook inside the chamfered sled bottom width (5.75 mm -> 11.50 mm wide) so there are
-    # literally ZERO >45-deg overhang faces when printed front-face-down!
-    hw_hook = min(cfg.power_slider_hook_w / 2.0, hw_sled - cham_side)  # 5.75 mm (11.50 mm wide)
+    hw_tab = cfg.power_slider_tab_w / 2.0                # 2.70
+    hw_sled = cfg.power_slider_sled_w / 2.0              # 6.50 (13.00 mm sled)
+    cham_side = 1.10
+    hw_hook = min(cfg.power_slider_hook_w / 2.0, hw_sled - cham_side)  # 5.40 (10.80 mm hook & ski)
+    hw_al = cfg.power_slider_antilift_w / 2.0            # 4.80 (9.60 mm anti-lift block)
 
-    y_front = cfg.power_slider_front_y        # 120.20
-    y_tab_back = y_front - 3.00               # 117.20
-    y_flare_back = y_tab_back - (hw_sled - hw_tab)  # 113.05 (exact 45-deg wing flare!)
-    y_hook_front = cfg.power_slider_hook_y_range[1] # 109.25 (0.25 mm behind Y=109.50 step)
-    y_hook_ramp_end = y_hook_front - (z_bot - z_hook_bot)  # 107.00 (exact 45-deg hook ramp!)
-    y_hook_back = y_hook_ramp_end - 0.50      # 106.50 (0.50 mm solid rear locking lug)
+    y_front = cfg.power_slider_front_y                   # 119.80
+    y_tab_back = 117.20                                  # preserves exact 113.40 flare & arch fit!
+    y_flare_back = y_tab_back - (hw_sled - hw_tab)       # 113.40 (exact 45-deg wing flare!)
+    y_hook_front = cfg.power_slider_hook_y_range[1]      # 109.25 (0.25 mm behind Y=109.50 step)
+    y_hook_ramp_end = y_hook_front - (z_bot - z_hook_bot)  # 106.65 (exact 45-deg hook ramp!)
+    y_al_front = cfg.power_slider_antilift_y_front       # 106.50 (>=0.32 mm behind back-mount ALPS)
+    y_al_ramp_end = y_al_front - (z_al_top - z_sled)     # 104.95 (exact 45-deg anti-lift ramp!)
+    y_al_back = cfg.power_slider_antilift_y_back         # 101.80 (0.70 mm ahead of MX1.25 101.10)
+    y_ski_back = cfg.power_slider_ski_y_back             # 96.50 (12.75 mm extended tail!)
 
     def xz_plane(y_val: float) -> Plane:
-        # Right-handed Plane: x_dir=(1,0,0), z_dir=(0,-1,0) => y_dir=(0,0,+1) (+Z upward!)
-        # Positive extrude goes along z_dir = -Y (rearward), negative extrude goes +Y (forward).
         return Plane(origin=(0.0, y_val, 0.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, -1.0, 0.0))
 
     c_tab = 0.35
@@ -320,7 +311,7 @@ def _build_power_slider_local(cfg: CaseConfig) -> Part:
         (-hw_sled, z_bot + cham_side),
     ]
 
-    # 1. Front thumb tab (Y = 120.20 -> 117.20)
+    # 1. Dead-flat snag-free front thumb tab (Y = 119.80 -> 117.20)
     with BuildPart() as bp_tab:
         with BuildSketch(xz_plane(y_front)):
             with BuildLine():
@@ -329,7 +320,7 @@ def _build_power_slider_local(cfg: CaseConfig) -> Part:
         extrude(amount=(y_front - y_tab_back))
     body = bp_tab.part
 
-    # 2. 45-deg self-supporting wing flare (Y = 117.20 -> 113.05)
+    # 2. 45-deg self-supporting wing flare (Y = 117.20 -> 113.40)
     with BuildPart() as bp_flare:
         with BuildSketch(xz_plane(y_tab_back)):
             with BuildLine():
@@ -342,7 +333,7 @@ def _build_power_slider_local(cfg: CaseConfig) -> Part:
         loft(ruled=True)
     body = body.fuse(bp_flare.part)
 
-    # 3. Guided sled body (Y = 113.05 -> 109.25)
+    # 3. Guided sled body (Y = 113.40 -> 109.25)
     with BuildPart() as bp_sled:
         with BuildSketch(xz_plane(y_flare_back)):
             with BuildLine():
@@ -351,15 +342,16 @@ def _build_power_slider_local(cfg: CaseConfig) -> Part:
         extrude(amount=(y_flare_back - y_hook_front))
     body = body.fuse(bp_sled.part)
 
-    # 4. Rear 45-deg ramped captive hook (Y = 109.25 -> 107.00 -> 106.50, width = 12.00)
-    #    Right-handed Plane: x_dir=(0,1,0), z_dir=(1,0,0) => y_dir=(0,0,+1) (+Z upward), extrude +X!
+    # 4. Unified deep 45-deg rear locking hook + extended 12.75 mm anchor ski (Y = 109.25 -> 96.50)
     hook_yz = Plane(origin=(-hw_hook, 0.0, 0.0), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))
     h_pts = [
         (y_hook_front + 0.15, z_bot),
         (y_hook_front, z_bot),
         (y_hook_ramp_end, z_hook_bot),
-        (y_hook_back, z_hook_bot),
-        (y_hook_back, z_sled),
+        (y_ski_back, z_hook_bot),
+        (y_ski_back, z_ski_top),
+        (y_al_front, z_ski_top),
+        (y_al_front, z_sled),
         (y_hook_front + 0.15, z_sled),
     ]
     with BuildPart() as bp_hook:
@@ -370,14 +362,30 @@ def _build_power_slider_local(cfg: CaseConfig) -> Part:
         extrude(amount=2.0 * hw_hook)
     body = body.fuse(bp_hook.part)
 
-    # 5. Dual 45-deg ramped front-of-PCB bumpers (flanking ALPS switch, stopping -Y push on rigid PCB!)
-    #    Start rear stop face at Y = max(cfg.power_slider_bumper_y_back, 110.35) so both bumpers
-    #    clear the gently slanted (+2.24 deg) Sofle PCB front edge (110.11 at X=24.85) in ON & OFF!
-    y_bump_back = max(cfg.power_slider_bumper_y_back, 110.35)  # 110.35 mm (>=0.24 mm clear of PCB!)
-    y_bump_plat = y_bump_back + 0.60                           # 110.95 mm (0.60 mm solid plateau)
-    y_bump_front = y_bump_plat + (z_bump_top - z_sled)         # 114.00 mm (exact 45-deg ramp!)
-    bump_w = 1.70                                              # sturdy 1.70 mm width
-    bx_off = cfg.power_slider_bumper_x_offset                  # ±4.75 mm
+    # 5. Full-height 45-deg anti-lift PCB lock block (W = 9.60, Y = 106.50 -> 101.80, Z_top = -1.85)
+    al_yz = Plane(origin=(-hw_al, 0.0, 0.0), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))
+    al_pts = [
+        (y_al_front + 0.15, z_ski_top - 0.15),
+        (y_al_back, z_ski_top - 0.15),
+        (y_al_back, z_al_top),
+        (y_al_ramp_end, z_al_top),
+        (y_al_front, z_sled),
+        (y_al_front + 0.15, z_sled),
+    ]
+    with BuildPart() as bp_al:
+        with BuildSketch(al_yz):
+            with BuildLine():
+                Polyline(*al_pts, close=True)
+            make_face()
+        extrude(amount=2.0 * hw_al)
+    body = body.fuse(bp_al.part)
+
+    # 6. Dual 45-deg ramped front-of-PCB bumpers (Y_back = 110.35 -> clears slanted PCB edge!)
+    y_bump_back = max(cfg.power_slider_bumper_y_back, 110.35)
+    y_bump_plat = y_bump_back + 0.60
+    y_bump_front = y_bump_plat + (z_bump_top - z_sled)   # 114.00 (exact 45-deg ramp!)
+    bump_w = 1.70
+    bx_off = cfg.power_slider_bumper_x_offset
     b_pts = [
         (y_bump_front, z_sled - 0.15),
         (y_bump_back, z_sled - 0.15),
@@ -400,10 +408,40 @@ def _build_power_slider_local(cfg: CaseConfig) -> Part:
             extrude(amount=bump_w)
         body = body.fuse(bp_b.part)
 
-    # 6. Open-top 45-deg ramped U-fork gripping the ALPS SSSS811101 actuator knob!
-    #    Slot width = 1.35 mm (+0.125 mm/side on 1.10 knob), Z = -3.40..-1.80 (0.20 mm below PCB),
-    #    open front-to-back from Y = 109.70 (0.275 mm ahead of ALPS body 109.425) to Y = 111.45
-    #    (0.525 mm front axial clearance ahead of knob tip 110.925!).
+    # 7. 3 crisp 0.25 mm 90-deg recessed V-grooves on dead-flat Layer-1 front face (Y = 119.80)
+    vg_d = 0.25
+    with BuildPart() as bp_vgrooves:
+        for gx in (-1.40, 0.00, 1.40):
+            with BuildSketch(Plane.XY.offset(z_bot - 0.10)):
+                with BuildLine():
+                    Polyline(
+                        (gx - vg_d, y_front + 0.05),
+                        (gx + vg_d, y_front + 0.05),
+                        (gx, y_front - vg_d),
+                        close=True,
+                    )
+                make_face()
+            extrude(amount=(z_tab_top - z_bot) + 0.20)
+    body = body.cut(bp_vgrooves.part)
+
+    return body, y_front, z_sled
+
+
+def _build_power_slider_local(cfg: CaseConfig) -> Part:
+    """Universal symmetric zero-reprint BACK-MOUNT (PCB underside) ALPS SSSS811101 guided power
+    slider with extended 12.75 mm anti-fall-out anchor tail & full-height anti-lift PCB lock block.
+
+    Printed 100% support-free FRONT-FACE-DOWN (+Y = 119.80 on Z_print = 0, H = 23.30 mm, <= 45 deg).
+    """
+    body, _y_front, z_sled = _build_power_slider_base(cfg)
+    z_fork_top = cfg.power_slider_fork_z_top  # -1.80
+
+    def xz_plane(y_val: float) -> Plane:
+        return Plane(origin=(0.0, y_val, 0.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, -1.0, 0.0))
+
+    # Open-top 45-deg ramped U-fork gripping underside ALPS SSSS811101 actuator knob!
+    # Slot width = 1.35 mm (+0.125 mm/side on 1.10 knob), Z = -3.40..-1.80 (0.20 mm below PCB),
+    # Y = 109.70 (0.275 mm ahead of ALPS body 109.425) to Y = 111.45 (0.525 mm ahead of knob tip).
     half_slot = cfg.power_slider_fork_slot_w / 2.0  # 0.675 mm
     tine_w = 1.50                                   # sturdy 1.50 mm tines
     y_fork_back = cfg.alps_pcb_front_y + 0.275      # 109.70 mm
@@ -427,8 +465,7 @@ def _build_power_slider_local(cfg: CaseConfig) -> Part:
             extrude(amount=tine_w)
         body = body.fuse(bp_f.part)
 
-    #    6b. Cut 0.20 mm 45-deg top lead-in bevels on inner U-fork edges (Z = -2.00..-1.80)
-    #        so the ALPS knob self-centers effortlessly when lowering the PCB into the case!
+    # 0.20 mm 45-deg top lead-in bevels on inner U-fork edges (Z = -2.00..-1.80)
     bevel = 0.20
     with BuildPart() as bp_leadin:
         with BuildSketch(xz_plane(y_fork_ramp_top + 0.20)):
@@ -443,16 +480,6 @@ def _build_power_slider_local(cfg: CaseConfig) -> Part:
             make_face()
         extrude(amount=(y_fork_ramp_top + 0.20) - (y_fork_back - 0.20))
     body = body.cut(bp_leadin.part)
-
-    # 7. Cut 2 crisp vertical tactile grip grooves on front thumb face (Y = 120.20 -> 119.85),
-    #    creating 3 raised vertical tactile grip ribs while keeping >= 15 mm^2 flat bed contact!
-    groove_w = 0.70
-    groove_d = 0.35
-    with BuildPart() as bp_ribs:
-        for gx in (-0.95, 0.95):
-            with Locations((gx, y_front - groove_d / 2.0 + 0.05, (z_bot + z_tab_top) / 2.0)):
-                Box(groove_w, groove_d + 0.10, (z_tab_top - z_bot) + 0.20)
-    body = body.cut(bp_ribs.part)
 
     return body
 
@@ -1078,4 +1105,165 @@ def build_ec11_knob_assembled(
     ex, ey = geom["encoders"][0]["cad_xy"]
     knob = build_ec11_knob_printable(cfg).moved(Location((ex, ey, cfg.ec11_knob_z_bot - click_mm)))
     return _mirror_if_left(knob, geom, hand)
+
+
+def build_alps_switch_panda(
+    geom: dict[str, Any],
+    cfg: CaseConfig,
+    hand: str = "right",
+    state: str = "on",
+) -> Part:
+    """TOP-MOUNTED (PCB front/top face +Z) ALPS Alpine SSSS811101 SMD slide power switch.
+
+    - Body: 6.70 x 2.60 x 1.40 mm at Z = 0.00 .. +1.40 mm, front flush at Y = 109.855 mm
+    - Actuator knob: 1.10 x 1.50 x 1.10 mm at Z = +0.15 .. +1.25 mm, Y = 109.855 .. 111.355 mm
+    """
+    if state not in ("on", "off"):
+        raise ValueError(f"state must be 'on' or 'off', got {state!r}")
+    cx = cfg.alps_center_x
+    y_front = getattr(cfg, "panda_alps_pcb_front_y", 109.855)
+    z_bot = getattr(cfg, "panda_alps_z_bot", 0.00)
+    z_top = getattr(cfg, "panda_alps_z_top", 1.40)
+    dx_knob = (-cfg.alps_travel / 2.0) if state == "on" else (cfg.alps_travel / 2.0)
+    z_mid = (z_bot + z_top) / 2.0  # +0.70 mm
+
+    with BuildPart() as bp:
+        with Locations((cx, y_front - cfg.alps_body_d / 2.0, z_mid)):
+            Box(cfg.alps_body_w, cfg.alps_body_d, cfg.alps_body_h)
+        with Locations((cx + dx_knob, y_front + cfg.alps_knob_len / 2.0, z_mid)):
+            Box(cfg.alps_knob_w, cfg.alps_knob_len, cfg.alps_knob_h)
+    return _mirror_if_left(bp.part, geom, hand)
+
+
+def build_usbc_cable_panda(geom: dict[str, Any], cfg: CaseConfig, hand: str = "right") -> Part:
+    """Mated thick 13.0 x 7.5 mm USB-C charging cable boot for face-up nice!nano (Z_center = +5.60)."""
+    cx = cfg.usbc_center_x
+    cz = getattr(cfg, "panda_usbc_center_z", 5.60)  # boot bottom at +1.85 mm!
+    y_front = cfg.usbc_receptacle_front_y           # 109.75 mm
+    boot_w = cfg.usbc_cable_boot_w                  # 13.00 mm
+    boot_h = cfg.usbc_cable_boot_h                  # 7.50 mm
+    boot_len = cfg.usbc_cable_boot_len              # 22.00 mm
+
+    plug_plane = Plane(origin=(0.0, y_front, 0.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, -1.0, 0.0))
+    with BuildPart() as bp:
+        with BuildSketch(plug_plane):
+            with Locations((cx, cz)):
+                RectangleRounded(8.20, 2.40, 1.00)
+        extrude(amount=6.00)
+        with BuildSketch(plug_plane):
+            with Locations((cx, cz)):
+                RectangleRounded(boot_w, boot_h, 2.20)
+        extrude(amount=-boot_len)
+        sr_plane = Plane(origin=(0.0, y_front + boot_len, 0.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, -1.0, 0.0))
+        with BuildSketch(sr_plane):
+            with Locations((cx, cz)):
+                Circle(3.00)
+        extrude(amount=-8.00)
+    return _mirror_if_left(bp.part, geom, hand)
+
+
+def _build_power_slider_panda_local(cfg: CaseConfig) -> Part:
+    """Universal symmetric zero-reprint TOP-MOUNT (PCB front/top face +Z) ALPS SSSS811101 guided
+    power slider with extended 12.75 mm anti-fall-out anchor tail & full-height anti-lift PCB lock block!
+
+    Shares the exact rock-solid anti-fall-out chassis from `_build_power_slider_base` (dead-flat
+    Layer-1 V-groove front at Y = 119.80, 2.45 mm deep hook at Z = -8.45, 9.60 mm anti-lift block
+    0.25 mm below PCB, 12.75 mm anchor ski 1.10 mm under MX1.25), paired with twin 45.0-deg ramped
+    top-side U-fork tines climbing to Z = +0.05..+1.45 in front of the PCB edge to cradle the
+    TOP-mounted ALPS actuator knob (Z = +0.15..+1.25) while clearing face-up USB-C boot (+1.85) by 0.40 mm!
+    """
+    body, _y_front, z_sled = _build_power_slider_base(cfg)
+
+    def xz_plane(y_val: float) -> Plane:
+        return Plane(origin=(0.0, y_val, 0.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, -1.0, 0.0))
+
+    # Top-Side 45.0-deg Ramped U-Fork reaching up to Z = +0.05..+1.45 in front of slanted PCB edge!
+    half_slot = getattr(cfg, "panda_slider_fork_slot_w", 1.35) / 2.0  # 0.675 mm
+    tine_w = 1.45                                                     # outer X = ±2.125 mm
+    y_fk_back = getattr(cfg, "panda_slider_fork_y_back", 110.10)      # >=0.13 mm clear of slanted PCB!
+    y_fk_front = getattr(cfg, "panda_slider_fork_y_front", 111.75)    # 0.395 mm ahead of knob tip
+    z_fk_top = getattr(cfg, "panda_slider_fork_z_top", 1.45)          # 0.40 mm below USB-C boot (+1.85)
+    z_slot_bot = getattr(cfg, "panda_slider_fork_z_slot_bot", 0.05)   # 0.10 mm below knob bottom (+0.15)
+    y_fk_ramp0 = y_fk_front + (z_fk_top - z_sled)                     # 116.60 mm (EXACT 45.0 deg ramp!)
+
+    f_pts = [
+        (y_fk_ramp0, z_sled - 0.15),
+        (y_fk_back, z_sled - 0.15),
+        (y_fk_back, z_fk_top),
+        (y_fk_front, z_fk_top),
+        (y_fk_ramp0, z_sled),
+    ]
+    for sign in (-1.0, 1.0):
+        x0 = half_slot if sign > 0 else -(half_slot + tine_w)
+        yz_plane = Plane(origin=(x0, 0.0, 0.0), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))
+        with BuildPart() as bp_f:
+            with BuildSketch(yz_plane):
+                with BuildLine():
+                    Polyline(*f_pts, close=True)
+                make_face()
+            extrude(amount=tine_w)
+        body = body.fuse(bp_f.part)
+
+    # 45-deg center tie-web bridging the two tines cleanly BELOW the U-slot (Z <= +0.05)
+    y_web_ramp0 = y_fk_front + (z_slot_bot - z_sled)  # 115.20 mm (EXACT 45.0 deg!)
+    web_yz = Plane(origin=(-half_slot - 0.10, 0.0, 0.0), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))
+    w_pts = [
+        (y_web_ramp0, z_sled - 0.15),
+        (y_fk_back, z_sled - 0.15),
+        (y_fk_back, z_slot_bot),
+        (y_fk_front, z_slot_bot),
+        (y_web_ramp0, z_sled),
+    ]
+    with BuildPart() as bp_web:
+        with BuildSketch(web_yz):
+            with BuildLine():
+                Polyline(*w_pts, close=True)
+            make_face()
+        extrude(amount=2.0 * half_slot + 0.20)
+    body = body.fuse(bp_web.part)
+
+    # 0.20 mm 45-deg top lead-in bevels on inner U-fork edges (Z = +1.25..+1.45)
+    bevel = 0.20
+    with BuildPart() as bp_leadin:
+        with BuildSketch(xz_plane(y_fk_front + 0.20)):
+            with BuildLine():
+                Polyline(
+                    (-half_slot, z_fk_top - bevel),
+                    (half_slot, z_fk_top - bevel),
+                    (half_slot + bevel, z_fk_top + 0.05),
+                    (-half_slot - bevel, z_fk_top + 0.05),
+                    close=True,
+                )
+            make_face()
+        extrude(amount=(y_fk_front + 0.20) - (y_fk_back - 0.20))
+    body = body.cut(bp_leadin.part)
+
+    return body
+
+
+def build_power_slider_panda_printable(cfg: CaseConfig) -> Part:
+    """Universal 100% support-free TOP-MOUNT ALPS power slider oriented FRONT-FACE-DOWN
+    flat on Z = 0 (H = 23.30 mm, 0 supports, max overhang <= 45 deg, dead-flat bed adhesion!).
+    """
+    local = _build_power_slider_panda_local(cfg)
+    rotated = local.moved(Location((0.0, 0.0, 0.0), (-90.0, 0.0, 0.0)))
+    bb = rotated.bounding_box()
+    cx = (bb.min.X + bb.max.X) / 2.0
+    cy = (bb.min.Y + bb.max.Y) / 2.0
+    return rotated.moved(Location((-cx, -cy, -bb.min.Z)))
+
+
+def build_power_slider_panda_assembled(
+    geom: dict[str, Any],
+    cfg: CaseConfig,
+    hand: str = "right",
+    state: str = "on",
+) -> Part:
+    """Assembled TOP-MOUNT ALPS power slider seated inside unchanged v4.5 USB-C arch."""
+    if state not in ("on", "off"):
+        raise ValueError(f"state must be 'on' or 'off', got {state!r}")
+    dx = (-cfg.alps_travel / 2.0) if state == "on" else (cfg.alps_travel / 2.0)
+    placed = _build_power_slider_panda_local(cfg).moved(Location((cfg.alps_center_x + dx, 0.0, 0.0)))
+    return _mirror_if_left(placed, geom, hand)
+
 

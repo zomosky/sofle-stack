@@ -25,6 +25,7 @@ from src.case_top import (
 )
 from src.components import (
     build_alps_switch,
+    build_alps_switch_panda,
     build_battery_304070,
     build_brass_standoffs,
     build_controller_assembly,
@@ -41,6 +42,8 @@ from src.components import (
     build_pcb_solid,
     build_ports_and_switches,
     build_power_slider_assembled,
+    build_power_slider_panda_assembled,
+    build_power_slider_panda_printable,
     build_power_slider_printable,
     build_reset_button_assembled,
     build_silicone_feet,
@@ -50,6 +53,7 @@ from src.components import (
     build_trrs_plug,
     build_underside_parts,
     build_usbc_cable,
+    build_usbc_cable_panda,
 )
 from src.config import CaseConfig, load_pcb_geometry
 
@@ -121,6 +125,7 @@ def main() -> None:
     oled_cover_left = mirror(oled_cover_right, about=Plane.YZ.offset(pcb_w / 2.0))
     reset_button = build_reset_button(cfg)
     power_slider = build_power_slider_printable(cfg)
+    power_slider_panda = build_power_slider_panda_printable(cfg)
     trrs_dust_plug = build_trrs_dust_plug_printable(cfg)
     ec11_knob = build_ec11_knob_printable(cfg)
     fit_check = build_fit_check_controller_corner(top_right)
@@ -135,6 +140,7 @@ def main() -> None:
     manifest.append(export_pair(oled_cover_left, "sofle_oled_cover_left"))
     manifest.append(export_pair(reset_button, "sofle_reset_button"))
     manifest.append(export_pair(power_slider, "sofle_power_slider"))
+    manifest.append(export_pair(power_slider_panda, "sofle_power_slider_panda"))
     manifest.append(export_pair(trrs_dust_plug, "sofle_trrs_plug"))
     manifest.append(export_pair(ec11_knob, "sofle_ec11_knob"))
     manifest.append(export_pair(fit_check, "fit_check_controller_corner"))
@@ -155,6 +161,11 @@ def main() -> None:
         export_comp(build_alps_switch(geom, cfg, hand, "off"), f"comp_alps_switch_off_{hand}")
         export_comp(build_power_slider_assembled(geom, cfg, hand, "on"), f"comp_power_slider_on_{hand}")
         export_comp(build_power_slider_assembled(geom, cfg, hand, "off"), f"comp_power_slider_off_{hand}")
+        export_comp(build_alps_switch_panda(geom, cfg, hand, "on"), f"comp_alps_switch_panda_on_{hand}")
+        export_comp(build_alps_switch_panda(geom, cfg, hand, "off"), f"comp_alps_switch_panda_off_{hand}")
+        export_comp(build_power_slider_panda_assembled(geom, cfg, hand, "on"), f"comp_power_slider_panda_on_{hand}")
+        export_comp(build_power_slider_panda_assembled(geom, cfg, hand, "off"), f"comp_power_slider_panda_off_{hand}")
+        export_comp(build_usbc_cable_panda(geom, cfg, hand), f"comp_usbc_cable_panda_{hand}")
         export_comp(build_ec11_dshaft(geom, cfg, hand), f"comp_ec11_dshaft_{hand}")
         export_comp(build_ec11_knob_assembled(geom, cfg, hand, 0.0), f"comp_ec11_knob_{hand}")
         export_comp(build_ec11_knob_assembled(geom, cfg, hand, 0.50), f"comp_ec11_knob_clicked_{hand}")
