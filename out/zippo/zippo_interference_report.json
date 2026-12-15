@@ -69,31 +69,31 @@
   "parts_overhang_audit": [
     {
       "name": "zippo_body_front",
-      "gt45_mm2": 480.5,
-      "gt45_pct": 0.54,
-      "gt55_mm2": 479.6,
-      "gt55_pct": 0.54
+      "gt45_mm2": 467.5,
+      "gt45_pct": 0.52,
+      "gt55_mm2": 394.8,
+      "gt55_pct": 0.44
     },
     {
       "name": "zippo_body_back",
-      "gt45_mm2": 394.1,
-      "gt45_pct": 0.43,
-      "gt55_mm2": 393.9,
-      "gt55_pct": 0.43
+      "gt45_mm2": 378.5,
+      "gt45_pct": 0.41,
+      "gt55_mm2": 309.1,
+      "gt55_pct": 0.34
     },
     {
       "name": "zippo_lid_front",
-      "gt45_mm2": 331.4,
-      "gt45_pct": 0.86,
-      "gt55_mm2": 331.4,
-      "gt55_pct": 0.86
+      "gt45_mm2": 351.1,
+      "gt45_pct": 0.91,
+      "gt55_mm2": 351.1,
+      "gt55_pct": 0.91
     },
     {
       "name": "zippo_lid_back",
-      "gt45_mm2": 294.8,
-      "gt45_pct": 0.74,
-      "gt55_mm2": 294.8,
-      "gt55_pct": 0.74
+      "gt45_mm2": 314.4,
+      "gt45_pct": 0.78,
+      "gt55_mm2": 314.4,
+      "gt55_pct": 0.78
     },
     {
       "name": "zippo_latch_arm",
@@ -264,7 +264,7 @@
       "check": "Stacked Sofle (Shells+OEM) vs Body+Bulkhead+Liners",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.395,
+      "min_clearance_mm": 0.485,
       "required_min_mm": 0.3,
       "note": ""
     },
@@ -273,7 +273,7 @@
       "check": "Stacked Sofle (Shells+OEM) vs Closed Lid+Liners",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 1.34,
+      "min_clearance_mm": 1.311,
       "required_min_mm": 1.0,
       "note": ""
     },
@@ -435,7 +435,7 @@
       "check": "Zero-Wear Latch Open \u03c6=  2.0\u00b0 vs Body Shear Lug",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.404,
+      "min_clearance_mm": 0.372,
       "required_min_mm": 0.25,
       "note": ""
     },
@@ -453,7 +453,7 @@
       "check": "Zero-Wear Latch Open \u03c6=  5.0\u00b0 vs Body Shear Lug",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.738,
+      "min_clearance_mm": 0.542,
       "required_min_mm": 0.25,
       "note": ""
     },
@@ -471,7 +471,7 @@
       "check": "Zero-Wear Latch Open \u03c6= 10.0\u00b0 vs Body Shear Lug",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 2.986,
+      "min_clearance_mm": 2.005,
       "required_min_mm": 0.25,
       "note": ""
     },
@@ -489,7 +489,7 @@
       "check": "Zero-Wear Latch Open \u03c6= 15.0\u00b0 vs Body Shear Lug",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 5.246,
+      "min_clearance_mm": 4.334,
       "required_min_mm": 0.25,
       "note": ""
     },
@@ -579,7 +579,7 @@
       "check": "Lid Swing \u03b8=  2.0\u00b0 vs Stacked Sofle (+8mm Knobs)",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 1.984,
+      "min_clearance_mm": 1.967,
       "required_min_mm": 1.0,
       "note": ""
     },
@@ -606,7 +606,7 @@
       "check": "Lid Swing \u03b8=  5.0\u00b0 vs Stacked Sofle (+8mm Knobs)",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 2.075,
+      "min_clearance_mm": 1.054,
       "required_min_mm": 1.0,
       "note": ""
     },
@@ -633,7 +633,7 @@
       "check": "Lid Swing \u03b8= 15.0\u00b0 vs Stacked Sofle (+8mm Knobs)",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 3.3,
+      "min_clearance_mm": 3.382,
       "required_min_mm": 1.0,
       "note": ""
     },
@@ -660,7 +660,7 @@
       "check": "Lid Swing \u03b8= 30.0\u00b0 vs Stacked Sofle (+8mm Knobs)",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 5.806,
+      "min_clearance_mm": 3.509,
       "required_min_mm": 1.0,
       "note": ""
     },
@@ -687,7 +687,7 @@
       "check": "Lid Swing \u03b8= 60.0\u00b0 vs Stacked Sofle (+8mm Knobs)",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 7.591,
+      "min_clearance_mm": 5.801,
       "required_min_mm": 1.0,
       "note": ""
     },
@@ -714,7 +714,7 @@
       "check": "Lid Swing \u03b8= 90.0\u00b0 vs Stacked Sofle (+8mm Knobs)",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 9.96,
+      "min_clearance_mm": 9.539,
       "required_min_mm": 1.0,
       "note": ""
     },
@@ -741,7 +741,7 @@
       "check": "Lid Swing \u03b8=120.0\u00b0 vs Stacked Sofle (+8mm Knobs)",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 9.575,
+      "min_clearance_mm": 9.565,
       "required_min_mm": 1.0,
       "note": ""
     },
@@ -750,7 +750,7 @@
       "check": "Lid+OpenLatch \u03b8=120.0\u00b0 vs Body",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 147.808,
+      "min_clearance_mm": 147.807,
       "required_min_mm": 0.5,
       "note": ""
     },
@@ -759,7 +759,7 @@
       "check": "Lid Swing \u03b8=150.0\u00b0 vs Body (Hinge/Lip/Curve)",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.398,
+      "min_clearance_mm": 0.397,
       "required_min_mm": 0.15,
       "note": ""
     },
@@ -768,7 +768,7 @@
       "check": "Lid Swing \u03b8=150.0\u00b0 vs Stacked Sofle (+8mm Knobs)",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 9.565,
+      "min_clearance_mm": 9.603,
       "required_min_mm": 1.0,
       "note": ""
     },
@@ -786,7 +786,7 @@
       "check": "Extraction \u0394X= -25.0mm: Sofle vs Curvy Body+Liners",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 1.41,
+      "min_clearance_mm": 1.637,
       "required_min_mm": 0.3,
       "note": ""
     },
@@ -804,7 +804,7 @@
       "check": "Extraction \u0394X= -25.0mm: Full Sofle vs Open Lid 140\u00b0",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 17.543,
+      "min_clearance_mm": 17.676,
       "required_min_mm": 2.0,
       "note": ""
     },
@@ -813,7 +813,7 @@
       "check": "Extraction \u0394X= -50.0mm: Sofle vs Curvy Body+Liners",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 2.639,
+      "min_clearance_mm": 2.76,
       "required_min_mm": 0.3,
       "note": ""
     },
@@ -831,7 +831,7 @@
       "check": "Extraction \u0394X= -50.0mm: Full Sofle vs Open Lid 140\u00b0",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 18.167,
+      "min_clearance_mm": 18.336,
       "required_min_mm": 2.0,
       "note": ""
     },
@@ -858,7 +858,7 @@
       "check": "Extraction \u0394X= -75.0mm: Full Sofle vs Open Lid 140\u00b0",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 19.586,
+      "min_clearance_mm": 19.858,
       "required_min_mm": 2.0,
       "note": ""
     },
@@ -867,7 +867,7 @@
       "check": "Extraction \u0394X=-100.0mm: Sofle vs Curvy Body+Liners",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 6.6,
+      "min_clearance_mm": 8.226,
       "required_min_mm": 0.3,
       "note": ""
     },
@@ -885,7 +885,7 @@
       "check": "Extraction \u0394X=-100.0mm: Full Sofle vs Open Lid 140\u00b0",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 25.275,
+      "min_clearance_mm": 25.381,
       "required_min_mm": 2.0,
       "note": ""
     },
@@ -894,7 +894,7 @@
       "check": "Extraction \u0394X=-130.0mm: Sofle vs Curvy Body+Liners",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 20.166,
+      "min_clearance_mm": 20.778,
       "required_min_mm": 0.3,
       "note": ""
     },
@@ -912,7 +912,7 @@
       "check": "Extraction \u0394X=-130.0mm: Full Sofle vs Open Lid 140\u00b0",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 36.529,
+      "min_clearance_mm": 36.557,
       "required_min_mm": 2.0,
       "note": ""
     },
@@ -921,7 +921,7 @@
       "check": "Extraction \u0394X=-165.0mm: Sofle vs Curvy Body+Liners",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 51.844,
+      "min_clearance_mm": 51.881,
       "required_min_mm": 0.3,
       "note": ""
     },
@@ -939,7 +939,7 @@
       "check": "Extraction \u0394X=-165.0mm: Full Sofle vs Open Lid 140\u00b0",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 59.101,
+      "min_clearance_mm": 59.128,
       "required_min_mm": 2.0,
       "note": ""
     },
@@ -975,7 +975,7 @@
       "check": "Cable Drawer Pull-Out \u0394X=+45.0mm vs Closed Body",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 13.109,
+      "min_clearance_mm": 13.495,
       "required_min_mm": 0.1,
       "note": "(+X slide + detent)"
     }

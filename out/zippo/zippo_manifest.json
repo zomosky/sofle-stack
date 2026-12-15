@@ -165,18 +165,18 @@
       "material": "PETG / ASA (Multi-Color)",
       "watertight": true,
       "fits_bambu_x2d": true,
-      "volume_cm3": 161.78,
-      "faces": 65854,
+      "volume_cm3": 165.18,
+      "faces": 65712,
       "print_size_mm": [
-        160.39,
+        160.4,
         163.7,
         49.72
       ],
       "overhang_audit": {
-        "gt45_mm2": 480.5,
-        "gt45_pct": 0.54,
-        "gt55_mm2": 479.6,
-        "gt55_pct": 0.54
+        "gt45_mm2": 467.5,
+        "gt45_pct": 0.52,
+        "gt55_mm2": 394.8,
+        "gt55_pct": 0.44
       },
       "multicolor": {
         "3mf": "out/zippo/3mf/zippo_body_front_keycaps_multicolor.3mf",
@@ -195,18 +195,18 @@
       "material": "PETG / ASA (Multi-Color)",
       "watertight": true,
       "fits_bambu_x2d": true,
-      "volume_cm3": 160.43,
-      "faces": 108454,
+      "volume_cm3": 163.5,
+      "faces": 108356,
       "print_size_mm": [
-        160.39,
+        160.4,
         163.7,
         51.72
       ],
       "overhang_audit": {
-        "gt45_mm2": 394.1,
-        "gt45_pct": 0.43,
-        "gt55_mm2": 393.9,
-        "gt55_pct": 0.43
+        "gt45_mm2": 378.5,
+        "gt45_pct": 0.41,
+        "gt55_mm2": 309.1,
+        "gt55_pct": 0.34
       },
       "multicolor": {
         "3mf": "out/zippo/3mf/zippo_body_back_pcb_multicolor.3mf",
@@ -225,18 +225,18 @@
       "material": "PETG / ASA (Multi-Color)",
       "watertight": true,
       "fits_bambu_x2d": true,
-      "volume_cm3": 69.5,
-      "faces": 29078,
+      "volume_cm3": 70.54,
+      "faces": 29052,
       "print_size_mm": [
-        65.27,
+        65.28,
         171.8,
         49.72
       ],
       "overhang_audit": {
-        "gt45_mm2": 331.4,
-        "gt45_pct": 0.86,
-        "gt55_mm2": 331.4,
-        "gt55_pct": 0.86
+        "gt45_mm2": 351.1,
+        "gt45_pct": 0.91,
+        "gt55_mm2": 351.1,
+        "gt55_pct": 0.91
       },
       "multicolor": {
         "3mf": "out/zippo/3mf/zippo_lid_front_keycaps_multicolor.3mf",
@@ -255,18 +255,18 @@
       "material": "PETG / ASA (Multi-Color)",
       "watertight": true,
       "fits_bambu_x2d": true,
-      "volume_cm3": 69.65,
-      "faces": 43794,
+      "volume_cm3": 70.71,
+      "faces": 43736,
       "print_size_mm": [
-        65.27,
+        65.28,
         171.8,
         51.72
       ],
       "overhang_audit": {
-        "gt45_mm2": 294.8,
-        "gt45_pct": 0.74,
-        "gt55_mm2": 294.8,
-        "gt55_pct": 0.74
+        "gt45_mm2": 314.4,
+        "gt45_pct": 0.78,
+        "gt55_mm2": 314.4,
+        "gt55_pct": 0.78
       },
       "multicolor": {
         "3mf": "out/zippo/3mf/zippo_lid_back_pcb_multicolor.3mf",

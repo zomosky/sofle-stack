@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate a complete, ready-to-slice 4-plate pre-colored Bambu Studio (.3mf) project
-(`zippo_case_bambu_plated.3mf`) for the Bambu Lab X2D (256 x 256 mm) using
+(`bambu3mf/zippo_case_bambu_plated.3mf`) for the Bambu Lab X2D (256 x 256 mm) using
 the printer/filament settings template in `reference/bambu_x2d_project_settings.json`.
 
 Plates:
@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE_SETTINGS = ROOT / "reference" / "bambu_x2d_project_settings.json"
 STL_DIR = ROOT / "out" / "zippo" / "stl"
 STL_MC_DIR = STL_DIR / "multicolor"
-OUT_3MF = ROOT / "zippo_case_bambu_plated.3mf"
+OUT_3MF = ROOT / "bambu3mf" / "zippo_case_bambu_plated.3mf"
 LAYOUT_PREVIEW = ROOT / "renders" / "zippo" / "10_bambu_4plate_layout.png"
 
 BED_W, BED_H = 256.0, 256.0
@@ -123,7 +123,7 @@ def _render_plate_preview(plates_spec: list[dict], placed_records: list[dict]) -
 
     draw.rectangle([(0, 0), (W, 100)], fill=(23, 32, 42))
     draw.text((34, 18), "Bambu Lab X2D（256×256 mm）— Sofle Zippo 收纳壳 v3.4 四盘上色摆盘总览", font=f_title, fill=(248, 250, 252))
-    draw.text((34, 62), "交付文件：zippo_case_bambu_plated.3mf（含 6 色耗材槽位、每件支撑预设与 0.20mm 首 2 层多色平贴配置，双击直接进 Bambu Studio 切片）", font=f_sub, fill=(186, 198, 212))
+    draw.text((34, 62), "交付文件：bambu3mf/zippo_case_bambu_plated.3mf（含 6 色耗材槽位、每件支撑预设与 0.20mm 首 2 层多色平贴配置，双击直接进 Bambu Studio 切片）", font=f_sub, fill=(186, 198, 212))
 
     # Color legend strip
     ly = 114
@@ -609,6 +609,7 @@ def main() -> None:
 
     project_settings_str = _build_project_settings()
 
+    OUT_3MF.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(OUT_3MF, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
         zf.writestr("[Content_Types].xml", content_types)
         zf.writestr("_rels/.rels", root_rels)
