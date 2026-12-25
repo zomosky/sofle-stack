@@ -4,7 +4,7 @@
 
 - **可逆改进版 PCB**（[`pcb/`](./pcb/)）：双面可逆单板，全 SMD 移到背面，支持 36 颗 `SK6812MINI-E`、ALPS `SSSS811101` 电源开关、超薄 `A1254WR-S-2P` 电池座，以及 4P `SSD1306` OLED / 5P `nice!view` 直插兼容。已导出嘉立创打样 Gerber、BOM、CPL 和浏览器可离线打开的[交互式焊接向导](./pcb/docs/soldering_guide.html)。
 - **参数化 3D 打印外壳**（[`src/`](./src/)、[`out/`](./out/)）：用 `build123d` 写的参数化建模代码，针对 PETG / ASA 做了免外侧支撑的曲面过渡，包含一体化夹心棉定位板、406080（3500 mAh）电池仓、内缩防误触复位键、导轨电源拨杆、免螺丝自锁 EC11 旋钮、TPU TRRS 防尘塞，以及背靠背隐藏磁吸收纳与四角脚垫避让。
-- **Butterfly 磁吸双轴折叠支架**（[`STAND_GUIDE.md`](./STAND_GUIDE.md)、[`out/stand_butterfly/`](./out/stand_butterfly/)）：直接吸附键盘底壳里已有的 6 颗 `Φ6×2 mm` 磁铁，不需要改壳。支持横滚 `7°–25°` 6 档调节、前后 `±5° / ±10°` 二段翻折俯仰，折平后左右顶面对吸互锁。
+- **Butterfly v4 超薄磁吸双轴自锁折叠支架**（[`STAND_GUIDE.md`](./STAND_GUIDE.md)、[`out/stand_butterfly/`](./out/stand_butterfly/)、[`bambu3mf/butterfly_stand_plated.3mf`](./bambu3mf/butterfly_stand_plated.3mf)）：单半折平压至 **`9.0 mm`**（双半对吸 **`18.0 mm`**，较 v3.1 减薄 `29.7%`，一对约 `86 g` PETG），复用键盘底壳既有 6 颗 `Φ6×2 mm` N52 磁位无需改壳。全关节采用纯 **M2** 螺丝（`M2×25 / M2×16`，与外壳同螺系）与 **实心阶梯轴颈 D 型插销**双兼容设计（全螺丝 / 混合搭配 / 零螺丝自由切换），支持横滚 `8°–25°` 5 档 `-15°` 倒钩防脱、前后 `±5° / ±10°` `0°/95°` 双向自锁俯仰脚、撑杆弹性收纳卡扣、折平防扭锥销与四向互锁对吸收纳；附带零内置打印参数的 Bambu Studio 纯净三盘 `.3mf`。
 - **Zippo 式翻盖便携收纳盒**（[`out/zippo/`](./out/zippo/)、[`bambu3mf/zippo_case_bambu_plated.3mf`](./bambu3mf/zippo_case_bambu_plated.3mf)）：适配双半键盘背靠背磁吸后的体积，外翻上盖、TPU 缓冲内衬和底部磁吸线材抽屉，附带面向 Bambu X2D 排好版的 4 盘多色 `.3mf`。
 - **本地 ZMK 无线固件**（[`firmware/`](./firmware/)）：支持 ZMK Studio 实时改键、13 种灯效加三档电流保护（`ECO` / `BST!` / `USB+`）、两级休眠加防误触软关机，以及 12 套竖屏 OLED 模式（含双屏联动眼睛、跨屏巡游小猫、水族箱、激光对决等）。
 
@@ -15,7 +15,7 @@
 ## 文档导航
 
 - 完整搭建、采购、焊接、组装与固件使用：[BUILD_GUIDE.md](./BUILD_GUIDE.md)
-- Butterfly 双轴磁吸折叠支架说明：[STAND_GUIDE.md](./STAND_GUIDE.md)
+- Butterfly v4 超薄双轴支架手册（含纯 M2 螺丝 / 插销组合与分步图解）：[STAND_GUIDE.md](./STAND_GUIDE.md)
 - PCB 设计规格、坐标系与 DFM 细节：[pcb/DESIGN_SPEC.md](./pcb/DESIGN_SPEC.md)
 - 交互式分步焊接图（直接用浏览器打开）：[pcb/docs/soldering_guide.html](./pcb/docs/soldering_guide.html)
 - ZMK 固件功能与本地 Docker 编译说明：[firmware/README.md](./firmware/README.md)
@@ -30,7 +30,7 @@ sofle-stack/
 ├── BUILD_GUIDE.md                  # 完整采购、打印、焊接、装机与刷机手册
 ├── STAND_GUIDE.md                  # Butterfly 磁吸双轴折叠支架手册
 ├── pyproject.toml / uv.lock        # Python CAD 环境配置（build123d / trimesh / numpy）
-├── bambu3mf/                       # Bambu Studio 多盘排版工程（外壳整套与 Zippo 4 盘多色）
+├── bambu3mf/                       # Bambu Studio 多盘排版工程（外壳、Zippo 4 盘多色与 Butterfly v4 纯净三盘）
 ├── reference/                      # 官方 KiCad PCB 基线、解析几何 JSON 与打印模板配置
 ├── src/                            # build123d 参数化 CAD 源码
 │   ├── config.py                   # 键盘外壳核心参数表与 KiCad SMD 解析
@@ -40,7 +40,7 @@ sofle-stack/
 ├── scripts/                        # 模型导出、3MF 打包与 Blender BVH 校验渲染脚本
 ├── out/                            # 导出好的 STEP / STL 与校验报告
 │   ├── step/ & stl/                # 键盘外壳与通用小件（12 件，含正/反面开关双版防脱电源拨杆）
-│   ├── stand_butterfly/            # Butterfly 支架（10 件）
+│   ├── stand_butterfly/            # Butterfly v4 超薄双轴自锁支架（10 件，9.0 mm 折平）
 │   └── zippo/                      # Zippo 便携盒与多色嵌件（含 TPU 内衬）
 ├── renders/                        # 外壳、支架与便携盒的工程剖视与装配渲染图
 ├── pcb/                            # EasyEDA Pro 工程、Gerber/BOM/CPL、规格与焊接向导
@@ -72,7 +72,7 @@ sofle-stack/
 
 ## 支架与便携盒预览
 
-| Butterfly 双轴磁吸折叠支架 | Zippo 翻盖便携收纳盒 |
+| Butterfly v4 超薄双轴磁吸支架（折平 9.0 mm） | Zippo 翻盖便携收纳盒 |
 | :---: | :---: |
 | ![Butterfly 支架实景](./renders/stand_butterfly/01_hero_butterfly_floating_kb.png) | ![Zippo 便携盒实景](./renders/zippo/01_zippo_closed_hero.png) |
 
@@ -96,8 +96,10 @@ uv sync
 # 键盘外壳与通用小件（修改 src/config.py 后执行）
 uv run python scripts/build_all.py
 
-# Butterfly 双轴磁吸支架（修改 src/butterfly_config.py 后执行）
+# Butterfly v4 超薄双轴磁吸支架 + 纯净三盘 Bambu 3MF + 装配速查总图（修改 src/butterfly_config.py 后执行）
 uv run python scripts/build_butterfly_stand.py
+uv run python scripts/build_butterfly_bambu_3mf.py
+uv run python scripts/render_butterfly_assembly_guide.py
 
 # Zippo 便携收纳盒 + Bambu 4 盘多色 3MF（修改 src/zippo_config.py 后执行）
 uv run python scripts/build_zippo_case.py

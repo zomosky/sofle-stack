@@ -1,15 +1,16 @@
 {
-  "passed": 52,
-  "total": 52,
+  "version": "v4.0 Ultra-Slim",
+  "passed": 56,
+  "total": 56,
   "checks": [
     {
-      "check": "01_KB_Right_Shell_and_Feet_vs_ButterflyV2_Cradle_R",
+      "check": "01_KB_Right_Shell_and_Feet_vs_ButterflyV4_Cradle_R",
       "status": "PASS",
       "overlap_tri_pairs": 0,
       "min_clearance_mm": 0.02
     },
     {
-      "check": "02_KB_Left_Shell_and_Feet_vs_ButterflyV2_Cradle_L",
+      "check": "02_KB_Left_Shell_and_Feet_vs_ButterflyV4_Cradle_L",
       "status": "PASS",
       "overlap_tri_pairs": 0,
       "min_clearance_mm": 0.02
@@ -27,28 +28,58 @@
       "min_clearance_mm": 2.392
     },
     {
-      "check": "05_Folded_ButterflyV2_Cradle_R_vs_Base_R",
+      "check": "05_Folded_ButterflyV4_Cradle_R_vs_Base_R",
       "status": "PASS",
       "overlap_tri_pairs": 0,
       "min_clearance_mm": 0.02
     },
     {
-      "check": "06_Folded_ButterflyV2_Kickstand_vs_Cradle_R",
+      "check": "06_Folded_ButterflyV4_Kickstand_vs_Cradle_R",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.7
+      "min_clearance_mm": 0.3
     },
     {
-      "check": "07_Folded_ButterflyV2_Kickstand_vs_Base_R",
+      "check": "07_Folded_ButterflyV4_Kickstand_vs_Base_R",
       "status": "PASS",
       "overlap_tri_pairs": 0,
       "min_clearance_mm": 0.2
     },
     {
-      "check": "08_MainHinge_M3x16_vs_ButterflyV2_Cradle_and_Base",
+      "check": "08a_MainHinge_M2x25_and_Nut_vs_ButterflyV4_Assembly",
       "status": "PASS",
       "overlap_tri_pairs": 0,
       "min_clearance_mm": 0.08
+    },
+    {
+      "check": "08b_MainHinge_ScrewRunway_Clear_Y0_to_39",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.1
+    },
+    {
+      "check": "08c_Kickstand_2xM2x16_and_Nuts_vs_Assembly",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.08
+    },
+    {
+      "check": "08d_Kickstand_ExteriorEntry_BothSides_Clear",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.05
+    },
+    {
+      "check": "08e_TiltPods_4xM2x16_vs_Base_and_FoldedFeet",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.06
+    },
+    {
+      "check": "08f_All_Solid_Stepped_DPins_vs_Full_Assembly",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.03
     },
     {
       "check": "09_TopToTop_Dock_CradleR_vs_CradleL_Interlock",
@@ -60,151 +91,127 @@
       "check": "10_TopToTop_Dock_BaseR_vs_BaseL",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.402
+      "min_clearance_mm": 0.0
     },
     {
-      "check": "11_Tent_07deg_KB_and_Cradle_vs_DualBase",
+      "check": "11_Tent_08deg_KB_and_Cradle_vs_DualBase",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.346
+      "min_clearance_mm": 0.318
     },
     {
-      "check": "12_Tent_07deg_Kickstand_vs_Cradle",
+      "check": "12_Tent_08deg_Kickstand_vs_Cradle",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.7
+      "min_clearance_mm": 0.65
     },
     {
-      "check": "13_Tent_07deg_Kickstand_Seat_vs_TwinRails",
-      "status": "PASS",
-      "overlap_tri_pairs": 322,
-      "max_penetration_mm": 0.025,
-      "allow_touch_mm": 0.12
-    },
-    {
-      "check": "11_Tent_12deg_KB_and_Cradle_vs_DualBase",
+      "check": "13_Tent_08deg_Kickstand_Seat_vs_TwinRails",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.4
+      "min_clearance_mm": 0.0
     },
     {
-      "check": "12_Tent_12deg_Kickstand_vs_Cradle",
+      "check": "11_Tent_13deg_KB_and_Cradle_vs_DualBase",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.7
+      "min_clearance_mm": 0.45
     },
     {
-      "check": "13_Tent_12deg_Kickstand_Seat_vs_TwinRails",
-      "status": "PASS",
-      "overlap_tri_pairs": 670,
-      "max_penetration_mm": 0.025,
-      "allow_touch_mm": 0.12
-    },
-    {
-      "check": "11_Tent_16deg_KB_and_Cradle_vs_DualBase",
+      "check": "12_Tent_13deg_Kickstand_vs_Cradle",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.4
+      "min_clearance_mm": 0.65
     },
     {
-      "check": "12_Tent_16deg_Kickstand_vs_Cradle",
+      "check": "13_Tent_13deg_Kickstand_Seat_vs_TwinRails",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.7
+      "min_clearance_mm": 0.0
     },
     {
-      "check": "13_Tent_16deg_Kickstand_Seat_vs_TwinRails",
-      "status": "PASS",
-      "overlap_tri_pairs": 59,
-      "max_penetration_mm": 0.025,
-      "allow_touch_mm": 0.12
-    },
-    {
-      "check": "11_Tent_19deg_KB_and_Cradle_vs_DualBase",
+      "check": "11_Tent_17deg_KB_and_Cradle_vs_DualBase",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.4
+      "min_clearance_mm": 0.45
     },
     {
-      "check": "12_Tent_19deg_Kickstand_vs_Cradle",
+      "check": "12_Tent_17deg_Kickstand_vs_Cradle",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.7
+      "min_clearance_mm": 0.65
     },
     {
-      "check": "13_Tent_19deg_Kickstand_Seat_vs_TwinRails",
-      "status": "PASS",
-      "overlap_tri_pairs": 58,
-      "max_penetration_mm": 0.025,
-      "allow_touch_mm": 0.12
-    },
-    {
-      "check": "11_Tent_22deg_KB_and_Cradle_vs_DualBase",
+      "check": "13_Tent_17deg_Kickstand_Seat_vs_TwinRails",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.4
+      "min_clearance_mm": 0.0
     },
     {
-      "check": "12_Tent_22deg_Kickstand_vs_Cradle",
+      "check": "11_Tent_21deg_KB_and_Cradle_vs_DualBase",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.7
+      "min_clearance_mm": 0.45
     },
     {
-      "check": "13_Tent_22deg_Kickstand_Seat_vs_TwinRails",
+      "check": "12_Tent_21deg_Kickstand_vs_Cradle",
       "status": "PASS",
-      "overlap_tri_pairs": 51,
-      "max_penetration_mm": 0.025,
-      "allow_touch_mm": 0.12
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.65
+    },
+    {
+      "check": "13_Tent_21deg_Kickstand_Seat_vs_TwinRails",
+      "status": "PASS",
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.0
     },
     {
       "check": "11_Tent_25deg_KB_and_Cradle_vs_DualBase",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.4
+      "min_clearance_mm": 0.45
     },
     {
       "check": "12_Tent_25deg_Kickstand_vs_Cradle",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.7
+      "min_clearance_mm": 0.65
     },
     {
       "check": "13_Tent_25deg_Kickstand_Seat_vs_TwinRails",
       "status": "PASS",
-      "overlap_tri_pairs": 54,
-      "max_penetration_mm": 0.025,
-      "allow_touch_mm": 0.12
+      "overlap_tri_pairs": 0,
+      "min_clearance_mm": 0.0
     },
     {
       "check": "14_TiltPod_front_inner_Folded_Feet_vs_Base",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.301
+      "min_clearance_mm": 0.13
     },
     {
       "check": "15_TiltPod_front_inner_Folded_Short_vs_Tall",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.4
+      "min_clearance_mm": 0.13
     },
     {
       "check": "16_TiltPod_front_inner_Folded_Feet_vs_Cradle",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.4
+      "min_clearance_mm": 0.2
     },
     {
       "check": "17_TiltPod_front_inner_Deployed95_Short_vs_Base",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.31
+      "min_clearance_mm": 0.258
     },
     {
       "check": "18_TiltPod_front_inner_Deployed95_Tall_vs_Base",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.31
+      "min_clearance_mm": 0.258
     },
     {
       "check": "19_TiltPod_front_inner_Deployed95_Short_vs_FoldedTall",
@@ -216,31 +223,31 @@
       "check": "14_TiltPod_front_outer_Folded_Feet_vs_Base",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.301
+      "min_clearance_mm": 0.13
     },
     {
       "check": "15_TiltPod_front_outer_Folded_Short_vs_Tall",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.4
+      "min_clearance_mm": 0.13
     },
     {
       "check": "16_TiltPod_front_outer_Folded_Feet_vs_Cradle",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.4
+      "min_clearance_mm": 0.2
     },
     {
       "check": "17_TiltPod_front_outer_Deployed95_Short_vs_Base",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.31
+      "min_clearance_mm": 0.258
     },
     {
       "check": "18_TiltPod_front_outer_Deployed95_Tall_vs_Base",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.31
+      "min_clearance_mm": 0.258
     },
     {
       "check": "19_TiltPod_front_outer_Deployed95_Short_vs_FoldedTall",
@@ -252,31 +259,31 @@
       "check": "14_TiltPod_rear_inner_Folded_Feet_vs_Base",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.301
+      "min_clearance_mm": 0.13
     },
     {
       "check": "15_TiltPod_rear_inner_Folded_Short_vs_Tall",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.4
+      "min_clearance_mm": 0.13
     },
     {
       "check": "16_TiltPod_rear_inner_Folded_Feet_vs_Cradle",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.4
+      "min_clearance_mm": 0.2
     },
     {
       "check": "17_TiltPod_rear_inner_Deployed95_Short_vs_Base",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.31
+      "min_clearance_mm": 0.258
     },
     {
       "check": "18_TiltPod_rear_inner_Deployed95_Tall_vs_Base",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.31
+      "min_clearance_mm": 0.258
     },
     {
       "check": "19_TiltPod_rear_inner_Deployed95_Short_vs_FoldedTall",
@@ -288,37 +295,51 @@
       "check": "14_TiltPod_rear_outer_Folded_Feet_vs_Base",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.301
+      "min_clearance_mm": 0.13
     },
     {
       "check": "15_TiltPod_rear_outer_Folded_Short_vs_Tall",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.4
+      "min_clearance_mm": 0.13
     },
     {
       "check": "16_TiltPod_rear_outer_Folded_Feet_vs_Cradle",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.4
+      "min_clearance_mm": 0.2
     },
     {
       "check": "17_TiltPod_rear_outer_Deployed95_Short_vs_Base",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.31
+      "min_clearance_mm": 0.258
     },
     {
       "check": "18_TiltPod_rear_outer_Deployed95_Tall_vs_Base",
       "status": "PASS",
       "overlap_tri_pairs": 0,
-      "min_clearance_mm": 0.31
+      "min_clearance_mm": 0.258
     },
     {
       "check": "19_TiltPod_rear_outer_Deployed95_Short_vs_FoldedTall",
       "status": "PASS",
       "overlap_tri_pairs": 0,
       "min_clearance_mm": 0.4
+    },
+    {
+      "check": "20_TiltPod_OverCenterCam_48deg_Engaged",
+      "status": "PASS",
+      "overlap_tri_pairs": 124,
+      "max_penetration_mm": 0.147,
+      "allow_touch_mm": 0.25
+    },
+    {
+      "check": "21_TiltPod_HardStop_100deg_Engaged",
+      "status": "PASS",
+      "overlap_tri_pairs": 50,
+      "max_penetration_mm": 0.176,
+      "allow_touch_mm": 1.0
     }
   ]
 }

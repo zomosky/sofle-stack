@@ -33,7 +33,7 @@
 | **交互式焊接工作台** | [soldering_guide.html](./pcb/docs/soldering_guide.html) | 浏览器打开：真实黑油 PCB 逐步骤高亮引导，完成后实时叠加已焊实物元件 |
 | **外壳 3D 模型** | [out/step/](./out/step/) / [out/stl/](./out/stl/) / [bambu3mf/sofle_all.3mf](./bambu3mf/sofle_all.3mf) | 上下壳、校准块、内缩复位按键、ALPS 电源拨杆、免螺丝 EC11 旋钮、TPU TRRS 防尘塞与 Bambu 排版工程 |
 | **便携收纳盒** | [out/zippo/stl/](./out/zippo/stl/) / [bambu3mf/zippo_case_bambu_plated.3mf](./bambu3mf/zippo_case_bambu_plated.3mf) | 配套 Zippo 翻盖便携收纳盒打印件与 4 盘多色排版工程 |
-| **磁吸可调折叠支架** | [out/stand_butterfly/step/](./out/stand_butterfly/step/) / [out/stand_butterfly/stl/](./out/stand_butterfly/stl/) | 复用键盘既有 6 颗 `Φ6×2` 磁铁的 Butterfly 双轴骨架支架（`7°–25°` 横滚 + `±5°/±10°` 俯仰），详见 [STAND_GUIDE.md](./STAND_GUIDE.md) |
+| **磁吸可调折叠支架** | [out/stand_butterfly/step/](./out/stand_butterfly/step/) / [out/stand_butterfly/stl/](./out/stand_butterfly/stl/) / [bambu3mf/butterfly_stand_plated.3mf](./bambu3mf/butterfly_stand_plated.3mf) | 复用键盘既有 6 颗 `Φ6×2` 磁铁的 Butterfly v4 超薄双轴自锁支架（折平仅 `9.0 mm` / 合拢 `18.0 mm`、纯 M2 螺丝与实心阶梯 D 销全双兼容、`8°–25°` 倒钩横滚 + `±5°/±10°` 双重自锁俯仰 + 零参数 Bambu 三盘 3MF），详见 [STAND_GUIDE.md](./STAND_GUIDE.md) |
 | **ZMK 固件包** | [firmware/out/](./firmware/out/) | 编译好的左手（含 Studio）、右手、配对重置 3 个 `.uf2` 文件 |
 | **OLED 视觉预览** | [oled_preview.png](./firmware/oled_preview.png) | 12 套 OLED 页面（6 独立 + 6 双屏联动，含犀利斜眼/鱼缸/激光对战/心电波形/气象风暴）1:1 像素渲染图 |
 | **固件开发文档** | [firmware/README.md](./firmware/README.md) | 本地 Docker 一键重编脚本与源码结构说明 |
@@ -87,7 +87,10 @@
 | **绝缘与粘接辅材** | Kapton 高温绝缘胶带、401 或 AB 胶、无铅焊锡丝（`0.6 mm`）、助焊膏 | 若干 | Kapton 胶带用于隔离主控 USB-C 金属外壳与背面焊盘 |
 | **轴体与键帽** | 任意 MX 5 脚/3 脚机械轴 ×58 + 1U/1.5U 键帽一套 + EC11 旋钮帽 ×2 | 1 套 | 58 键标准 Sofle 配列 |
 
-> **若同时制作 Butterfly 磁吸折叠支架（可选，一对左右手）**：额外备齐 `Φ6 × 2 mm` 钕磁铁 **16 颗**（每半 6 颗吸附键盘 + 2 颗折叠合拢吸扣）、`Φ8 × 2.5 mm` 半圆硅胶防滑垫 **8 颗**；转轴支持**零螺丝 3D 打印 D 型插销**或 **M3 螺丝模式**（需 `M3×16` ×12、主铰链 4 + 俯仰脚 8，`M3×12/14` ×4，`M3` 螺母 ×8）。
+> **若同时制作 Butterfly v4 超薄磁吸折叠支架（可选，一对左右手）**：通用必选件为 `Φ6 × 2 mm` **N52** 圆形强磁 **20 颗**（每半 6 颗平齐主吸 + 4 颗折叠吸扣，与键盘底壳同规格）与 `Φ8 × 2.5 mm` 硅胶垫 **8 颗**；3 类转轴孔位全部双兼容，可自由选择 3 种紧固组合（均与键盘外壳同属 **M2 螺系**）：
+> - **方案 A（全金属 M2 螺丝，阻尼可调）**：`M2×25` 内六角 ×2、`M2×16` 内六角 ×12、`M2` 六角螺母（DIN 934）×6；
+> - **方案 B（推荐混合组合）**：**B1 极简混搭**（主铰链 `M2×25` ×2 + `M2` 螺母 ×2，撑杆与俯仰脚用打印插销 ×12），或 **B2 省心首推**（主铰链 `M2×25` ×2 + 撑杆 `M2×16` ×4 + `M2` 螺母 ×6，俯仰脚用阶梯插销 ×8 免自攻）；
+> - **方案 C（全打印零螺丝）**：0 螺丝 0 螺母，直接打印配套 14 根实心阶梯轴颈 D 型插销（`butterfly_pin_main_hinge` ×2 + `butterfly_pin_kickstand` ×4 + `butterfly_pin_tilt_foot` ×8，仅约 `1.3 g`）。完整规格与图解见 [STAND_GUIDE.md](./STAND_GUIDE.md#6-完整螺丝规格打印插销规格与三种组合方案)。
 
 ---
 
@@ -113,7 +116,7 @@
 | **免螺丝 EC11 旋钮** | `sofle_ec11_knob.step` | **2** | PETG / ASA / PLA+ | 底面平放直打，**零支撑**（柔性开槽 D 轴自锁，免机米螺丝） |
 | **TRRS 防尘塞** | `sofle_trrs_plug.step` | **2** | **TPU 95A / 90A** | 外端面朝下直打，**零支撑**（约 60 秒完成，无线模式齐平封口） |
 | **可选：Zippo 便携盒** | [out/zippo/stl/](./out/zippo/stl/) 或 [bambu3mf/zippo_case_bambu_plated.3mf](./bambu3mf/zippo_case_bambu_plated.3mf) | 1 套 | 外壳 PETG/ASA + 内衬 TPU | 装包便携收纳与防压保护 |
-| **可选：Butterfly 磁吸支架** | [out/stand_butterfly/stl/](./out/stand_butterfly/stl/)（双轴骨架 10 件） | 1 套 | PETG / ASA（建议 4 层墙） | **全程零支撑**（一对约 `125 g`），横滚 `7°–25°` 6 档 + 俯仰 `±5°/±10°` 内嵌翻折脚，绕开四角脚垫 |
+| **可选：Butterfly v4 超薄磁吸支架** | [bambu3mf/butterfly_stand_plated.3mf](./bambu3mf/butterfly_stand_plated.3mf)（纯净三盘，零内置打印参数）或 [out/stand_butterfly/stl/](./out/stand_butterfly/stl/) | 1 套 | PETG / ASA（建议 4 层墙） | **全程零支撑**（一对约 `86 g`，单半折平 `9.0 mm`），第 1 盘右手 11 件可先单盘试打、第 2 盘左手 11 件、第 3 盘可选 14 根实心 D 销 |
 
 - **通用切片建议（0.4 mm 喷嘴）**：
   - 层高 **`0.20 mm`**，在上下壳外周弧形肩面开启**可变层高（`0.08–0.12 mm`）**可大幅消除层纹；
@@ -132,16 +135,16 @@
 
 ![Zippo 便携盒装配顺序示意](./renders/zippo/08_zippo_assembly_sequence.png)
 
-#### 可选配件：Butterfly 磁吸可调折叠支架
+#### 可选配件：Butterfly v4 超薄磁吸可调折叠支架
 
-直接复用键盘底壳内既有的 6 颗 `Φ6 × 2 mm` 强磁，无需改动键盘本体，详细参数、单件尺寸与装配见 [STAND_GUIDE.md](./STAND_GUIDE.md)：
+统一采用单层 `Φ6 × 2 mm` **N52** 强磁复用键盘底壳磁吸位，无需改动键盘本体，并附带零内置打印参数的 Bambu Studio 纯净三盘工程 [`bambu3mf/butterfly_stand_plated.3mf`](./bambu3mf/butterfly_stand_plated.3mf)，详细规格、螺丝/插销组合与分步安装指导见 [STAND_GUIDE.md](./STAND_GUIDE.md)：
 
-- **调角范围**：横滚 Tenting 6 档（`7° / 12° / 16° / 19° / 22° / 25°`）+ 前后俯仰 Tilt（`-5° / -10°` 负倾角与 `+5° / +10°` 正倾角）；
-- **折叠与收纳**：单半折平 `12.8 mm`，左右顶面对吸合拢 `25.6 mm`，一对耗材约 `125 g`（PETG，4 层墙）。
+- **超薄减重与全关节自锁**：上托架 `4.5 mm` + 底座 `4.5 mm` = 单半折平 **`9.0 mm`**、左右合拢 **`18.0 mm`**（较 v3.1 减薄 `29.7%`），一对耗材约 **`86 g`**（PETG，4 层墙）；支持横滚 5 档（`8° / 13° / 17° / 21° / 25°`，`2.00 mm` 深 `-15°` 倒钩防脱 + 中窗 PETG 弹性收纳卡扣）与前后俯仰（`±5° / ±10°`，`0°` 卡窝 + `48°` 过中心 `95°` 锁定凸轮 + 平底接触面）；
+- **纯 M2 螺系 + 实心阶梯 D 销双兼容**：主铰链（`M2×25` + 螺母）、撑杆窗外直入（`M2×16` + 螺母）、俯仰脚外通内盲自攻（`M2×16`）全部共享双兼容 `Φ2.40 mm` 45° 平顶水滴孔，可全金属、按关节混合搭配或零螺丝纯 D 销快装；配 `F4/M5` 折平防扭锥销与内外反向错位四向互锁挡唇。
 
-![Butterfly 双轴悬浮支架：19° 横滚加 -10° 负倾角实景与裸骨架特写](./renders/stand_butterfly/01_hero_butterfly_floating_kb.png)
+![Butterfly v4 超薄双轴悬浮支架：17° 横滚加 -10° 负倾角实景与 9 mm 裸骨架特写](./renders/stand_butterfly/01_hero_butterfly_floating_kb.png)
 
-![Butterfly 闭合三角桁架、四处内嵌俯仰脚仓与四角脚垫绕行实证](./renders/stand_butterfly/02_butterfly_top_and_bottom_sculpture.png)
+![Butterfly v4 闭合三角桁架、四处自锁俯仰脚仓与四角脚垫绕行实证](./renders/stand_butterfly/02_butterfly_top_and_bottom_sculpture.png)
 
 ---
 
@@ -355,26 +358,33 @@
 
 ![TPU 双唇中空 TRRS 防尘塞齐平装配实景与剖面特写](./renders/14_trrs_dust_plug_closeup.png)
 
-### 5.2 可选外挂组装：Butterfly 磁吸可调折叠支架
+### 5.2 可选外挂组装：Butterfly v4 超薄磁吸可调折叠支架
 
-支架不改动键盘本体，按以下 4 步装配（详细图示见 [STAND_GUIDE.md](./STAND_GUIDE.md)）：
+支架不改动键盘本体，全部横向轴孔均为 `Φ2.40 mm` 45° 平顶水滴孔（俯仰脚内墙为 `Φ1.80 × 2.55 mm` 盲孔），三类关节均支持**全金属纯 M2 螺丝 / 推荐混合组合 / 全打印实心阶梯 D 销**自由搭配（完整规格对比、微距特写与 Bambu 三盘说明见 [STAND_GUIDE.md](./STAND_GUIDE.md)）：
 
-1. **磁铁极性核对与压装（先试吸再压平）**：
-   - 将装好的右手键盘底面悬在右手上托架（`butterfly_cradle_right`）上方，逐孔放入 6 颗 `Φ6 × 2 mm` 磁铁，确认 6 颗均与键盘底壳明显相吸后再压平（顶面微沉 `0.15 mm`）；若装反，用细针从背面 `Φ2.2 mm` 顶出孔顶出重装。
-   - 左手同理对照左手键盘装入；装完后将左右上托架**顶面对顶面靠拢**，6 对磁铁应全部自动相吸，错位防滑唇咬合无干涉。
-   - 折叠合拢吸扣磁铁（每半 2 颗）压入上托架底面与底座顶面的 `(19.0, 31.5)` 磁槽，合拢前核对极性相吸。
-2. **先装 U 型撑杆**：
-   - **螺丝模式**：从上托架底面把 2 颗 `M3` 螺母塞进中窗两侧螺母槽，放入 `butterfly_kickstand`，从撑杆 U 型开口内侧向外拧入 `2 × M3 × 12/14` 螺丝；
-   - **零螺丝模式**：直接从撑杆 U 型开口内侧向外推入 2 根打印好的 D 型插销（`butterfly_pin_kickstand`）直到倒钩卡入槽内。
-3. **装入底座前后二段翻折俯仰脚**：
-   - 把短脚（`butterfly_tilt_foot_short`，`±5°`）套入长脚 U 型框（`butterfly_tilt_foot_tall`，`±10°`），成对装入底座前后 4 处通窗——注意**内侧窗朝 `+X` 折平、外侧窗朝 `-X` 折平**，翻出 `95°` 时呈外八字顶紧仓壁；从底座前后外沿穿入 `M3 × 16/18` 螺丝，或推入 `butterfly_pin_tilt_foot`。
-4. **合装五节主铰链与底座防滑垫**：
-   - 对插上托架（`K2 / K4`）与底座（`K1 / K3 / K5`）五节铰链；螺丝模式下从 `K3` 外脊塞入 2 颗 `M3` 螺母，从两端拧入 `2 × M3 × 16`；零螺丝模式直接从两端推入 `butterfly_pin_main_hinge`。
-   - 在底座底面 4 处浅定位槽粘贴 `Φ8 × 2.5 mm` 半圆硅胶防滑垫，测试磁吸手感、6 档横滚卡位与前后俯仰二段脚即完成。
+![Butterfly v4 安装结构指导与纯 M2 螺丝 / 阶梯插销组合速查总图](./renders/stand_butterfly/10_butterfly_assembly_and_hardware_guide.png)
 
-![Butterfly 双轴模式展示：7° 平放 / 16° 加 -10° 负倾角 / 25° 加 +10° 正倾角](./renders/stand_butterfly/03_butterfly_angles_10_20_35.png)
+1. **N52 磁铁极性核对与压装（先试吸再压平）**：
+   - 将装好的右手键盘底面悬在右手上托架（`butterfly_cradle_right`）上方，逐孔放入 6 颗 `Φ6 × 2 mm` **N52** 强磁，确认 6 处均与键盘底壳明显相吸后再压到与顶面 **`0 mm` 平齐**（槽深 `2.05 mm`）；装反可用细针从背面 `Φ2.2 mm` 顶出孔顶出重装。
+   - 左手同理对照左手键盘装入；装完后将左右上托架**顶面对顶面靠拢**，6 对磁铁应全部相吸，内外反向错位挡唇实现 `±X / ±Y` 四向互锁。
+   - 将每半 4 颗 N52 折叠吸扣磁铁分别压入上托架底面与底座顶面的 `(19.0, 31.5)` 与 `(36.0, 82.0)` 两组磁槽，压紧前核对两两相吸。
+2. **装入 U 型撑杆（前后窗外直入 + 弹性收纳卡扣）**：
+   - 将 `butterfly_kickstand` 放入上托架中窗（横杆朝内侧 `-X`），确认折平时中窗两侧 PETG 弹片能“咔哒”卡住撑杆两侧凹槽；
+   - **螺丝模式（方案 A / B2）**：把 2 颗 `M2` 螺母（DIN 934）水平卡入撑杆两臂内侧 `60° V` 槽防转仓，从上托架前后平整外坐面（`Y = 29 / 84`）窗外直入拧紧 `2 × M2 × 16` 螺丝；
+   - **插销模式（方案 B1 / C）**：从前后窗外直接将 2 根 `butterfly_pin_kickstand`（总长 `16.2 mm`）垂直推到底，靠前端 `7.0 mm @ Φ2.28` 紧固段吃住窗壁。
+3. **装入底座前后 4 处二段自锁俯仰脚（注意外八字折平方向）**：
+   - 把弹性开槽短脚（`butterfly_tilt_foot_short`，`9.54 mm / ±5°`）卡入长脚 U 型框（`butterfly_tilt_foot_tall`，`15.00 mm / ±10°`），成对放进底座前后 4 处通窗——注意**内侧窗朝 `+X`（铰链侧）折平、外侧窗朝 `-X`（拇指侧）折平**，翻出推过 `48°` 凸轮后在 `95°` 呈外八字双向锁紧；
+   - **螺丝模式（方案 A）**：从底座前后外沿穿入 `M2 × 16` 螺丝，垂直自攻旋入内墙 `Φ1.80 × 2.55 mm` 盲孔约 `2.4 mm`（吃丝 6 圈，略带阻力即停切勿暴力滑丝）；
+   - **插销模式（方案 B1 / B2 / C，免自攻最省心）**：直接从外沿推入三段阶梯 `butterfly_pin_tilt_foot`（总长 `17.9 mm`），使尾端 `Φ1.74` 细尖压入盲孔、前端 `Φ2.28` 紧固段咬住外墙。
+4. **合装齐平三节单栓主铰链与粘贴防滑垫**：
+   - 对插上托架（`K2`）与底座（`K1 / K3`）三节齐平铰链；
+   - **螺丝模式（方案 A / B1 / B2）**：从上方将 1 颗 `M2` 螺母落入 `K3` 后方开放式螺母仓（`Y = 61.4–63.6`），从前端无遮挡方向（`-Y`）直穿 `1 × M2 × 25` 螺丝拧紧至手感阻尼适中；
+   - **插销模式（方案 C）**：从前端 `-Y` 直穿 `1 × butterfly_pin_main_hinge`（总长 `25.5 mm`），双端 `Φ2.28 / Φ2.26` 阶梯段同时锚定 `K1 / K3`。
+   - 在底座底面 4 处 `0.60 mm` 浅槽粘贴 `Φ8 × 2.5 mm` 半圆硅胶防滑垫（光滑桌面可在俯仰脚 `95°` 平底面补贴薄硅胶防滑条），依次试一遍 `9.0 mm` 折平防扭锥销、撑杆收纳弹片、`8°–25°` 五档 `-15°` 倒钩横滚、俯仰脚 `0°/95°` 双向锁止与 `18.0 mm` 左右四向互锁对吸即完成。
 
-![Butterfly 12.8 mm 折平与 25.6 mm 左右顶面对吸错位互锁实景及 X 光透视](./renders/stand_butterfly/04_butterfly_folded_and_docking.png)
+![Butterfly v4 双轴模式展示：8° 平放 / 17° 加 -10° 负倾角 / 25° 加 +10° 正倾角](./renders/stand_butterfly/03_butterfly_angles_10_20_35.png)
+
+![Butterfly v4 9.0 mm 超薄折平与 18.0 mm 左右顶面对吸四向错位互锁实景及 X 光透视](./renders/stand_butterfly/04_butterfly_folded_and_docking.png)
 
 ---
 
