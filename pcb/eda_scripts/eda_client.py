@@ -102,8 +102,9 @@ class EasyEDAClient:
 
         req = urllib.request.Request(url, data=data, headers=headers, method=method)
         eff_timeout = timeout if timeout is not None else self.timeout
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         try:
-            with urllib.request.urlopen(req, timeout=eff_timeout) as resp:
+            with opener.open(req, timeout=eff_timeout) as resp:
                 raw = resp.read().decode("utf-8")
                 return resp.status, json.loads(raw) if raw else {}
         except urllib.error.HTTPError as exc:

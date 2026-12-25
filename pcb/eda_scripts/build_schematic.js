@@ -28,7 +28,7 @@
 
 const POWER_NET_NAMES = new Set([
   'VCC', '+3V3', '+3.3V', '3V3', '+5V', '5V', 'VBUS',
-  'RAW', 'VBAT', 'BAT_POS', 'B+', 'B_RAW+', 'VBAT_SW', 'VLED', 'LED_VCC', 'VCC_LED',
+  'RAW', 'U1_RAW', 'VBAT', 'BAT_POS', 'B+', 'B_RAW+', 'VBAT_SW', 'VLED', 'LED_VCC', 'VCC_LED',
 ]);
 
 const GROUND_NET_NAMES = new Set([
@@ -46,19 +46,13 @@ const GROUND_NET_NAMES = new Set([
  * stubs ALWAYS point strictly outward regardless of symbol mirroring/rotation!
  */
 function computeOutwardStubVector(pinX, pinY, compX, compY, pinRot, stubLen = 20) {
-  const dx = pinX - compX;
-  const dy = pinY - compY;
-  if (Math.abs(dx) >= Math.abs(dy) && Math.abs(dx) > 1e-3) {
-    return dx >= 0 ? { dx: stubLen, dy: 0, portRot: 180 } : { dx: -stubLen, dy: 0, portRot: 0 };
-  }
-  if (Math.abs(dy) > 1e-3) {
-    return dy >= 0 ? { dx: 0, dy: stubLen, portRot: 270 } : { dx: 0, dy: -stubLen, portRot: 90 };
-  }
-  const r = ((Number(pinRot) || 0) % 360 + 360) % 360;
+  const r = ((Math.round(Number(pinRot) || 0) % 360) + 360) % 360;
   if (r === 0) return { dx: -stubLen, dy: 0, portRot: 0 };
   if (r === 180) return { dx: stubLen, dy: 0, portRot: 180 };
   if (r === 90) return { dx: 0, dy: -stubLen, portRot: 90 };
-  return { dx: 0, dy: stubLen, portRot: 270 };
+  if (r === 270) return { dx: 0, dy: stubLen, portRot: 270 };
+  const dx = pinX - compX;
+  return dx >= 0 ? { dx: stubLen, dy: 0, portRot: 180 } : { dx: -stubLen, dy: 0, portRot: 0 };
 }
 
 /**
@@ -134,7 +128,9 @@ async function drawSchematicZones(zones) {
  * }
  */
 async function placeSchematicBatch(components) {
-  const projLib = await eda.lib_LibrariesList.getProjectLibraryUuid();
+  const _projInfo = await eda.dmt_Project.getCurrentProjectInfo();
+  const _rawProjLib = await eda.lib_LibrariesList.getProjectLibraryUuid();
+  const projLib = (_rawProjLib && _rawProjLib !== 'project') ? _rawProjLib : (_projInfo?.uuid || _rawProjLib);
   if (!projLib) throw new Error('No active EasyEDA project.');
 
   const devCache = {};

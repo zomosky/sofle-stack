@@ -43,8 +43,8 @@
     "bottom_split_z": -4.8,
     "battery_top_safety_z": -5.199999999999999,
     "hs_relief_floor_z": -5.199999999999999,
-    "battery_cell_nominal_top_z": -6.0,
-    "standoff_bottom_seat_z": -8.5,
+    "battery_cell_nominal_top_z": -6.1,
+    "standoff_bottom_seat_z": -9.15,
     "mx125_pocket_bottom_z": -8.6,
     "battery_bay_bottom_z": -10.399999999999999,
     "magnet_top_z": -10.05,
@@ -2786,12 +2786,12 @@
         "pcb_keepout_dia_mil": 212.5984,
         "standoff_od_mm": 3.2,
         "standoff_z_range_mm": [
-          -8.5,
+          -9.15,
           3.5
         ],
-        "top_foam_sleeve_dia_mm": 3.7,
+        "top_foam_sleeve_dia_mm": 3.5,
         "bottom_socket_bore_dia_mm": 4.2,
-        "bottom_seat_z_mm": -8.5,
+        "bottom_seat_z_mm": -9.15,
         "bottom_seat_pad_od_mm": 5.2,
         "bottom_countersink_dia_mm": 4.5,
         "note": "Drill center MUST match exact src/config.py coordinates (eliminates up to 0.355mm eccentricity present in legacy KiCad HOLE_M2_TH pad offset, e.g. TH4 pad at 123.9,85.25 vs origin 124.125,84.975)."
@@ -2814,12 +2814,12 @@
         "pcb_keepout_dia_mil": 212.5984,
         "standoff_od_mm": 3.2,
         "standoff_z_range_mm": [
-          -8.5,
+          -9.15,
           3.5
         ],
-        "top_foam_sleeve_dia_mm": 3.7,
+        "top_foam_sleeve_dia_mm": 3.5,
         "bottom_socket_bore_dia_mm": 4.2,
-        "bottom_seat_z_mm": -8.5,
+        "bottom_seat_z_mm": -9.15,
         "bottom_seat_pad_od_mm": 5.2,
         "bottom_countersink_dia_mm": 4.5,
         "note": "Drill center MUST match exact src/config.py coordinates (eliminates up to 0.355mm eccentricity present in legacy KiCad HOLE_M2_TH pad offset, e.g. TH4 pad at 123.9,85.25 vs origin 124.125,84.975)."
@@ -2842,12 +2842,12 @@
         "pcb_keepout_dia_mil": 212.5984,
         "standoff_od_mm": 3.2,
         "standoff_z_range_mm": [
-          -8.5,
+          -9.15,
           3.5
         ],
-        "top_foam_sleeve_dia_mm": 3.7,
+        "top_foam_sleeve_dia_mm": 3.5,
         "bottom_socket_bore_dia_mm": 4.2,
-        "bottom_seat_z_mm": -8.5,
+        "bottom_seat_z_mm": -9.15,
         "bottom_seat_pad_od_mm": 5.2,
         "bottom_countersink_dia_mm": 4.5,
         "note": "Drill center MUST match exact src/config.py coordinates (eliminates up to 0.355mm eccentricity present in legacy KiCad HOLE_M2_TH pad offset, e.g. TH4 pad at 123.9,85.25 vs origin 124.125,84.975)."
@@ -2870,12 +2870,12 @@
         "pcb_keepout_dia_mil": 212.5984,
         "standoff_od_mm": 3.2,
         "standoff_z_range_mm": [
-          -8.5,
+          -9.15,
           3.5
         ],
-        "top_foam_sleeve_dia_mm": 3.7,
+        "top_foam_sleeve_dia_mm": 3.5,
         "bottom_socket_bore_dia_mm": 4.2,
-        "bottom_seat_z_mm": -8.5,
+        "bottom_seat_z_mm": -9.15,
         "bottom_seat_pad_od_mm": 5.2,
         "bottom_countersink_dia_mm": 4.5,
         "note": "Drill center MUST match exact src/config.py coordinates (eliminates up to 0.355mm eccentricity present in legacy KiCad HOLE_M2_TH pad offset, e.g. TH4 pad at 123.9,85.25 vs origin 124.125,84.975)."
@@ -2948,7 +2948,7 @@
     "controller_cavity": {
       "x_range_mm": [
         8.55,
-        27.85
+        27.75
       ],
       "y_range_mm": [
         68.8,
@@ -2956,7 +2956,7 @@
       ],
       "rect_mil": {
         "xmin": 336.6142,
-        "xmax": 1096.4567,
+        "xmax": 1092.5197,
         "ymin": 2708.6614,
         "ymax": 4350.3937
       },
@@ -2964,8 +2964,8 @@
         -5.3,
         10.700000000000001
       ],
-      "cavity_center_x_mm": 18.2,
-      "cavity_width_mm": 19.3,
+      "cavity_center_x_mm": 18.15,
+      "cavity_width_mm": 19.2,
       "safe_under_mcu_z_mm": [
         0.0,
         5.6
@@ -4295,8 +4295,8 @@
   "bottom_side_constraints": {
     "battery_bay_406080": {
       "x_range_mm": [
-        28.0,
-        110.0
+        27.5,
+        112.5
       ],
       "y_range_mm": [
         21.5,
@@ -4309,21 +4309,21 @@
         "ymax": 3287.4016
       },
       "center_xy_mm": [
-        69.0,
+        70.0,
         52.5
       ],
       "bay_size_mm": [
-        82.0,
+        85.0,
         62.0,
         5.2
       ],
       "nominal_battery_mm": [
-        80.0,
+        81.0,
         60.0,
-        4.0
+        3.9
       ],
       "battery_top_safety_z_mm": -5.199999999999999,
-      "battery_cell_nominal_top_z_mm": -6.0,
+      "battery_cell_nominal_top_z_mm": -6.1,
       "bay_bottom_z_mm": -10.399999999999999,
       "max_pcb_underside_protrusion_mm": 2.35,
       "min_allowed_component_z_mm": -3.95,
@@ -4352,17 +4352,17 @@
     },
     "battery_wire_channel": {
       "x_range_mm": [
-        18.0,
-        30.0
+        19.0,
+        29.0
       ],
       "y_range_mm": [
-        77.0,
+        60.0,
         88.0
       ],
       "rect_mil": {
-        "xmin": 708.6614,
-        "xmax": 1181.1024,
-        "ymin": 3031.4961,
+        "xmin": 748.0315,
+        "xmax": 1141.7323,
+        "ymin": 2362.2047,
         "ymax": 3464.5669
       },
       "floor_z_mm": -8.6,
@@ -4485,12 +4485,12 @@
       {
         "id": "M4",
         "cad_xy_mm": [
-          120.0,
-          34.0
+          122.0,
+          36.0
         ],
         "easyeda_xy_mil": [
-          4724.4094,
-          1338.5827
+          4803.1496,
+          1417.3228
         ],
         "pocket_dia_mm": 6.2,
         "magnet_dia_mm": 6.0,

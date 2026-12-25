@@ -187,10 +187,10 @@ def main() -> None:
         },
     ]
 
-    # Controller cavity & ProMicro reversible constraint
-    ctrl_cav_x = [8.55, 27.85]
+    # Controller cavity & ProMicro reversible constraint (synced directly to cfg.ctrl_cav_x1_lower!)
+    ctrl_cav_x = [8.55, cfg.ctrl_cav_x1_lower]
     ctrl_cav_y = [68.80, 110.50]
-    ctrl_cav_cx = round((ctrl_cav_x[0] + ctrl_cav_x[1]) / 2.0, 4)  # 18.20
+    ctrl_cav_cx = round((ctrl_cav_x[0] + ctrl_cav_x[1]) / 2.0, 4)  # 18.15
 
     # OLED / nice!view & acrylic alignment
     oled_hdr = geom["oled_headers"][0]["pad_bbox_cad"]

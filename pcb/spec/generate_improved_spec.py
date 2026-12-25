@@ -92,7 +92,7 @@ def build_promicro_pads(origin_xy: list[float]) -> tuple[list[dict[str, Any]], d
         "21": "VCC",
         "22": "RESET",
         "23": "GND",
-        "24": "",            # RAW (VBUS 5V on nice!nano v2) — strictly isolated from LiPo BAT_POS!
+        "24": "U1_RAW",      # RAW pin (Set A+B tied to U1_RAW; isolated from BAT_POS via default-OPEN JP_BAT_RAW!)
     }
 
     pads: list[dict[str, Any]] = []
@@ -1233,6 +1233,32 @@ def build_improved_spec() -> dict[str, Any]:
             pads=make_2pin_rev_smd_pads(xy[0], xy[1], rot, 0.60, 0.80, 1.20, n1, n2),
         )
 
+    # 11b-2. High-Current Reversible Battery-to-RAW Solder Jumper (JP_BAT_RAW — Default OPEN / NO!)
+    # Placed at (18.40, 88.20) inside mx125_deep_pocket: clears v4.5 power slider antilift_block (Y>=101.80)
+    # by +12.80mm, rear_ski (Y>=96.50) by +7.50mm, CN1 plug tail (~91.5) by +2.50+mm, and R_HAND by >=1.77mm!
+    add_comp(
+        ref="JP_BAT_RAW",
+        value="SJ2_Power_Open",
+        category="solder_jumper",
+        footprint="SJ2_Power_Open_Rev",
+        lcsc_part="N/A (Solder Jumper)",
+        mpn="PCB High-Current Solder Jumper 2-Pad (1.30x1.60mm, 0.30mm gap)",
+        description="Default-OPEN (NO) reversible dual-side high-current solder bridge connecting switched BAT_POS (Pin 1) to U1_RAW / Pin 24 (Pin 2). Recommended: bridge on TOP face alongside JP1..4 / JP5..8 (zero underside protrusion, >4.5mm gap below ProMicro) — or on active underside (one side only) — ONLY for ProMicro nRF52840 / nice!nano v2 / SuperMini wireless builds. NEVER bridge for ATmega32U4 / RP2040 5V VBUS-on-RAW MCUs!",
+        assembly_mode="reversible_dual_pad_top_recommended",
+        installed_side_right_half="top",
+        installed_side_left_half="top",
+        pcb_layer_native="F.Cu+B.Cu",
+        cad_xy_mm=[18.40, 88.20],
+        cad_rot_deg=0.0,
+        body_size_mm=[3.10, 1.80, 0.40],
+        top_protrusion_mm=0.40,
+        bottom_protrusion_mm=0.40,
+        populate_default=False,
+        populate_mode_notes="DEFAULT OPEN (NO, zero factory copper bridge). For ProMicro nRF52840 / nice!nano v2 where RAW==B+ via onboard charger: bridge ONE side only — TOP face recommended (F.Cu Right / B.Cu Left, right alongside JP1..8 before soldering U1 headers, >4.5mm air gap under ProMicro, zero underside bump) or active underside. Leave STRICTLY OPEN for ATmega32U4 / RP2040!",
+        pin_to_net={"1": "BAT_POS", "2": "U1_RAW"},
+        pads=make_2pin_rev_smd_pads(18.40, 88.20, 0.0, 0.80, 1.30, 1.60, "BAT_POS", "U1_RAW"),
+    )
+
     # 11c. 3-Pad Underside Solder Jumpers (JP_CS_SEL, J6, J4, J5)
     sj3_list = [
         ("JP_CS_SEL", "SJ3_Open", [18.40, 78.80], 0.0, "HAND_OR_CS", "DISP_CS", "DATA",
@@ -1379,7 +1405,7 @@ def build_improved_spec() -> dict[str, Any]:
             if nname:
                 net_pins[nname].append({"ref": c["ref"], "pin": pnum, "category": c["category"]})
 
-    power_nets = {"VCC", "GND", "BAT_POS", "B_RAW+"}
+    power_nets = {"VCC", "GND", "BAT_POS", "B_RAW+", "U1_RAW"}
     nets_summary: list[dict[str, Any]] = []
     for nname in sorted(net_pins.keys()):
         pins = net_pins[nname]
@@ -1399,7 +1425,14 @@ def build_improved_spec() -> dict[str, Any]:
             "component": "U1 (Pro Micro / nice!nano v2)",
             "strategy": "Symmetric Staggered Dual-Set Through-Hole (48 pads: Set A cx=17.75, Set B cx=18.65, ΔX=0.90, ΔY=1.27)",
             "flip_math": "Set A (Left=1..12, Right=24..13) and Set B (Left=24..13, Right=1..12) are exact Y-mirror reflections. Flipping PCB around Y maps Set B (Right Half face-down) onto Set A (Left Half face-down), preserving all 24 pins identically while keeping nice!nano within shell cavity [8.55, 27.85] with >=0.20mm clearance on BOTH halves.",
-            "power_reversal_risk": "ZERO (VCC=Pin21, GND=Pin3/4/23, RAW=Pin24 isolated from B+)",
+            "power_reversal_risk": "ZERO (VCC=Pin21, GND=Pin3/4/23, RAW=Pin24->U1_RAW strictly isolated from BAT_POS via default-OPEN JP_BAT_RAW)",
+            "verified": True,
+        },
+        {
+            "component": "JP_BAT_RAW (High-Current BAT_POS <-> U1_RAW Solder Bridge)",
+            "strategy": "Reversible Dual-Side Default-OPEN (NO) Wide SMD Pads (1.30x1.60mm @ ±0.80mm, 0.30mm gap) at (18.40, 88.20)",
+            "flip_math": "Centered strictly on X=18.40mm inside controller cavity (top) & mx125_deep_pocket (bottom), +12.80mm clear of v4.5 power slider antilift_block, +5.15mm clear of CN1 pads, >=1.77mm clear of R_HAND_PU/PD, and >4.5mm below face-down ProMicro on TOP face. Non-polarized 2-pad reversible bridge (F.Cu+B.Cu): bridge ONE side (TOP face recommended right beside JP1..8, or active underside) to join switched BAT_POS to U1_RAW (Pin 24 Set A+B) for zero-flywire nRF52840/nice!nano builds; leaving OPEN preserves 100% 5V-VBUS safety for ATmega32U4/RP2040.",
+            "power_reversal_risk": "ZERO (default NO; only bridge for nRF52840/nice!nano where RAW==B+ behind charger IC)",
             "verified": True,
         },
         {
@@ -1469,13 +1502,14 @@ def build_improved_spec() -> dict[str, Any]:
         "copper_weight_oz": 1.0,
         "surface_finish": "HASL (Lead-Free) or ENIG",
         "trace_widths_mm": {
-            "Power_trunk": {"nets": ["VCC", "GND", "BAT_POS", "B_RAW+"], "min": 0.50, "recommended": 0.65, "max": 0.80},
+            "Power_trunk": {"nets": ["VCC", "GND", "BAT_POS", "B_RAW+", "U1_RAW"], "min": 0.50, "recommended": 0.65, "max": 0.80},
+            "Battery_RAW_trunk": {"nets": ["B_RAW+", "BAT_POS", "U1_RAW"], "min": 0.65, "recommended": 0.65, "max": 0.80},
             "Signal_matrix_and_control": {"nets": ["row0..4", "col0..4", "SW25A", "SW25B", "ENCA", "ENCB", "SDA", "SCL", "DATA", "/i2c_d", "/i2c_c", "RESET", "HAND_OR_CS", "DISP_CS"], "min": 0.20, "recommended": 0.25},
             "HighSpeed_LED_data": {"nets": ["LED", "LED_DIN", "lights", "/underglow", "/backlight", "Net-(SW*)", "Net-(D3*)"], "min": 0.20, "recommended": 0.25},
         },
         "vias_mm": {
             "standard_signal": {"outer_dia": 0.55, "drill": 0.30, "annular_ring": 0.125, "note": "Fixes all 600 legacy 0.40/0.30mm (0.05mm annular) JLCPCB violations!"},
-            "power_and_gnd_stitching": {"outer_dia": 0.60, "drill": 0.30, "annular_ring": 0.150, "note": "Recommended for VCC, BAT_POS, B_RAW+, and GND stitching."},
+            "power_and_gnd_stitching": {"outer_dia": 0.60, "drill": 0.30, "annular_ring": 0.150, "note": "Recommended for VCC, BAT_POS, B_RAW+, U1_RAW, and GND stitching."},
         },
         "clearances_mm": {
             "copper_to_copper_min": 0.16,
@@ -1562,8 +1596,8 @@ def build_improved_spec() -> dict[str, Any]:
                 "full_sequential_order_refs": [x["ref"] for x in orig["topology"]["sk6812_led_chain"]["full_sequential_order"]],
             },
             "wireless_and_power_architecture": {
-                "battery_path": "CN1_R/L Pin1 (B_RAW+) -> SW_PWR_R/L Pin1..Pin2 (BAT_POS) -> PAD_BPLUS -> nice!nano v2 B+ pad; CN1 Pin2 (GND) -> PAD_BMINUS -> nice!nano v2 B- pad.",
-                "raw_isolation_safety": "U1 Pin 24 (RAW = USB 5V VBUS on nice!nano v2) is strictly UNCONNECTED and NEVER tied to BAT_POS (LiPo 4.2V).",
+                "battery_path": "CN1_R/L Pin1 (B_RAW+) -> SW_PWR_R/L Pin1..Pin2 (BAT_POS) -> PAD_BPLUS & JP_BAT_RAW.1; bridge default-OPEN JP_BAT_RAW (nRF ONLY!) to feed U1_RAW (U1 Pin 24 Set A+B) with ZERO flywire; CN1 Pin2 (GND) -> PAD_BMINUS & GND.",
+                "raw_isolation_safety": "U1 Pin 24 (Set A+B) connects ONLY to isolated power net U1_RAW -> JP_BAT_RAW.2 (default OPEN / NO, zero factory bridge). For ProMicro nRF52840 / nice!nano v2 (RAW==B+ behind charger IC), bridging JP_BAT_RAW eliminates the B+ flywire while preserving SW_PWR cutoff and USB charging. For ATmega32U4 / RP2040 (RAW==5V VBUS), leave JP_BAT_RAW strictly OPEN! PAD_BPLUS/PAD_BMINUS remain intact as test points and fallback.",
                 "split_hand_and_niceview_modes": {
                     "stock_qmk_ssd1306": "R_HAND_PU/PD DNP, JP_CS_SEL OPEN, J3 4P Pins 1..4 (Right: bridge JP1..JP4; Left: bridge JP5..JP8).",
                     "qmk_reversible_master": "Populate R_HAND_PU (10kΩ) on Left Half, R_HAND_PD (10kΩ) on Right Half, JP_CS_SEL OPEN -> SPLIT_HAND_PIN on D4 (Pin 7).",

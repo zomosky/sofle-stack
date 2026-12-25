@@ -82,7 +82,8 @@ def run_pipeline(
         summary["totalJobs"] = total_jobs
         return summary
 
-    client = EasyEDAClient(port=port, window_id=window_id)
+    base_url = f"http://127.0.0.1:{port}" if port else "http://127.0.0.1:49620"
+    client = EasyEDAClient(base_url=base_url, window_id=window_id)
     health = client.health()
     connected = bool(
         health.get("edaConnected")

@@ -881,6 +881,30 @@ def _make_standard_devices() -> dict[str, DeviceTemplate]:
         courtyard_mm=(2.2, 1.7),
     ))
 
+    # High-current reversible 2-pad SMD power solder jumper (JP_BAT_RAW: default OPEN / NO)
+    reg(DeviceTemplate(
+        key="SJ2_Power_Open_Rev",
+        device_name="SJ2_Power_Open_Rev",
+        footprint_name="SJ2_Power_Open_Rev",
+        symbol_name="SYM_SJ2_PWR",
+        designator_prefix="JP?",
+        default_value="SJ2_Power_Open",
+        description="Reversible Dual-Side High-Current 2-Pad SMD Solder Jumper (1.30x1.60mm pads, 0.30mm gap, Default OPEN / NO)",
+        pads=[
+            PadDef("1", LAYER_BOTTOM, -0.80, 0.0, 1.30, 1.60, "RECT"),
+            PadDef("2", LAYER_BOTTOM, 0.80, 0.0, 1.30, 1.60, "RECT"),
+            PadDef("1", LAYER_TOP, -0.80, 0.0, 1.30, 1.60, "RECT"),
+            PadDef("2", LAYER_TOP, 0.80, 0.0, 1.30, 1.60, "RECT"),
+        ],
+        silk_lines=_rect_silk(3.60, 2.30, 0.0, 0.0, LAYER_TOP_SILK) + _rect_silk(3.60, 2.30, 0.0, 0.0, LAYER_BOT_SILK),
+        sym_pins=[
+            SymPinDef("1", "BAT_POS", -40, 0, 0, 20, "Passive"),
+            SymPinDef("2", "U1_RAW", 40, 0, 180, 20, "Passive"),
+        ],
+        sym_box=(-20, 14, 40, 28),
+        courtyard_mm=(3.50, 2.20),
+    ))
+
     # 3x1 2.54mm Header (LED bypass / external RGB tap)
     reg(DeviceTemplate(
         key="HDR_1x3_2.54",
@@ -1083,7 +1107,9 @@ def build_device_creation_js(tpl: DeviceTemplate) -> str:
 
     return f"""
 const SPEC = {spec_json};
-const projLib = await eda.lib_LibrariesList.getProjectLibraryUuid();
+const _projInfo = await eda.dmt_Project.getCurrentProjectInfo();
+const _rawProjLib = await eda.lib_LibrariesList.getProjectLibraryUuid();
+const projLib = (_rawProjLib && _rawProjLib !== 'project') ? _rawProjLib : (_projInfo?.uuid || _rawProjLib);
 if (!projLib) throw new Error('No open project: getProjectLibraryUuid() returned undefined');
 
 // 1. Check if device already exists in Project Library (idempotent)
@@ -1123,7 +1149,10 @@ if (!fpUuid) {{
     }}
   }}
   for (const s of SPEC.silk) {{
-    await eda.pcb_PrimitiveLine.create('', s.layer, s.x1, s.y1, s.x2, s.y2, s.w, false);
+    const sPoly = eda.pcb_MathPolygon.createPolygon([s.x1, s.y1, 'L', s.x2, s.y2]);
+    if (sPoly) {{
+      await eda.pcb_PrimitivePolyline.create('', s.layer, sPoly, s.w, false);
+    }}
   }}
   await eda.pcb_Document.save(fpUuid);
   await eda.dmt_EditorControl.closeDocument(fpTab);
@@ -1176,8 +1205,8 @@ if (SPEC.lcscId) {{
   prop.supplierId = SPEC.lcscId;
 }}
 const assoc = {{
-  symbol: {{ uuid: symUuid, libraryUuid: projLib }},
-  footprint: {{ uuid: fpUuid, libraryUuid: projLib }},
+  symbolUuid: symUuid,
+  footprintUuid: fpUuid,
 }};
 if (model3DAssoc) {{
   assoc.model3D = model3DAssoc;
@@ -1620,7 +1649,7 @@ def _build_clean_footprint_silk(
             ])
         return silk
 
-    if tk in ("SJ2_Open_1S", "SJ2_Open_Rev", "SJ2_Closed", "SJ3_SMD", "PAD_3P_SMD_2.0mm", "TP_SMD_1.2mm", "PAD_1P_TH_2.0mm"):
+    if tk in ("SJ2_Open_1S", "SJ2_Open_Rev", "SJ2_Power_Open_Rev", "SJ2_Closed", "SJ3_SMD", "PAD_3P_SMD_2.0mm", "TP_SMD_1.2mm", "PAD_1P_TH_2.0mm"):
         # Outer courtyard box 0.25mm outside pad bbox (zero pad overlap!)
         for ly in layers:
             silk.extend(_rect_silk(cw + 0.10, ch + 0.10, cx, cy, ly))

@@ -448,13 +448,13 @@ def composite_realistic_pcb(
     return Image.fromarray(rgba, mode="RGBA")
 
 
-def render_both_faces(render_ppm: float = 20.0, out_ppm: float = 14.0) -> tuple[Path, Path, Path, Path]:
+def render_both_faces(render_ppm: float = 20.0, out_ppm: float = 14.0, prefix: str = "pcb_v5") -> tuple[Path, Path, Path, Path]:
     img_w = int(round(BOARD_W_MM * render_ppm))
     img_h = int(round(BOARD_H_MM * render_ppm))
     out_w = int(round(BOARD_W_MM * out_ppm))
     out_h = int(round(BOARD_H_MM * out_ppm))
 
-    print(f"Rasterizing v4 Gerbers at {render_ppm} px/mm ({img_w}x{img_h}) -> {out_ppm} px/mm ({out_w}x{out_h})...")
+    print(f"Rasterizing {prefix} Gerbers at {render_ppm} px/mm ({img_w}x{img_h}) -> {out_ppm} px/mm ({out_w}x{out_h})...")
     with zipfile.ZipFile(GERBER_ZIP) as z:
         gko_txt = z.read("Gerber_BoardOutlineLayer.GKO").decode("utf-8", errors="replace")
         gtl_txt = z.read("Gerber_TopLayer.GTL").decode("utf-8", errors="replace")
@@ -500,10 +500,10 @@ def render_both_faces(render_ppm: float = 20.0, out_ppm: float = 14.0) -> tuple[
     bot_out = bot_hi.resize((out_w, out_h), Image.Resampling.LANCZOS)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    top_png = OUT_DIR / "pcb_v4_top_FCu.png"
-    bot_png = OUT_DIR / "pcb_v4_bot_BCu.png"
-    top_webp = OUT_DIR / "pcb_v4_top_FCu.webp"
-    bot_webp = OUT_DIR / "pcb_v4_bot_BCu.webp"
+    top_png = OUT_DIR / f"{prefix}_top_FCu.png"
+    bot_png = OUT_DIR / f"{prefix}_bot_BCu.png"
+    top_webp = OUT_DIR / f"{prefix}_top_FCu.webp"
+    bot_webp = OUT_DIR / f"{prefix}_bot_BCu.webp"
 
     top_out.save(top_png, optimize=True)
     bot_out.save(bot_png, optimize=True)

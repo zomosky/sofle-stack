@@ -55,8 +55,10 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "out_jobs"
 # Design rule parameters (mm) — strictly exceeds EasyEDA Pro 4.1.117 1oz default DRC!
 # EasyEDA Pro 1oz defaults: copper-to-copper >= 6 mil (0.1524 mm), slot/cutout/edge >= 11.811 mil (0.300 mm).
 GRID_MM = 0.15
-POWER_NETS = {"VCC", "GND", "BAT_POS", "B_RAW+", "RAW", "VBAT", "+5V", "+3V3"}
+POWER_NETS = {"VCC", "GND", "BAT_POS", "B_RAW+", "U1_RAW", "RAW", "VBAT", "+5V", "+3V3"}
+HIGH_CURRENT_POWER_NETS = {"BAT_POS", "B_RAW+", "U1_RAW"}
 POWER_WIDTH_MM = 0.50
+HIGH_CURRENT_POWER_WIDTH_MM = 0.65
 SIGNAL_WIDTH_MM = 0.20
 SIGNAL_MIN_WIDTH_MM = 0.20
 POWER_VIA_OD_MM = 0.60
@@ -547,6 +549,7 @@ class TwoLayerRouter:
         self.inside_board = point_in_polygon_grid(self.xs, self.ys, board.edge_poly)
         self.edge_blocked_sig = np.zeros((self.H, self.W), dtype=bool)
         self.edge_blocked_pwr = np.zeros((self.H, self.W), dtype=bool)
+        self.edge_blocked_hcpwr = np.zeros((self.H, self.W), dtype=bool)
         self._build_static_masks()
 
         # Dynamic routed copper storage per net_id (exact ref-counted `usage[2, H, W]` -> 0 ghost traces possible!)
@@ -585,6 +588,7 @@ class TwoLayerRouter:
         # Signal edge clearance: 0.30 + 0.11 = 0.41 mm -> 3 cells (0.60 mm) conservative; use exact dist near boundary
         sig_margin = MIN_EDGE_CLEARANCE_MM + 0.5 * SIGNAL_WIDTH_MM + 0.06
         pwr_margin = MIN_EDGE_CLEARANCE_MM + 0.5 * POWER_WIDTH_MM + 0.06
+        hcpwr_margin = MIN_EDGE_CLEARANCE_MM + 0.5 * HIGH_CURRENT_POWER_WIDTH_MM + 0.06
         via_margin = MIN_EDGE_CLEARANCE_MM + 0.5 * POWER_VIA_OD_MM + 0.06
 
         # Compute exact distance to edge segments ONLY for cells within 1.5 mm of outside
@@ -603,18 +607,21 @@ class TwoLayerRouter:
 
         self.edge_blocked_sig = edge_dist < sig_margin
         self.edge_blocked_pwr = edge_dist < pwr_margin
+        self.edge_blocked_hcpwr = edge_dist < hcpwr_margin
         self.edge_blocked_via = edge_dist < via_margin
 
         # 2. Mechanical obstacle exact raster (NPTH drills, LED cutouts, TH keepout circles)
         # We compute exact distance to nearest mechanical obstacle in a single float map per obstacle class!
         self.mech_blocked_sig = np.zeros((self.H, self.W), dtype=bool)
         self.mech_blocked_pwr = np.zeros((self.H, self.W), dtype=bool)
+        self.mech_blocked_hcpwr = np.zeros((self.H, self.W), dtype=bool)
         self.mech_blocked_via = np.zeros((self.H, self.W), dtype=bool)
 
         def mark_circle_block(cx: float, cy: float, r_base: float, clr_extra: float) -> None:
             for arr, hw in (
                 (self.mech_blocked_sig, 0.5 * SIGNAL_WIDTH_MM + clr_extra + 0.08),
                 (self.mech_blocked_pwr, 0.5 * POWER_WIDTH_MM + clr_extra + 0.08),
+                (self.mech_blocked_hcpwr, 0.5 * HIGH_CURRENT_POWER_WIDTH_MM + clr_extra + 0.08),
                 (self.mech_blocked_via, 0.5 * POWER_VIA_OD_MM + clr_extra + 0.08),
             ):
                 rr = r_base + hw
@@ -670,6 +677,7 @@ class TwoLayerRouter:
             dist = np.hypot(qx, qy)
             self.mech_blocked_sig[gy0 : gy1 + 1, gx0 : gx1 + 1] |= dist < (MIN_CUTOUT_CLEARANCE_MM + 0.5 * SIGNAL_WIDTH_MM + 0.08)
             self.mech_blocked_pwr[gy0 : gy1 + 1, gx0 : gx1 + 1] |= dist < (MIN_CUTOUT_CLEARANCE_MM + 0.5 * POWER_WIDTH_MM + 0.08)
+            self.mech_blocked_hcpwr[gy0 : gy1 + 1, gx0 : gx1 + 1] |= dist < (MIN_CUTOUT_CLEARANCE_MM + 0.5 * HIGH_CURRENT_POWER_WIDTH_MM + 0.08)
             self.mech_blocked_via[gy0 : gy1 + 1, gx0 : gx1 + 1] |= dist < (MIN_CUTOUT_CLEARANCE_MM + 0.5 * POWER_VIA_OD_MM + 0.08)
 
         # 3. Static electrical pad raster (`pad_occ[2, H, W]` = net_id, or -2 if unconnected plated pad!)
@@ -707,6 +715,7 @@ class TwoLayerRouter:
         #   Power  via  (od=0.60): r=3.62 -> min unblocked = 0.600mm (>= 0.200mm clr!)
         self._st_sig = _disk_struct(2.40)
         self._st_pwr = _disk_struct(3.65)
+        self._st_hcpwr = _disk_struct(4.00)
         self._st_via_sig = _disk_struct(3.35)
         self._st_via_pwr = _disk_struct(3.75)
 
@@ -800,16 +809,16 @@ class TwoLayerRouter:
         self._rasterize_net_copper(net_id)
 
     def _build_static_and_soft_masks(
-        self, net_id: int, is_power: bool
+        self, net_id: int, is_power: bool, is_hc_power: bool = False
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """Compute `(static_hard_tr, static_hard_via, foreign_soft_tr, foreign_soft_via)` via exact `usage`!"""
-        st_tr = self._st_pwr if is_power else self._st_sig
-        st_via = self._st_via_pwr if is_power else self._st_via_sig
+        st_tr = self._st_hcpwr if is_hc_power else (self._st_pwr if is_power else self._st_sig)
+        st_via = self._st_via_pwr if (is_power or is_hc_power) else self._st_via_sig
 
         # 1. Static hard obstacles (other pads, NPTH, cutouts, keepouts, edge, per-net exclusions)
         foreign_pad = (self.pad_occ != 0) & (self.pad_occ != net_id)
-        base_edge = self.edge_blocked_pwr if is_power else self.edge_blocked_sig
-        base_mech = self.mech_blocked_pwr if is_power else self.mech_blocked_sig
+        base_edge = self.edge_blocked_hcpwr if is_hc_power else (self.edge_blocked_pwr if is_power else self.edge_blocked_sig)
+        base_mech = self.mech_blocked_hcpwr if is_hc_power else (self.mech_blocked_pwr if is_power else self.mech_blocked_sig)
         static_blk = base_edge | base_mech
 
         hard_tr = np.empty((2, self.H, self.W), dtype=bool)
@@ -1196,14 +1205,15 @@ class TwoLayerRouter:
         if len(pads) < 2:
             return []
         net_name = self.board.net_id_to_name[net_id]
-        is_power = net_name in POWER_NETS
-        width = POWER_WIDTH_MM if is_power else SIGNAL_WIDTH_MM
+        is_hc_power = net_name in HIGH_CURRENT_POWER_NETS
+        is_power = is_hc_power or (net_name in POWER_NETS)
+        width = HIGH_CURRENT_POWER_WIDTH_MM if is_hc_power else (POWER_WIDTH_MM if is_power else SIGNAL_WIDTH_MM)
         via_od = POWER_VIA_OD_MM if is_power else SIGNAL_VIA_OD_MM
 
         if not keep_existing:
             self.rip_up_net(net_id, preserve_prebridge=False)
 
-        static_tr, static_via, soft_tr, soft_via = self._build_static_and_soft_masks(net_id, is_power)
+        static_tr, static_via, soft_tr, soft_via = self._build_static_and_soft_masks(net_id, is_power, is_hc_power=is_hc_power)
         full_hard_tr = static_tr | soft_tr
         full_hard_via = static_via | soft_via
 
@@ -1405,10 +1415,17 @@ class TwoLayerRouter:
 
             starts: list[tuple[int, int, int, int]] = []
             dst_gx, dst_gy = self.mm_to_grid(dst_pad.cx, dst_pad.cy)
-            src_list = list(comp_nodes[src_comp])
-            if len(src_list) > 48:
+            src_list = sorted(comp_nodes[src_comp])
+            if len(src_list) > 64:
                 src_list.sort(key=lambda st: abs((st % self.HW) % self.W - dst_gx) + abs((st % self.HW) // self.W - dst_gy))
-                src_list = src_list[:48]
+                chosen_set = set(src_list[:48])
+                # Also include escape nodes from EVERY pad in src_comp so large islands (e.g. VCC/GND)
+                # can bridge across ANY unobstructed point instead of tunneling through congested hotspots!
+                for pi_s in range(n):
+                    if find_c(pi_s) == src_comp and pad_escapes[pi_s]:
+                        for l_e, gy_e, gx_e, _ in pad_escapes[pi_s][:2]:
+                            chosen_set.add(l_e * self.HW + gy_e * self.W + gx_e)
+                src_list = sorted(chosen_set)
             for st in src_list:
                 l = 1 if st >= self.HW else 0
                 rem = st - l * self.HW
@@ -1437,6 +1454,18 @@ class TwoLayerRouter:
                     via_cost=95 if is_power else 105,
                     heuristic_w=(1.45 if d_uv > 6.0 else 1.25) if soft_penalty == 0 else (1.75 if d_uv > 6.0 else 1.35),
                     max_expansions=320000 if soft_penalty == 0 else 160000,
+                )
+            # Attempt A2: Zero-conflict multi-source Dijkstra fallback for large islands (hard passes only!)
+            if path is None and soft_penalty == 0 and hard_starts and len(comp_nodes[src_comp]) > 24:
+                path = self._astar(
+                    starts=hard_starts,
+                    goals=goals,
+                    goal_xy=(dst_gx, dst_gy),
+                    blocked_tr=full_hard_tr,
+                    blocked_via=full_hard_via,
+                    via_cost=95 if is_power else 105,
+                    heuristic_w=0.0,
+                    max_expansions=160000,
                 )
 
             # Attempt B: PathFinder negotiated congestion (exponentially rising penalty forces 0 conflicts!)
@@ -1749,7 +1778,7 @@ class TwoLayerRouter:
         )
         for pn in pin_order:
             ps = u1_by_pin[pn]
-            if len(ps) != 2 or ps[0].net == "GND":
+            if len(ps) != 2 or ps[0].net in ("GND", "U1_RAW"):
                 continue
             rem = self._route_net_incremental(ps[0].net_id, ps, keep_existing=True, soft_penalty=0)
             if not rem:
@@ -1849,9 +1878,11 @@ class TwoLayerRouter:
                 return (1, hpwl)
             if name not in POWER_NETS:
                 return (2, hpwl)
-            if name in ("BAT_POS", "B_RAW+", "VCC"):
+            if name in ("BAT_POS", "B_RAW+", "U1_RAW"):
                 return (3, hpwl)
-            return (4 if name == "VLED" else 5, hpwl)
+            if name == "VCC":
+                return (4, hpwl)
+            return (5 if name == "VLED" else 6, hpwl)
 
         order = sorted(active_nets, key=net_priority)
 
@@ -1864,6 +1895,11 @@ class TwoLayerRouter:
         best_tracks: list[TrackSeg] = []
         best_vias: list[ViaItem] = []
         best_drc: dict[str, Any] = {}
+        best_hist_cost = self.history_cost.copy()
+        best_hist_via = self.history_via.copy()
+        best_extra_tr: dict[int, np.ndarray] = {}
+        best_extra_vi: dict[int, np.ndarray] = {}
+        no_improve = 0
 
         # Stage 1: PathFinder Global Negotiation (bounded sweet-spot penalty — NO starvation!)
         pf_iters = min(max_iterations, 18)
@@ -1876,6 +1912,13 @@ class TwoLayerRouter:
                 best_tracks = list(all_tr)
                 best_vias = list(all_vi)
                 best_drc = drc
+                best_hist_cost = self.history_cost.copy()
+                best_hist_via = self.history_via.copy()
+                best_extra_tr = {k: v.copy() for k, v in self.extra_block_trace.items()}
+                best_extra_vi = {k: v.copy() for k, v in self.extra_block_via.items()}
+                no_improve = 0
+            else:
+                no_improve += 1
 
             print(f"  [PF Iter {it:02d}] ratlines={drc['ratlines']} violations={drc['violationCount']} "
                   f"{drc['violationsByRule']} [{time.time()-t0:.1f}s]", flush=True)
@@ -1883,6 +1926,8 @@ class TwoLayerRouter:
             if drc["pass"]:
                 break
             if it >= 3 and drc["ratlines"] == 0 and drc["violationCount"] <= 14:
+                break
+            if it >= 4 and best_score[0] == 0 and no_improve >= 2:
                 break
             if it == pf_iters:
                 break
@@ -1933,8 +1978,12 @@ class TwoLayerRouter:
                     self.rip_up_net(nid, preserve_prebridge=keep_pb)
                     self._route_net_incremental(nid, ps, keep_existing=keep_pb, soft_penalty=p_pen)
 
-        # Restore best Stage 1 state with exact ref-counted usage rebuild
+        # Restore best Stage 1 state with exact ref-counted usage rebuild + clean history snapshot
         self._restore_all_copper(best_tracks, best_vias)
+        self.history_cost = best_hist_cost.copy()
+        self.history_via = best_hist_via.copy()
+        self.extra_block_trace = {k: v.copy() for k, v in best_extra_tr.items()}
+        self.extra_block_via = {k: v.copy() for k, v in best_extra_vi.items()}
 
         # Stage 2: Blocker-Driven Rip-Up & Reroute Shove Engine (strict monotonic descent to 0 DRC!)
         if not best_drc.get("pass", False):
@@ -1961,25 +2010,29 @@ class TwoLayerRouter:
                     tr_now, vi_now = self._collect_copper()
                     cur_drc = d_cand
                     cur_score = sc
-                    best_score = sc
-                    best_tracks = list(tr_now)
-                    best_vias = list(vi_now)
-                    best_drc = d_cand
+                    if sc < best_score:
+                        best_score = sc
+                        best_tracks = list(tr_now)
+                        best_vias = list(vi_now)
+                        best_drc = d_cand
                     print(f"  [Stage 2 {label}] -> ratlines={cur_drc['ratlines']} violations={cur_drc['violationCount']} "
                           f"{cur_drc['violationsByRule']} [{time.time()-t0:.1f}s]", flush=True)
                     return True
                 return False
 
             # Escalating blocker-chain profiles: ultra-fast 1-step polish first, then surgical -> wide -> full-net
-            profiles = [
+            profiles_fast = [
                 ("quick1", 6.0, True, 2, 500, 160),
-                ("local6", 6.0, False, 8, 550, 220),
+                ("local6", 6.0, False, 6, 550, 220),
+            ]
+            profiles_heavy = [
                 ("wide11", 11.0, False, 10, 650, 340),
                 ("full12", 12.0, True, 12, 800, 480),
             ]
 
-            for outer in range(48):
-                if cur_drc["pass"]:
+            hops = 0
+            for outer in range(64):
+                if best_drc["pass"]:
                     break
 
                 v_nets: dict[int, list[tuple[float, float]]] = defaultdict(list)
@@ -2002,7 +2055,8 @@ class TwoLayerRouter:
                 seeds = sorted(v_nets.keys(), key=lambda k: (len(net_pads[k]), -len(v_nets[k])))
                 improved = False
 
-                for pname, rad_mm, allow_full, max_steps, soft_pen, hist_bump in profiles:
+                active_profiles = profiles_fast if (cur_drc["ratlines"] == 0 and cur_drc["violationCount"] <= 4) else (profiles_fast + profiles_heavy)
+                for pname, rad_mm, allow_full, max_steps, soft_pen, hist_bump in active_profiles:
                     for seed in seeds:
                         saved_snap: dict[int, tuple[list[TrackSeg], list[ViaItem]]] = {}
                         queue: list[tuple[int, list[tuple[float, float]]]] = [(seed, list(v_nets[seed]))]
@@ -2066,45 +2120,117 @@ class TwoLayerRouter:
                 if improved:
                     continue
 
-                # Simultaneous neighborhood rip-up + hard-first reroute escape hatch for tight planar deadlocks
-                for v in cur_drc["violations"][:4]:
-                    vx, vy = float(v["x"]), float(v["y"])
-                    n1, n2 = v.get("net_id"), v.get("other_net_id")
-                    base_nets = [k for k in (n1, n2) if k]
-                    nbrs = self._nearby_nets(vx, vy, 4.5, max_nets=7)
-                    cluster = base_nets + [k for k in nbrs if k not in base_nets]
-                    cluster = cluster[:7]
-                    snap_c = self._snapshot_nets(cluster)
-                    self.bump_history_disk(vx, vy, None, 500, radius_mm=0.90)
-                    orders = [
-                        list(cluster),
-                        list(reversed(cluster)),
-                        sorted(cluster, key=lambda k: len(net_pads[k])),
-                        sorted(cluster, key=lambda k: -len(net_pads[k])),
-                    ]
-                    for seq in orders:
-                        self._restore_nets(snap_c)
-                        for nid in seq:
-                            ps = net_pads[nid]
-                            if len(ps) < 25:
-                                self.rip_up_net(nid, preserve_prebridge=False)
-                            else:
-                                self.rip_up_near(nid, [(vx, vy)], radius_mm=10.0, preserve_prebridge=False)
-                        for nid in seq:
-                            ps = net_pads[nid]
-                            use_keep = len(ps) >= 25
-                            rem = self._route_net_incremental(nid, ps, keep_existing=use_keep, soft_penalty=0)
-                            if rem:
-                                self._route_net_incremental(nid, ps, keep_existing=True, soft_penalty=700)
-                        # Quick single hard cleanup pass over any still-conflicting cluster member
-                        tr_c, vi_c = self._collect_copper()
-                        d_c = run_continuous_drc(self.board, tr_c, vi_c)
-                        if commit_if_better(d_c, f"outer={outer:02d} sim-cluster({len(cluster)})"):
-                            improved = True
+                # Fast Local Cluster PathFinder Negotiator for final tight planar crossings (<= 4 violations)
+                if not improved and cur_drc["ratlines"] == 0 and cur_drc["violationCount"] <= 4:
+                    for cl_rad, cl_max, cl_rip in ((4.5, 7, 8.5),):
+                        for v in cur_drc["violations"][:2]:
+                            vx, vy = float(v["x"]), float(v["y"])
+                            n1, n2 = v.get("net_id"), v.get("other_net_id")
+                            base_nets = [k for k in (n1, n2) if k]
+                            nbrs = self._nearby_nets(vx, vy, cl_rad, max_nets=cl_max)
+                            cluster = (base_nets + [k for k in nbrs if k not in base_nets])[:cl_max]
+                            cl_set = set(cluster)
+                            snap_c = self._snapshot_nets(cluster)
+                            snap_hc = self.history_cost.copy()
+                            snap_hv = self.history_via.copy()
+                            self.bump_history_disk(vx, vy, None, 450, radius_mm=0.80)
+                            init_order = sorted(
+                                cluster,
+                                key=lambda k: (1 if self.board.net_id_to_name[k] in POWER_NETS else 0, len(net_pads[k])),
+                            )
+                            for nid in init_order:
+                                self.rip_up_near(nid, [(vx, vy)], radius_mm=cl_rip, preserve_prebridge=False)
+                            for nid in init_order:
+                                ps = net_pads[nid]
+                                rem = self._route_net_incremental(nid, ps, keep_existing=True, soft_penalty=0)
+                                if rem:
+                                    self._route_net_incremental(nid, ps, keep_existing=True, soft_penalty=300)
+                            tr_l, vi_l = self._collect_copper()
+                            d_loc = run_continuous_drc(self.board, tr_l, vi_l)
+                            if commit_if_better(d_loc, f"outer={outer:02d} local-pf({len(cluster)}) init"):
+                                improved = True
+                                break
+                            for pf_k in range(5):
+                                bad_map: dict[int, list[tuple[float, float]]] = defaultdict(list)
+                                for vc in d_loc["violations"]:
+                                    bx, by = float(vc["x"]), float(vc["y"])
+                                    self.bump_history_disk(bx, by, vc.get("layer"), 350 + 80 * pf_k, radius_mm=0.75)
+                                    for nk in (vc.get("net_id"), vc.get("other_net_id")):
+                                        if nk and nk in cl_set:
+                                            bad_map[nk].append((bx, by))
+                                if not bad_map:
+                                    break
+                                targets = sorted(bad_map.keys(), key=lambda k: len(net_pads[k]), reverse=(pf_k % 2 == 1))
+                                for nid in targets:
+                                    ps = net_pads[nid]
+                                    cpts = bad_map[nid]
+                                    self.rip_up_near(nid, cpts, radius_mm=cl_rip, preserve_prebridge=False)
+                                    rem = self._route_net_incremental(nid, ps, keep_existing=True, soft_penalty=0)
+                                    if rem:
+                                        self._route_net_incremental(nid, ps, keep_existing=True, soft_penalty=380 + 80 * pf_k)
+                                tr_l, vi_l = self._collect_copper()
+                                d_loc = run_continuous_drc(self.board, tr_l, vi_l)
+                                if commit_if_better(d_loc, f"outer={outer:02d} local-pf({len(cluster)}) k={pf_k}"):
+                                    improved = True
+                                    break
+                            if improved:
+                                break
+                            self._restore_nets(snap_c)
+                            self.history_cost = snap_hc
+                            self.history_via = snap_hv
+                        if improved:
                             break
-                    if improved:
-                        break
-                    self._restore_nets(snap_c)
+                if improved:
+                    continue
+
+                # Basin-Hop escape hatch: force topological homotopy switch when trapped in a <= 5-violation local minimum!
+                # Strictly uses surgical rip_up_near so the rest of the 143mm board stays 100% intact!
+                if best_drc["ratlines"] == 0 and best_drc["violationCount"] <= 5 and hops < 8:
+                    hops += 1
+                    self._restore_all_copper(best_tracks, best_vias)
+                    hop_nets: list[int] = []
+                    hop_pts: dict[int, list[tuple[float, float]]] = defaultdict(list)
+                    for v in best_drc["violations"][:3]:
+                        vx, vy = float(v["x"]), float(v["y"])
+                        n1, n2 = v.get("net_id"), v.get("other_net_id")
+                        vlayer = v.get("layer")
+                        self.bump_history_disk(vx, vy, None, 1200, radius_mm=1.20)
+                        # Alternate hard-excluding n1 vs n2 right at the stuck crossing so homotopy MUST flip!
+                        target_ex = n1 if (hops % 2 == 1 or not n2) else n2
+                        if target_ex:
+                            self.add_local_exclusion(target_ex, vx, vy, vlayer, radius_mm=0.65)
+                        for nk in (n1, n2):
+                            if nk and nk not in hop_nets:
+                                hop_nets.append(nk)
+                            if nk:
+                                hop_pts[nk].append((vx, vy))
+                        # Only pull 2 closest neighbors on hops >= 3 (keep hops 1-2 ultra-surgical on n1/n2!)
+                        if hops >= 3:
+                            for nb in self._nearby_nets(vx, vy, 3.2, max_nets=2):
+                                if nb not in hop_nets:
+                                    hop_nets.append(nb)
+                                    hop_pts[nb].append((vx, vy))
+                    hop_rad = 6.5 if hops <= 2 else 8.5
+                    for nid in hop_nets:
+                        self.rip_up_near(nid, hop_pts[nid], radius_mm=hop_rad, preserve_prebridge=False)
+                    route_seq = list(hop_nets) if (hops % 2 == 1) else list(reversed(hop_nets))
+                    for nid in route_seq:
+                        ps = net_pads[nid]
+                        rem = self._route_net_incremental(nid, ps, keep_existing=True, soft_penalty=0)
+                        if rem:
+                            self._route_net_incremental(nid, ps, keep_existing=True, soft_penalty=300 + 60 * hops)
+                    tr_h, vi_h = self._collect_copper()
+                    cur_drc = run_continuous_drc(self.board, tr_h, vi_h)
+                    cur_score = (cur_drc["ratlines"], cur_drc["violationCount"])
+                    if cur_score < best_score:
+                        best_score = cur_score
+                        best_tracks = list(tr_h)
+                        best_vias = list(vi_h)
+                        best_drc = cur_drc
+                    print(f"  [Stage 2 basin-hop #{hops}] -> ratlines={cur_drc['ratlines']} violations={cur_drc['violationCount']} "
+                          f"{cur_drc['violationsByRule']} [{time.time()-t0:.1f}s]", flush=True)
+                    continue
+
                 if not improved:
                     break
 
@@ -2164,7 +2290,12 @@ def run_continuous_drc(
 
     # 1. Track width & Via spec checks
     for i, tr in enumerate(tracks):
-        req_w = POWER_WIDTH_MM if tr.net in POWER_NETS else SIGNAL_MIN_WIDTH_MM
+        if tr.net in HIGH_CURRENT_POWER_NETS:
+            req_w = HIGH_CURRENT_POWER_WIDTH_MM
+        elif tr.net in POWER_NETS:
+            req_w = POWER_WIDTH_MM
+        else:
+            req_w = SIGNAL_MIN_WIDTH_MM
         if tr.width + 1e-6 < req_w:
             violations.append({
                 "rule": "MIN_TRACK_WIDTH",
@@ -2704,31 +2835,32 @@ if (!pcbUuid) throw new Error('No PCB document found in current project.');
 await eda.dmt_EditorControl.openDocument(pcbUuid);
 await eda.pcb_Document.setCanvasOrigin(0, 0);
 
-// Clear existing board outline lines to remain idempotent
-const oldOutlines = (await eda.pcb_PrimitiveLine.getAll(11)) || [];
+// Clear existing board outline polylines/lines to remain idempotent
+const oldOutPolys = (await eda.pcb_PrimitivePolyline.getAll('', 11)) || [];
+if (oldOutPolys.length > 0) {{
+  await eda.pcb_PrimitivePolyline.delete(oldOutPolys.map(p => p.getState_PrimitiveId()));
+}}
+const oldOutlines = (await eda.pcb_PrimitiveLine.getAll('', 11)) || [];
 if (oldOutlines.length > 0) {{
   await eda.pcb_PrimitiveLine.delete(oldOutlines.map(p => p.getState_PrimitiveId()));
 }}
 
-for (const [x1, y1, x2, y2] of EDGE_SEGS) {{
-  await eda.pcb_PrimitiveLine.create('', 11, x1, y1, x2, y2, 7.874, false);
+// Single closed polyline on Board Outline layer (11)
+const outlinePts = [EDGE_SEGS[0][0], EDGE_SEGS[0][1], 'L'];
+for (const [, , x2, y2] of EDGE_SEGS) {{
+  outlinePts.push(x2, y2);
+}}
+const outlinePoly = eda.pcb_MathPolygon.createPolygon(outlinePts);
+if (outlinePoly) {{
+  await eda.pcb_PrimitivePolyline.create('', 11, outlinePoly, 7.874, false);
 }}
 
-// Add Top & Bottom keepout regions around TH1..TH7 standoffs/locating holes (32-gon circle approx)
+// Add Top & Bottom NO_POURS keepout regions around TH1..TH7 standoffs/locating holes
 for (const ko of KEEPOUTS) {{
-  const pts = [];
-  const N = 32;
-  for (let i = 0; i < N; i++) {{
-    const a = (2 * Math.PI * i) / N;
-    pts.push(Number((ko.cx + ko.r * Math.cos(a)).toFixed(4)));
-    pts.push(Number((ko.cy + ko.r * Math.sin(a)).toFixed(4)));
-    if (i < N - 1) pts.push('L');
-  }}
-  const poly = eda.pcb_MathPolygon.createPolygon(pts);
+  const poly = eda.pcb_MathPolygon.createPolygon(['CIRCLE', ko.cx, ko.cy, ko.r]);
   if (poly) {{
-    // ruleType [1, 2, 3] = keepout track, via, copper pour
-    await eda.pcb_PrimitiveRegion.create(1, poly, [1, 2, 3], 'KO_' + ko.ref + '_T', 4, false);
-    await eda.pcb_PrimitiveRegion.create(2, poly, [1, 2, 3], 'KO_' + ko.ref + '_B', 4, false);
+    await eda.pcb_PrimitiveRegion.create(1, poly, [7]);
+    await eda.pcb_PrimitiveRegion.create(2, poly, [7]);
   }}
 }}
 
@@ -2750,7 +2882,7 @@ const schUuid = boardInfo?.schematic?.uuid || ((await eda.dmt_Schematic.getAllSc
 const pcbUuid = boardInfo?.pcb?.uuid || ((await eda.dmt_Pcb.getAllPcbsInfo()) || [])[0]?.uuid;
 if (!schUuid || !pcbUuid) throw new Error('Missing schematicUuid or pcbUuid');
 await eda.dmt_EditorControl.openDocument(pcbUuid);
-const imported = await eda.pcb_Document.importChanges(schUuid);
+const imported = await eda.pcb_Document.importChanges(pcbUuid, true);
 const diffs = await eda.sys_Tool.netlistComparison(schUuid, pcbUuid);
 const comps = (await eda.pcb_PrimitiveComponent.getAll()) || [];
 await eda.pcb_Document.save(pcbUuid);
@@ -2806,7 +2938,7 @@ return {{ moved, missing }};
         })
 
     # Job 3: Readback verification of placed pad world coordinates (assert <= 0.05 mm before routing!)
-    sample_refs = ["U1", "J2", "J3", "SW1", "SW25", "D1", "U_ESD_R", "U_ESD_L", "CN1_R", "CN1_L", "SW_PWR_R", "SW_PWR_L", "RSW1", "JP4", "JP8"]
+    sample_refs = ["U1", "J2", "J3", "SW1", "SW25", "D1", "U_ESD_R", "U_ESD_L", "CN1_R", "CN1_L", "SW_PWR_R", "SW_PWR_L", "RSW1", "JP4", "JP8", "JP_BAT_RAW"]
     expected_pads: dict[str, list[dict[str, Any]]] = {}
     for p in board.pads:
         if p.ref in sample_refs and p.plated and p.pad_num:
@@ -2933,17 +3065,18 @@ return {{ created, total: VIAS.length }};
         {"layer": 4, "x": _mil(23.6), "y": _mil(101.4), "text": "B-", "h": 24, "w": 5},
         {"layer": 3, "x": _mil(13.2), "y": _mil(101.4), "text": "B+", "h": 24, "w": 5},
         {"layer": 3, "x": _mil(23.6), "y": _mil(101.4), "text": "B-", "h": 24, "w": 5},
-        {"layer": 4, "x": _mil(18.4), "y": _mil(93.4), "text": "CN1 A1254 1.25", "h": 22, "w": 5},
-        {"layer": 3, "x": _mil(18.4), "y": _mil(93.4), "text": "CN1 A1254 1.25", "h": 22, "w": 5},
-        # 4P SSD1306 & Zero-Flywire 5P nice!view compatibility guide (open runway Y=87.4..92.2, zero collisions!)
-        {"layer": 3, "x": _mil(18.4), "y": _mil(91.9), "text": "4P SSD1306 / 5P nice!view", "h": 22, "w": 5},
-        {"layer": 3, "x": _mil(18.4), "y": _mil(90.5), "text": "4P: P1-4 (R:JP1-4 L:JP5-8)", "h": 20, "w": 5},
-        {"layer": 3, "x": _mil(18.4), "y": _mil(89.1), "text": "5P R:P1-5 NO FLYWIRE", "h": 20, "w": 5},
-        {"layer": 3, "x": _mil(18.4), "y": _mil(87.7), "text": "CS->P0.22: JP_CS 1-2", "h": 20, "w": 5},
-        {"layer": 4, "x": _mil(18.4), "y": _mil(91.9), "text": "4P SSD1306 / 5P nice!view", "h": 22, "w": 5},
-        {"layer": 4, "x": _mil(18.4), "y": _mil(90.5), "text": "4P: P1-4 (R:JP1-4 L:JP5-8)", "h": 20, "w": 5},
-        {"layer": 4, "x": _mil(18.4), "y": _mil(89.1), "text": "5P L:P0-P4 NO FLYWIRE", "h": 20, "w": 5},
-        {"layer": 4, "x": _mil(18.4), "y": _mil(87.7), "text": "CS->P0.22: JP_CS 1-2", "h": 20, "w": 5},
+        {"layer": 4, "x": _mil(18.4), "y": _mil(93.55), "text": "CN1 A1254 1.25", "h": 20, "w": 5},
+        {"layer": 3, "x": _mil(18.4), "y": _mil(93.55), "text": "CN1 A1254 1.25", "h": 20, "w": 5},
+        # 4P SSD1306 & Zero-Flywire 5P nice!view compatibility guide (compacted at Y=91.35..92.45 above JP_BAT_RAW!)
+        {"layer": 3, "x": _mil(18.4), "y": _mil(92.45), "text": "4P:P1-4(JP1-4) 5P:P1-5", "h": 20, "w": 5},
+        {"layer": 3, "x": _mil(18.4), "y": _mil(91.35), "text": "NO FLYWIRE | CS:JP_CS 1-2", "h": 20, "w": 5},
+        {"layer": 4, "x": _mil(18.4), "y": _mil(92.45), "text": "4P:P1-4(JP5-8) 5P:P0-4", "h": 20, "w": 5},
+        {"layer": 4, "x": _mil(18.4), "y": _mil(91.35), "text": "NO FLYWIRE | CS:JP_CS 1-2", "h": 20, "w": 5},
+        # JP_BAT_RAW (18.40, 88.20) dual-side warning silkscreen (Default OPEN / NO — bridge ONLY for nRF52840/nice!nano!)
+        {"layer": 3, "x": _mil(18.4), "y": _mil(89.95), "text": "JP_BAT_RAW", "h": 22, "w": 5},
+        {"layer": 3, "x": _mil(18.4), "y": _mil(86.55), "text": "nRF ONLY! NO 5V", "h": 20, "w": 5},
+        {"layer": 4, "x": _mil(18.4), "y": _mil(89.95), "text": "JP_BAT_RAW", "h": 22, "w": 5},
+        {"layer": 4, "x": _mil(18.4), "y": _mil(86.55), "text": "nRF ONLY! NO 5V", "h": 20, "w": 5},
         # Clean labels between R_HAND (85.2) / C_MCU (82.0) / JP_CS_SEL (78.8)
         {"layer": 3, "x": _mil(18.4), "y": _mil(83.65), "text": "HAND: L=PU  R=PD", "h": 20, "w": 5},
         {"layer": 4, "x": _mil(18.4), "y": _mil(83.65), "text": "HAND: L=PU  R=PD", "h": 20, "w": 5},
@@ -3025,7 +3158,7 @@ for (const s of SILK_LABELS) {{
 // (we already placed crisp, non-overlapping silkscreen labels for every functional block!)
 const HIDE_DESIGNATORS = new Set([
   'SW_PWR_L', 'SW_PWR_R', 'CN1_L', 'CN1_R', 'PAD_BPLUS', 'PAD_BMINUS',
-  'JP1', 'JP2', 'JP3', 'JP4', 'JP5', 'JP6', 'JP7', 'JP8', 'JP_CS_SEL',
+  'JP1', 'JP2', 'JP3', 'JP4', 'JP5', 'JP6', 'JP7', 'JP8', 'JP_CS_SEL', 'JP_BAT_RAW',
   'R_HAND_PU', 'R_HAND_PD', 'C_MCU1', 'C_MCU2', 'R1', 'R2', 'P1', 'P2',
   'W1', 'R_LED', 'U_ESD_L', 'U_ESD_R', 'D37', 'J1', 'J3', 'J4', 'J5', 'J6',
   'TP_J5_OUT', 'RSW1', 'TH1', 'TH2', 'TH3', 'TH4', 'TH5', 'TH6', 'TH7', 'SW1'
@@ -3111,7 +3244,8 @@ def write_drc_markdown(drc: dict[str, Any], route_meta: dict[str, Any], md_path:
         f"| Total Track Segments | {st['totalTracks']} (Top: {st['topTracks']}, Bottom: {st['bottomTracks']}) |",
         f"| Total Track Length | {st['totalLengthMm']} mm (Top: {st['topLengthMm']} mm, Bottom: {st['bottomLengthMm']} mm) |",
         f"| Total Vias | {st['totalVias']} (Power 0.60/0.30: {st['powerVias']}, Signal 0.55/0.30: {st['signalVias']}) |",
-        f"| Power Track Width | >= {POWER_WIDTH_MM:.2f} mm (`VCC`, `GND`, `BAT_POS`, `B_RAW+`) |",
+        f"| Battery / RAW Power Width | >= {HIGH_CURRENT_POWER_WIDTH_MM:.2f} mm (`U1_RAW`, `BAT_POS`, `B_RAW+`) |",
+        f"| General Power Track Width | >= {POWER_WIDTH_MM:.2f} mm (`VCC`, `GND`) |",
         f"| Signal Track Width | >= {SIGNAL_MIN_WIDTH_MM:.2f} mm ({SIGNAL_WIDTH_MM:.2f} mm nominal) |",
         "",
         "## Continuous-Geometry Pre-DRC Clearance Audit",

@@ -1493,9 +1493,20 @@
           "VCC",
           "GND",
           "BAT_POS",
-          "B_RAW+"
+          "B_RAW+",
+          "U1_RAW"
         ],
         "min": 0.5,
+        "recommended": 0.65,
+        "max": 0.8
+      },
+      "Battery_RAW_trunk": {
+        "nets": [
+          "B_RAW+",
+          "BAT_POS",
+          "U1_RAW"
+        ],
+        "min": 0.65,
         "recommended": 0.65,
         "max": 0.8
       },
@@ -1544,7 +1555,7 @@
         "outer_dia": 0.6,
         "drill": 0.3,
         "annular_ring": 0.15,
-        "note": "Recommended for VCC, BAT_POS, B_RAW+, and GND stitching."
+        "note": "Recommended for VCC, BAT_POS, B_RAW+, U1_RAW, and GND stitching."
       }
     },
     "clearances_mm": {
@@ -1579,7 +1590,7 @@
     }
   },
   "counts": {
-    "total_component_entries": 122,
+    "total_component_entries": 123,
     "key_switches": 29,
     "rotary_encoders": 1,
     "matrix_diodes": 30,
@@ -1590,7 +1601,7 @@
     "decoupling_capacitors_std": 10,
     "decoupling_and_rc_capacitors_max": 12,
     "mounting_holes": 7,
-    "nets": 100
+    "nets": 101
   },
   "topology": {
     "pro_micro_u1_pinout": [
@@ -1688,7 +1699,7 @@
       },
       {
         "pin": 24,
-        "net": ""
+        "net": "U1_RAW"
       }
     ],
     "key_matrix": {
@@ -2277,8 +2288,8 @@
       ]
     },
     "wireless_and_power_architecture": {
-      "battery_path": "CN1_R/L Pin1 (B_RAW+) -> SW_PWR_R/L Pin1..Pin2 (BAT_POS) -> PAD_BPLUS -> nice!nano v2 B+ pad; CN1 Pin2 (GND) -> PAD_BMINUS -> nice!nano v2 B- pad.",
-      "raw_isolation_safety": "U1 Pin 24 (RAW = USB 5V VBUS on nice!nano v2) is strictly UNCONNECTED and NEVER tied to BAT_POS (LiPo 4.2V).",
+      "battery_path": "CN1_R/L Pin1 (B_RAW+) -> SW_PWR_R/L Pin1..Pin2 (BAT_POS) -> PAD_BPLUS & JP_BAT_RAW.1; bridge default-OPEN JP_BAT_RAW (nRF ONLY!) to feed U1_RAW (U1 Pin 24 Set A+B) with ZERO flywire; CN1 Pin2 (GND) -> PAD_BMINUS & GND.",
+      "raw_isolation_safety": "U1 Pin 24 (Set A+B) connects ONLY to isolated power net U1_RAW -> JP_BAT_RAW.2 (default OPEN / NO, zero factory bridge). For ProMicro nRF52840 / nice!nano v2 (RAW==B+ behind charger IC), bridging JP_BAT_RAW eliminates the B+ flywire while preserving SW_PWR cutoff and USB charging. For ATmega32U4 / RP2040 (RAW==5V VBUS), leave JP_BAT_RAW strictly OPEN! PAD_BPLUS/PAD_BMINUS remain intact as test points and fallback.",
       "split_hand_and_niceview_modes": {
         "stock_qmk_ssd1306": "R_HAND_PU/PD DNP, JP_CS_SEL OPEN, J3 4P Pins 1..4 (Right: bridge JP1..JP4; Left: bridge JP5..JP8).",
         "qmk_reversible_master": "Populate R_HAND_PU (10kΩ) on Left Half, R_HAND_PD (10kΩ) on Right Half, JP_CS_SEL OPEN -> SPLIT_HAND_PIN on D4 (Pin 7).",
@@ -2341,7 +2352,14 @@
       "component": "U1 (Pro Micro / nice!nano v2)",
       "strategy": "Symmetric Staggered Dual-Set Through-Hole (48 pads: Set A cx=17.75, Set B cx=18.65, ΔX=0.90, ΔY=1.27)",
       "flip_math": "Set A (Left=1..12, Right=24..13) and Set B (Left=24..13, Right=1..12) are exact Y-mirror reflections. Flipping PCB around Y maps Set B (Right Half face-down) onto Set A (Left Half face-down), preserving all 24 pins identically while keeping nice!nano within shell cavity [8.55, 27.85] with >=0.20mm clearance on BOTH halves.",
-      "power_reversal_risk": "ZERO (VCC=Pin21, GND=Pin3/4/23, RAW=Pin24 isolated from B+)",
+      "power_reversal_risk": "ZERO (VCC=Pin21, GND=Pin3/4/23, RAW=Pin24->U1_RAW strictly isolated from BAT_POS via default-OPEN JP_BAT_RAW)",
+      "verified": true
+    },
+    {
+      "component": "JP_BAT_RAW (High-Current BAT_POS <-> U1_RAW Solder Bridge)",
+      "strategy": "Reversible Dual-Side Default-OPEN (NO) Wide SMD Pads (1.30x1.60mm @ ±0.80mm, 0.30mm gap) at (18.40, 88.20)",
+      "flip_math": "Centered strictly on X=18.40mm inside controller cavity (top) & mx125_deep_pocket (bottom), +12.80mm clear of v4.5 power slider antilift_block, +5.15mm clear of CN1 pads, >=1.77mm clear of R_HAND_PU/PD, and >4.5mm below face-down ProMicro on TOP face. Non-polarized 2-pad reversible bridge (F.Cu+B.Cu): bridge ONE side (TOP face recommended right beside JP1..8, or active underside) to join switched BAT_POS to U1_RAW (Pin 24 Set A+B) for zero-flywire nRF52840/nice!nano builds; leaving OPEN preserves 100% 5V-VBUS safety for ATmega32U4/RP2040.",
+      "power_reversal_risk": "ZERO (default NO; only bridge for nRF52840/nice!nano where RAW==B+ behind charger IC)",
       "verified": true
     },
     {
@@ -2523,7 +2541,7 @@
     {
       "name": "BAT_POS",
       "net_class": "Power",
-      "pin_count": 3,
+      "pin_count": 4,
       "connections": [
         {
           "ref": "SW_PWR_R",
@@ -2539,6 +2557,11 @@
           "ref": "PAD_BPLUS",
           "pin": "1",
           "category": "battery_wire_pad"
+        },
+        {
+          "ref": "JP_BAT_RAW",
+          "pin": "1",
+          "category": "solder_jumper"
         }
       ]
     },
@@ -4404,6 +4427,23 @@
       ]
     },
     {
+      "name": "U1_RAW",
+      "net_class": "Power",
+      "pin_count": 2,
+      "connections": [
+        {
+          "ref": "U1",
+          "pin": "24",
+          "category": "controller"
+        },
+        {
+          "ref": "JP_BAT_RAW",
+          "pin": "2",
+          "category": "solder_jumper"
+        }
+      ]
+    },
+    {
       "name": "VCC",
       "net_class": "Power",
       "pin_count": 58,
@@ -5331,7 +5371,7 @@
         "21": "VCC",
         "22": "RESET",
         "23": "GND",
-        "24": ""
+        "24": "U1_RAW"
       },
       "pads": [
         {
@@ -5382,7 +5422,7 @@
             1.38
           ],
           "drill_mm": 1.0,
-          "net": ""
+          "net": "U1_RAW"
         },
         {
           "pad_num": "2",
@@ -5957,7 +5997,7 @@
             1.38
           ],
           "drill_mm": 1.0,
-          "net": ""
+          "net": "U1_RAW"
         },
         {
           "pad_num": "1",
@@ -32856,6 +32896,139 @@
       "easyeda_xy_mil": [
         964.5669,
         2696.8504
+      ]
+    },
+    {
+      "ref": "JP_BAT_RAW",
+      "value": "SJ2_Power_Open",
+      "category": "solder_jumper",
+      "footprint": "SJ2_Power_Open_Rev",
+      "lcsc_part": "N/A (Solder Jumper)",
+      "mpn": "PCB High-Current Solder Jumper 2-Pad (1.30x1.60mm, 0.30mm gap)",
+      "description": "Default-OPEN (NO) reversible dual-side high-current solder bridge connecting switched BAT_POS (Pin 1) to U1_RAW / Pin 24 (Pin 2). Recommended: bridge on TOP face alongside JP1..4 / JP5..8 (zero underside protrusion, >4.5mm gap below ProMicro) — or on active underside (one side only) — ONLY for ProMicro nRF52840 / nice!nano v2 / SuperMini wireless builds. NEVER bridge for ATmega32U4 / RP2040 5V VBUS-on-RAW MCUs!",
+      "assembly_mode": "reversible_dual_pad_top_recommended",
+      "installed_side_right_half": "top",
+      "installed_side_left_half": "top",
+      "pcb_layer_native": "F.Cu+B.Cu",
+      "cad_xy_mm": [
+        18.4,
+        88.2
+      ],
+      "cad_rot_deg": 0.0,
+      "body_size_mm": [
+        3.1,
+        1.8,
+        0.4
+      ],
+      "top_protrusion_mm": 0.4,
+      "bottom_protrusion_mm": 0.4,
+      "populate_default": false,
+      "populate_mode_notes": "DEFAULT OPEN (NO, zero factory copper bridge). For ProMicro nRF52840 / nice!nano v2 where RAW==B+ via onboard charger: bridge ONE side only — TOP face recommended (F.Cu Right / B.Cu Left, right alongside JP1..8 before soldering U1 headers, >4.5mm air gap under ProMicro, zero underside bump) or active underside. Leave STRICTLY OPEN for ATmega32U4 / RP2040!",
+      "pin_to_net": {
+        "1": "BAT_POS",
+        "2": "U1_RAW"
+      },
+      "pads": [
+        {
+          "pad_num": "1",
+          "type": "smd",
+          "shape": "RECT",
+          "layer": "B.Cu",
+          "local_mm": [
+            -0.8,
+            0.0
+          ],
+          "world_cad_mm": [
+            17.6,
+            88.2
+          ],
+          "world_mil": [
+            692.9134,
+            3472.4409
+          ],
+          "size_mm": [
+            1.3,
+            1.6
+          ],
+          "drill_mm": null,
+          "net": "BAT_POS"
+        },
+        {
+          "pad_num": "2",
+          "type": "smd",
+          "shape": "RECT",
+          "layer": "B.Cu",
+          "local_mm": [
+            0.8,
+            0.0
+          ],
+          "world_cad_mm": [
+            19.2,
+            88.2
+          ],
+          "world_mil": [
+            755.9055,
+            3472.4409
+          ],
+          "size_mm": [
+            1.3,
+            1.6
+          ],
+          "drill_mm": null,
+          "net": "U1_RAW"
+        },
+        {
+          "pad_num": "1",
+          "type": "smd",
+          "shape": "RECT",
+          "layer": "F.Cu",
+          "local_mm": [
+            -0.8,
+            0.0
+          ],
+          "world_cad_mm": [
+            17.6,
+            88.2
+          ],
+          "world_mil": [
+            692.9134,
+            3472.4409
+          ],
+          "size_mm": [
+            1.3,
+            1.6
+          ],
+          "drill_mm": null,
+          "net": "BAT_POS"
+        },
+        {
+          "pad_num": "2",
+          "type": "smd",
+          "shape": "RECT",
+          "layer": "F.Cu",
+          "local_mm": [
+            0.8,
+            0.0
+          ],
+          "world_cad_mm": [
+            19.2,
+            88.2
+          ],
+          "world_mil": [
+            755.9055,
+            3472.4409
+          ],
+          "size_mm": [
+            1.3,
+            1.6
+          ],
+          "drill_mm": null,
+          "net": "U1_RAW"
+        }
+      ],
+      "easyeda_xy_mil": [
+        724.4094,
+        3472.4409
       ]
     },
     {

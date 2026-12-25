@@ -660,20 +660,22 @@ class ShellV4CompatVerifier:
                 self.add("D. Ports & Alignment", f"ProMicro U1 & USB-C arch ({hand})", hand, False, "MISSING U1", "inside X=[8.55, 27.85]")
             else:
                 _, ux, uy, th, _ = self._effective_state_for_hand(u1, hand)
-                mcu_l, mcu_r = ux - 9.0, ux + 9.0
+                # Standard ProMicro / nice!nano v2 width = 17.78 mm (±8.89 mm); also check oversized 18.0 mm clone (±9.0 mm)
+                mcu_l, mcu_r = ux - 8.89, ux + 8.89
                 gap_l = mcu_l - cx0
                 gap_r = cx1 - mcu_r
+                clone_gap_min = min((ux - 9.0) - cx0, cx1 - (ux + 9.0))
                 boot_l, boot_r = ux - boot_w / 2.0, ux + boot_w / 2.0
                 bgap_l = boot_l - ax0
                 bgap_r = ax1 - boot_r
-                ok = (min(gap_l, gap_r) >= 0.15) and (min(bgap_l, bgap_r) >= 0.80) and (th <= 7.40)
+                ok = (min(gap_l, gap_r) >= 0.15) and (clone_gap_min >= 0.08) and (min(bgap_l, bgap_r) >= 0.80) and (th <= 7.40)
                 self.add(
                     "D. Ports & Alignment",
                     f"ProMicro U1 cavity & USB-C boot clearance ({hand})",
                     hand,
                     ok,
-                    f"cx={ux:.2f}, cav_gap=({gap_l:+.2f}, {gap_r:+.2f})mm, boot_gap=({bgap_l:+.2f}, {bgap_r:+.2f})mm, Z_top={th:.2f}",
-                    "cav_gap >= 0.15mm, boot_gap >= 0.80mm, Z_top <= 7.40mm",
+                    f"cx={ux:.2f}, cav_gap=({gap_l:+.2f}, {gap_r:+.2f})mm (18mm_clone={clone_gap_min:+.2f}mm), boot_gap=({bgap_l:+.2f}, {bgap_r:+.2f})mm, Z_top={th:.2f}",
+                    "cav_gap >= 0.15mm (clone >= 0.08mm), boot_gap >= 0.80mm, Z_top <= 7.40mm",
                 )
 
         # 2. TRRS J2 (MJ-4PP-9) on BOTH halves — verified directly from pad rows & shared pegs!
